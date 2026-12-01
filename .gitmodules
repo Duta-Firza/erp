@@ -1,0 +1,6 @@
+[submodule "erp-api"]
+	path = erp-api
+	url = https://github.com/Duta-Firza/erp-api.git
+[submodule "erp-web"]
+	path = erp-web
+	url = https://github.com/Duta-Firza/erp-web.git
