@@ -39,6 +39,12 @@ todo ──▶ spec ──(owner approves)──▶ in-progress ──▶ review
 Small fixes that do not change behavior (typos, refactors, dependency bumps) skip the spec step but
 still go through a PR.
 
+Foundation features (`FND-xx`) set up tooling and infrastructure and have no end-user behavior. Their
+row in the [feature catalog](../02-product/feature-catalog.md) is their spec, so they skip the spec step
+and have no module file. Record their details in the devlog, and architectural choices in an ADR. Their
+changes in the superproject (for example `infra/` or `scripts/`) are committed directly to `main`.
+Their changes in a submodule still go through a PR.
+
 ## Sessions
 
 - **Start:** run `/start-session`. It reads the rules, the progress board and the recent devlogs, checks

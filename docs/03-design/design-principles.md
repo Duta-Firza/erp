@@ -35,8 +35,8 @@ The target is **minimal, clean and modern**, and on phones it should feel like a
 
 ## Copy
 
-- The UI is in Bahasa Indonesia by default, with English available. The default Indonesian tone is
-  polite and concise ("Anda"); the owner may change it in FND-08.
+- The UI is in Bahasa Indonesia by default, with English available. The Indonesian tone is formal,
+  polite and concise: address the user as "Anda", never "kamu" (owner decision, 2026-12-01).
 - Buttons use verbs: "Absen Masuk", "Ajukan Cuti", "Setujui".
 - Dates and times use the user's locale and the employee's timezone, with the zone shown when it differs
   from the device (for example "08:02 WITA").
