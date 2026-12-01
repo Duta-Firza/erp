@@ -12,7 +12,7 @@ submodule, or `—` when the submodule is not involved.
 
 | Phase | Features | Done | State |
 |---|---|---|---|
-| 0 — Foundation | 9 | 3 | in progress |
+| 0 — Foundation | 9 | 4 | in progress |
 | 1 — Platform core | 21 | 0 | not started |
 | 2 — Attendance | 13 | 0 | not started |
 | 3 — Leave & approvals | 13 | 0 | not started |
@@ -25,11 +25,11 @@ submodule, or `—` when the submodule is not involved.
 | FND-01 | Repositories and bootstrap | done | done | done | — | Private repos created; submodules wired; bootstrap script inits submodules and hooks |
 | FND-02 | Documentation skeleton | done | — | — | — | Docs tree, ADRs 0001–0007, first devlog |
 | FND-03 | Commit guardrails and agent commands | done | done | done | — | commit-msg hook in all repos; attribution disabled; 3 slash commands |
-| FND-04 | Local infrastructure | todo | — | — | — | |
+| FND-04 | Local infrastructure | done | — | — | — | Dev compose (PostgreSQL 18, Redis 8, Garage, Mailpit), DB role init script, `scripts/services.sh`; Garage replaces MinIO (ADR 0008) |
 | FND-05 | API skeleton | todo | todo | — | — | |
 | FND-06 | Web skeleton | todo | — | todo | — | |
 | FND-07 | API contract pipeline | todo | todo | todo | — | |
-| FND-08 | Design foundation | todo | — | todo | — | Confirm Indonesian copy tone ("Anda") |
+| FND-08 | Design foundation | todo | — | todo | — | Tone confirmed: formal "Anda", never "kamu" |
 | FND-09 | Continuous integration | todo | todo | todo | — | |
 
 ## Phase 1 — Platform core
