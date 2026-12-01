@@ -1,0 +1,81 @@
+# Roadmap
+
+Feature details are in the [feature catalog](../02-product/feature-catalog.md), and live status is in
+[PROGRESS.md](../progress/PROGRESS.md). Durations are rough estimates for one developer working with AI
+agents.
+
+```
+Phase 0 Foundation ─▶ Phase 1 Platform core ─▶ Phase 2 Attendance ─▶ Phase 3 Leave & approvals ─▶ Phase 4 Rollout
+   1–2 wks               3–4 wks                 2–3 wks (+pilot)       3–4 wks                       1–2 wks
+                                                                                       ─▶ Phase 5+ Business modules
+```
+
+## Phase 0 — Workspace and engineering foundation (~1–2 weeks)
+
+**Goal:** a reproducible workspace with rules, docs, skeleton apps, a design foundation and CI, so
+feature work can start safely.
+
+Features: FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-07, FND-08, FND-09
+
+**Exit criteria**
+- `git clone --recurse-submodules` plus `scripts/bootstrap.sh` gets a fresh machine running both apps
+  against local services.
+- The app shell renders correctly at 360, 768 and 1280 px, and the overflow guard passes.
+- CI is green in `erp-api` and `erp-web`, and the OpenAPI → client pipeline works end to end.
+
+## Phase 1 — Platform core: identity, tenancy, organization (~3–4 weeks)
+
+**Goal:** the group can set up companies, and companies can set up their structure and people.
+
+Features: IAM-01, IAM-02, IAM-03, IAM-04, IAM-05, ORG-01, ORG-02, ORG-03, ORG-04, ORG-05, ORG-06,
+ORG-07, PPL-01, PPL-02, PPL-03, PPL-04, PPL-05, PLT-01, PLT-02, PLT-03, OPS-01
+
+Suggested order: FND done → ORG-01 → IAM-01 → IAM-05 → ORG-02 → ORG-03 → ORG-04..07 → PPL-01 →
+PLT-01 → PLT-02 → PLT-03 → IAM-02 → IAM-03 → PPL-02..05 → IAM-04 → OPS-01.
+
+**Exit criteria**
+- The super admin creates companies and assigns company admins.
+- Company admins set up locations, departments and positions, then import and invite employees.
+- A person employed by two companies logs in once and switches between them.
+- Tenant-isolation tests pass for every tenant table, and staging is live.
+
+## Phase 2 — Attendance (MVP priority 1) (~2–3 weeks, then pilot)
+
+**Goal:** employees, including remote and field staff, clock in and out with GPS from their phones.
+Managers and HR see the results.
+
+Features: ATT-01, ATT-02, ATT-03, ATT-04, ATT-05, ATT-06, ATT-07, ATT-08, ATT-09, ATT-10, ATT-11,
+OPS-02, OPS-03
+
+**Exit criteria**
+- One pilot company uses attendance in production for two weeks.
+- No data-isolation or data-loss incidents, and a restore drill has been rehearsed.
+
+## Phase 3 — Leave and approvals (MVP priority 2) (~3–4 weeks)
+
+**Goal:** employees request leave, approvers decide from their phones, and balances stay correct. The
+approval engine is reusable by future modules.
+
+Features: APR-01, APR-02, LEV-01, LEV-02, LEV-03, LEV-04, LEV-05, LEV-06, LEV-07, LEV-08, ATT-12,
+ATT-13, PLT-04
+
+**Exit criteria**
+- Attendance and leave are rolled out to all companies.
+- Leave balances reconcile with the ledger for every employee.
+
+## Phase 4 — Rollout and hardening (~1–2 weeks, can overlap with Phase 3)
+
+Features: OPS-04, OPS-05, OPS-06, OPS-07
+
+**Exit criteria**
+- Monitoring and alerting are live, admins use 2FA, and the user guides are published.
+
+## Phase 5+ — Core business modules
+
+These epics are refined through discovery with each business line before they get feature IDs: HRX
+(HR extended), ATX (Attendance+ and native app), PAY (Payroll), FIN (Finance and accounting), PRC
+(Procurement and assets), BIZ (Business-line operations), GRP (Group intelligence), INT (Integrations).
+See the [feature catalog](../02-product/feature-catalog.md#phase-5--epics-to-be-refined-through-discovery).
+
+Recommended next after the MVP: **HRX** (overtime, reimbursements and documents reuse the approval
+engine), then **ATX**, then **PAY**.

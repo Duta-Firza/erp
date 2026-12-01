@@ -1,0 +1,43 @@
+# Deployment
+
+Decision: [ADR 0006](../adr/0006-vps-docker-compose-hosting.md). Status: **planned**. Implemented in
+OPS-01 (staging), OPS-02 (production) and OPS-03 (backups).
+
+## Topology (one VPS)
+
+```
+VPS
+├── caddy            # TLS, static erp-web build, reverse proxy /api → api
+├── api              # erp-api in HTTP mode
+├── worker           # erp-api in worker mode (BullMQ)
+├── postgres         # PostgreSQL 18, volume-backed
+├── redis            # BullMQ + cache
+└── minio            # S3-compatible object storage (or external R2/GCS)
+```
+
+Staging and production run as **separate compose projects**, with separate databases, buckets and
+secrets, on the same VPS at first and on separate VPSes later if needed.
+
+## Delivery pipeline
+
+1. A PR is merged to `main` in a submodule.
+2. GitHub Actions builds and tests, then pushes images to GHCR (`ghcr.io/duta-firza/erp-api`,
+   `erp-web`). The tag is the commit SHA.
+3. The pipeline deploys to staging automatically: SSH to the VPS, run `docker compose pull`, run
+   migrations as `erp_owner`, then `docker compose up -d`.
+4. Production is promoted manually (a workflow dispatch with an approval) and uses the same image tag.
+5. Rollback means redeploying the previous tag. Migrations must be backward-compatible with the previous
+   release.
+
+## Backups (OPS-03)
+
+- A nightly `pg_dump` (custom format) and an object-storage sync go to off-site storage, encrypted.
+- Retention: 7 daily, 4 weekly and 6 monthly backups.
+- A restore drill is documented and rehearsed before the pilot, and then quarterly.
+
+## Open items
+
+- Domain names for staging and production
+- VPS provider and size
+- SMTP provider
+- Off-site backup destination

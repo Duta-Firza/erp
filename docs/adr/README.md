@@ -1,0 +1,17 @@
+# Architecture Decision Records
+
+An ADR records one significant decision: its context, the decision itself and its consequences. ADRs
+are immutable once accepted. To change a decision, write a new ADR that **supersedes** the old one, and
+update the old one's status line.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-superproject-with-submodules.md) | Superproject with git submodules | Accepted |
+| [0002](0002-nestjs-postgresql-drizzle.md) | NestJS + PostgreSQL + Drizzle for the backend | Accepted |
+| [0003](0003-shared-schema-multi-tenancy-with-rls.md) | Shared-schema multi-tenancy with Row-Level Security | Accepted |
+| [0004](0004-react-spa-pwa.md) | React SPA delivered as a PWA, Capacitor later | Accepted |
+| [0005](0005-session-based-authentication.md) | Server-side session authentication | Accepted |
+| [0006](0006-vps-docker-compose-hosting.md) | Single VPS with Docker Compose | Accepted |
+| [0007](0007-openapi-driven-typed-client.md) | OpenAPI-driven typed client | Accepted |
+
+New ADRs copy [0000-template.md](0000-template.md) and take the next number.

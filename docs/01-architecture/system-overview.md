@@ -1,0 +1,62 @@
+# System Overview
+
+## Components
+
+```
+ Phone (installed PWA) / Tablet / Desktop browser
+                    │  HTTPS
+                    ▼
+        ┌───────────────────────┐
+        │ Caddy (TLS, gzip,     │
+        │ security headers)     │
+        └──────┬─────────┬──────┘
+   static files│         │ /api/*
+               ▼         ▼
+      ┌──────────────┐  ┌───────────────────┐       ┌──────────────┐
+      │ erp-web      │  │ erp-api (NestJS)  │──────▶│ PostgreSQL 18│
+      │ (Vite build) │  │ REST /api/v1      │       │ (RLS on)     │
+      └──────────────┘  └─────────┬─────────┘       └──────────────┘
+                                  │ enqueue                ▲
+                                  ▼                        │
+                         ┌────────────────┐       ┌────────┴───────┐
+                         │ Redis          │◀──────│ erp-api worker │
+                         │ (BullMQ, cache)│       │ (BullMQ jobs)  │
+                         └────────────────┘       └───┬────────┬───┘
+                                                      │        │
+                                              ┌───────▼──┐  ┌──▼──────────┐
+                                              │ SMTP     │  │ MinIO (S3)  │
+                                              │ (email)  │  │ files       │
+                                              └──────────┘  └─────────────┘
+```
+
+- **Same origin.** The web app and the API share one domain, with the API under `/api`. This avoids
+  CORS problems and lets the session cookie be `SameSite=Lax`.
+- **API and worker** are the same codebase (`erp-api`) started in two modes. The worker runs background
+  jobs: emails, reverse geocoding, daily attendance computation, leave accrual and reminders.
+- **Object storage** is S3-compatible (MinIO when self-hosted), so it can move to Cloudflare R2 or GCS
+  without code changes.
+
+## Technology stack
+
+| Layer | Choice | ADR |
+|---|---|---|
+| Repo layout | Superproject + submodules | [0001](../adr/0001-superproject-with-submodules.md) |
+| Backend | NestJS (Fastify adapter), TypeScript, Node.js 24 LTS | [0002](../adr/0002-nestjs-postgresql-drizzle.md) |
+| Database | PostgreSQL 18, Drizzle ORM, UUIDv7 IDs | [0002](../adr/0002-nestjs-postgresql-drizzle.md) |
+| Multi-tenancy | Shared schema + `company_id` + RLS | [0003](../adr/0003-shared-schema-multi-tenancy-with-rls.md) |
+| Frontend | React SPA (Vite, TanStack Router and Query, Tailwind CSS 4, shadcn/ui), PWA | [0004](../adr/0004-react-spa-pwa.md) |
+| Auth | Server-side sessions, httpOnly cookie, argon2id | [0005](../adr/0005-session-based-authentication.md) |
+| Hosting | VPS + Docker Compose + Caddy | [0006](../adr/0006-vps-docker-compose-hosting.md) |
+| API contract | Zod → OpenAPI → generated client (orval) | [0007](../adr/0007-openapi-driven-typed-client.md) |
+| Jobs and cache | Redis + BullMQ | [0002](../adr/0002-nestjs-postgresql-drizzle.md) |
+| Tooling | pnpm, Biome, Vitest, Testcontainers, Playwright, GitHub Actions | — |
+
+## Environments
+
+| Environment | Where | Purpose |
+|---|---|---|
+| Local | Developer machine. Services run via `infra/docker-compose.dev.yml`, apps via pnpm. | Development |
+| Staging | VPS, separate compose project and database | Testing, previewing features for the owner |
+| Production | VPS, separate compose project and database | Real users |
+
+See [deployment](../04-engineering/deployment.md).
