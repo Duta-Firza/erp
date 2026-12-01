@@ -46,7 +46,9 @@ CREATE POLICY tenant_isolation ON employees
 
 - If no tenant is set, the expression is `NULL` and **no rows** are visible. The policy fails closed.
 - **DB roles:** `erp_owner` owns the schema and runs migrations. `erp_app` is used at runtime, has no
-  `BYPASSRLS`, and does not own the tables.
+  `BYPASSRLS`, and does not own the tables. Default privileges grant `erp_app` DML on every table that
+  `erp_owner` creates. Both roles are created by
+  [`infra/postgres/init/10-erp-roles.sh`](../../infra/postgres/init/10-erp-roles.sh).
 - Every migration that creates a tenant table must enable and force RLS and create the policy. A test
   asserts that every table with a `company_id` column has RLS enabled.
 

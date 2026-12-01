@@ -26,9 +26,9 @@ of that module is specified.
 | FND-01 | Repositories and bootstrap | Private repos `Duta-Firza/erp`, `erp-api` and `erp-web`; submodule wiring; `scripts/bootstrap.sh`. |
 | FND-02 | Documentation skeleton | AGENTS.md, CLAUDE.md, glossary, roadmap, feature catalog, PROGRESS.md, ADRs 0001–0007, devlog template and first entry. |
 | FND-03 | Commit guardrails and agent commands | `commit-msg` hook in all repos; Claude attribution disabled; `/start-session`, `/spec`, `/finish-session` commands. |
-| FND-04 | Local infrastructure | `infra/docker-compose.dev.yml` with PostgreSQL 18, Redis, MinIO and Mailpit; `.env.example` files. |
-| FND-05 | API skeleton | NestJS + Fastify, zod config validation, pino logging with request ID, `/health`, problem+json errors, OpenAPI at `/api/docs`, Drizzle and migrations, DB roles (`erp_owner`, `erp_app`), Vitest + Testcontainers, BullMQ worker entrypoint. |
-| FND-06 | Web skeleton | Vite + React + TS, TanStack Router and Query, Tailwind 4 + shadcn/ui, i18n (id/en), PWA manifest and service worker, Biome, Vitest, Playwright. |
+| FND-04 | Local infrastructure | `infra/docker-compose.dev.yml` with PostgreSQL 18, Redis, Garage (S3) and Mailpit; the DB role init script; `infra/.env.example`; `scripts/services.sh`. |
+| FND-05 | API skeleton | NestJS + Fastify, zod config validation, pino logging with request ID, `/health`, problem+json errors, OpenAPI at `/api/docs`, Drizzle and migrations, DB roles (`erp_owner`, `erp_app`), Vitest + Testcontainers, BullMQ worker entrypoint, `.env.example`. |
+| FND-06 | Web skeleton | Vite + React + TS, TanStack Router and Query, Tailwind 4 + shadcn/ui, i18n (id/en), PWA manifest and service worker, Biome, Vitest, Playwright, `.env.example`. |
 | FND-07 | API contract pipeline | `erp-api` emits `openapi.json`, and `erp-web` generates the typed client and TanStack Query hooks with orval. |
 | FND-08 | Design foundation | Design tokens, light and dark themes, responsive app shell (bottom tabs, icon rail, sidebar), core components, and `docs/03-design` filled in. |
 | FND-09 | Continuous integration | GitHub Actions per submodule: lint, typecheck, test, build, and the Playwright responsive and overflow guard. |

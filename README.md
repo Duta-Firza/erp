@@ -22,9 +22,10 @@ cd erp
 ./scripts/bootstrap.sh
 ```
 
-`bootstrap.sh` initializes the submodules, installs the commit hooks in all three repositories and
-checks the local toolchain. App setup (dependencies and local services) is added during Phase 0
-(FND-04 to FND-06).
+`bootstrap.sh` initializes the submodules, installs the commit hooks in all three repositories, checks
+the local toolchain and starts the local services (PostgreSQL, Redis, Garage and Mailpit) with
+`scripts/services.sh up`. See [infra/README.md](infra/README.md) for ports and credentials. App
+dependencies are added in FND-05 (`erp-api`) and FND-06 (`erp-web`).
 
 ## Working on this project
 

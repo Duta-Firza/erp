@@ -1,6 +1,7 @@
 # 0006. Single VPS with Docker Compose
 
-- **Status:** Accepted
+- **Status:** Accepted. The MinIO choice is superseded by
+  [0008-garage-object-storage.md](0008-garage-object-storage.md).
 - **Date:** 2026-12-01
 - **Related:** OPS-01 to OPS-03, [deployment.md](../04-engineering/deployment.md)
 

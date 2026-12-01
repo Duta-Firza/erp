@@ -12,7 +12,7 @@ VPS
 ├── worker           # erp-api in worker mode (BullMQ)
 ├── postgres         # PostgreSQL 18, volume-backed
 ├── redis            # BullMQ + cache
-└── minio            # S3-compatible object storage (or external R2/GCS)
+└── garage           # S3-compatible object storage, or an external store such as R2 (ADR 0008)
 ```
 
 Staging and production run as **separate compose projects**, with separate databases, buckets and
@@ -41,3 +41,5 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
 - VPS provider and size
 - SMTP provider
 - Off-site backup destination
+- Object storage for staging and production: Garage on the VPS or a managed store such as Cloudflare
+  R2 ([ADR 0008](../adr/0008-garage-object-storage.md))

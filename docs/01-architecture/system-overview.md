@@ -24,7 +24,7 @@
                          └────────────────┘       └───┬────────┬───┘
                                                       │        │
                                               ┌───────▼──┐  ┌──▼──────────┐
-                                              │ SMTP     │  │ MinIO (S3)  │
+                                              │ SMTP     │  │ S3 storage  │
                                               │ (email)  │  │ files       │
                                               └──────────┘  └─────────────┘
 ```
@@ -33,8 +33,9 @@
   CORS problems and lets the session cookie be `SameSite=Lax`.
 - **API and worker** are the same codebase (`erp-api`) started in two modes. The worker runs background
   jobs: emails, reverse geocoding, daily attendance computation, leave accrual and reminders.
-- **Object storage** is S3-compatible (MinIO when self-hosted), so it can move to Cloudflare R2 or GCS
-  without code changes.
+- **Object storage** is S3-compatible (Garage locally, see
+  [ADR 0008](../adr/0008-garage-object-storage.md)). The app uses the plain S3 API only, so it can move to
+  Cloudflare R2 or GCS without code changes.
 
 ## Technology stack
 

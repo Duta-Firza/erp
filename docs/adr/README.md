@@ -11,7 +11,8 @@ update the old one's status line.
 | [0003](0003-shared-schema-multi-tenancy-with-rls.md) | Shared-schema multi-tenancy with Row-Level Security | Accepted |
 | [0004](0004-react-spa-pwa.md) | React SPA delivered as a PWA, Capacitor later | Accepted |
 | [0005](0005-session-based-authentication.md) | Server-side session authentication | Accepted |
-| [0006](0006-vps-docker-compose-hosting.md) | Single VPS with Docker Compose | Accepted |
+| [0006](0006-vps-docker-compose-hosting.md) | Single VPS with Docker Compose | Accepted (MinIO choice superseded by 0008) |
 | [0007](0007-openapi-driven-typed-client.md) | OpenAPI-driven typed client | Accepted |
+| [0008](0008-garage-object-storage.md) | Garage for S3-compatible object storage | Accepted |
 
 New ADRs copy [0000-template.md](0000-template.md) and take the next number.

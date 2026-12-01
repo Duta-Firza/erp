@@ -32,6 +32,13 @@ if command -v node >/dev/null 2>&1; then
   fi
 fi
 
+echo "==> Local services (PostgreSQL, Redis, Garage, Mailpit)"
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  "$root/scripts/services.sh" up
+else
+  echo "  ! Docker is not running. Start it, then run: scripts/services.sh up"
+fi
+
 echo "==> App setup"
-echo "  Local services and app dependencies are added in FND-04..FND-06."
+echo "  App dependencies are added in FND-05 (erp-api) and FND-06 (erp-web)."
 echo "  See docs/progress/PROGRESS.md for the current state."

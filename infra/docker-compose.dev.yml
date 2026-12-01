@@ -1,0 +1,117 @@
+# Local development services for the Duta Firza ERP (FND-04).
+#
+#   scripts/services.sh up      # starts everything, waits until healthy, then runs garage-init
+#
+# Every value has a working default. To override one (for example a port that is already taken), copy
+# infra/.env.example to infra/.env and edit it. All ports bind to 127.0.0.1 only.
+# The credentials below are for local development only. Never reuse them anywhere else.
+
+name: erp-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_dev}
+      # Read by postgres/init/10-erp-roles.sh on the first start of an empty volume.
+      ERP_DB_NAME: ${ERP_DB_NAME:-erp}
+      ERP_OWNER_PASSWORD: ${ERP_OWNER_PASSWORD:-erp_owner_dev}
+      ERP_APP_PASSWORD: ${ERP_APP_PASSWORD:-erp_app_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18+ images keep PGDATA under /var/lib/postgresql/<major>/docker, so mount the parent.
+      - postgres:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Check over TCP: the temporary server that runs the init scripts listens on the socket only, so
+      # the service turns healthy only after initialization has finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d ${ERP_DB_NAME:-erp}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    # BullMQ requires noeviction. AOF keeps queued jobs across restarts.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  garage:
+    # S3-compatible object storage (ADR 0008). Single-node mode creates the bucket and its access key
+    # on first start. The key gets read, write and owner rights on that bucket only.
+    image: dxflrs/garage:v2.6.0
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-afb925133c79c7b400075d45be65068af3fba1e4eb58808e6cd854ec9584baa6}
+      GARAGE_DEFAULT_BUCKET: ${S3_BUCKET:-erp}
+      GARAGE_DEFAULT_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-GKfa16c1bbc3e36a07d0d21854}
+      GARAGE_DEFAULT_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-3caaf5eb469dd756e2e1934dda579a1642faf22834c0a595f9cd0a24c0307407}
+    ports:
+      - "127.0.0.1:${S3_PORT:-3900}:3900"
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage:/var/lib/garage
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  garage-init:
+    # One-shot: the default key may create buckets, which the app must never do. Remove that right so
+    # local development fails the same way production would. Safe to run on every start.
+    # It sits in a profile so `up --wait` ignores it; scripts/services.sh up runs it after the services
+    # are healthy (docker compose -f infra/docker-compose.dev.yml run --rm garage-init).
+    profiles: ["init"]
+    image: dxflrs/garage:v2.6.0
+    command: ["/garage", "key", "deny", "--create-bucket", "${S3_ACCESS_KEY_ID:-GKfa16c1bbc3e36a07d0d21854}"]
+    network_mode: "service:garage"
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-afb925133c79c7b400075d45be65068af3fba1e4eb58808e6cd854ec9584baa6}
+      RUST_LOG: warn
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      # The CLI reads the node key from the metadata directory to find the node.
+      - garage:/var/lib/garage:ro
+    depends_on:
+      garage:
+        condition: service_healthy
+    restart: "no"
+
+  mailpit:
+    # Catches every outgoing email. Web UI: http://localhost:8025
+    image: axllent/mailpit:v1
+    environment:
+      MP_MAX_MESSAGES: 2000
+      # Accept any SMTP credentials over plain SMTP, so the app can use the same settings shape as
+      # production.
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    ports:
+      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  redis:
+  garage:
