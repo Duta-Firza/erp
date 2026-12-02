@@ -44,11 +44,11 @@ submodule, or `—` when the submodule is not involved.
 | ORG-01 | Group profile and bootstrap | done | done | done | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | erp-api#8 (CLI bootstrap, seed); erp-web#7 (group area, settings, branding) |
 | ORG-02 | Company management | done | done | done | [spec](../02-product/modules/organization.md#org-02--company-management) | erp-api#9; erp-web#9. Real company names still needed (seed uses placeholders) |
 | ORG-03 | Tenant context | done | done | done | [spec](../02-product/modules/organization.md#org-03--tenant-context) | erp-api#10; erp-web#10 (`/$company` routes, switcher, picker) |
-| ORG-04 | Work locations | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-04--work-locations) | |
-| ORG-05 | Departments | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-05--departments) | |
-| ORG-06 | Positions and job levels | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | |
-| ORG-07 | Company settings | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-07--company-settings) | |
-| PPL-01 | Employee records | in-progress | in-progress | todo | [spec](../02-product/modules/people.md#ppl-01--employee-records) | |
+| ORG-04 | Work locations | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-04--work-locations) | API erp-api#15; web in progress |
+| ORG-05 | Departments | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-05--departments) | API erp-api#16; web in progress |
+| ORG-06 | Positions and job levels | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | API erp-api#17; web in progress |
+| ORG-07 | Company settings | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-07--company-settings) | API erp-api#14; web in progress |
+| PPL-01 | Employee records | in-progress | done | in-progress | [spec](../02-product/modules/people.md#ppl-01--employee-records) | API erp-api#18; web in progress |
 | PPL-02 | Multi-company person | todo | todo | todo | — | |
 | PPL-03 | Employee directory and profile | todo | todo | todo | — | |
 | PPL-04 | Bulk employee import | todo | todo | todo | — | |

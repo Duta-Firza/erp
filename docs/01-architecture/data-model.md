@@ -22,7 +22,7 @@ and the migrations in `erp-api`. When they diverge, update this file in the same
 ## Phase 1 — platform core
 
 Group-scoped tables:
-- `users`: email (unique, citext), password_hash, full_name, phone, avatar_file_id, locale, status, last_login_at
+- `users`: email (unique, citext), password_hash, full_name, phone, avatar_file_id, locale, status, last_login_at, password_changed_at, active_employment_count (trigger-maintained, [ADR 0010](../adr/0010-module-boundaries-and-cross-tenant-counters.md))
 - `sessions`: user_id, token_hash, user_agent, ip, last_seen_at, expires_at, revoked_at
 - `password_reset_tokens`, `invitations` (company_id, email, role, token_hash, expires_at, accepted_at)
 - `companies`: code (unique), legal_name, display_name, parent_company_id, logo_file_id, brand_color, default_timezone, address, tax_id (NPWP), status
@@ -33,9 +33,9 @@ Group-scoped tables:
 
 Tenant-scoped tables:
 - `company_role_assignments`: user_id, role_id. Has a read-only self policy ([ADR 0009](../adr/0009-rls-session-contexts.md))
-- `company_settings`: work_week, timezone, locale and other per-company options
+- `company_settings`: work_week, default_locale and later per-company options (the timezone lives on `companies.default_timezone`)
 - `work_locations`: name, address, latitude, longitude, radius_m, timezone
-- `departments`: name, code, parent_id, head_employee_id
+- `departments`: name, code, parent_id, head_employee_id (composite foreign key into `employees`)
 - `job_levels`: name, rank
 - `positions`: title, code, department_id, job_level_id
 - `employees`: user_id, employee_no, employment_type, work_arrangement, department_id, manager_employee_id, work_location_id, join_date, end_date, status. `UNIQUE (company_id, user_id)` for active employment.

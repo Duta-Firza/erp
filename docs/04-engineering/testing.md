@@ -49,7 +49,9 @@ PPL-01) creates a demo group with at least three companies, departments, positio
 employees. FND-05 shipped no seed because no tables existed yet. It includes **one person employed by two companies** and one Group Super
 Admin. E2E tests and local development use this seed. Logins today: `admin@example.test` (Group Super
 Admin) and `df18.admin@example.test` (Company Admin of DF18, HR Admin of DF), password
-`dev-seed-password`. Companies DF, DF18 and DFT use placeholder names.
+`dev-seed-password`. Companies DF, DF18 and DFT use placeholder names. PPL-01 added 12 employees, who log in as
+`<first>.<last>@example.test` with the same password. `rina.wijaya@example.test` is employed in both
+DF and DF18.
 
 ## CI gates (per submodule)
 

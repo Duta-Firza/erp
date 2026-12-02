@@ -26,9 +26,11 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | Skeleton | Loading placeholders | Same | Same | done |
 | Toast | Feedback (sonner) | Top, below the app bar | Bottom right | done |
 | ConfirmSheet | Destructive confirmation | Bottom sheet | Alert dialog | done |
-| MapPreview | Show clock-in location | Static-height map card | Same, larger | planned |
+| LocationMap (MapPreview) | A map with a pin and radius circle, or the circles of several locations; tap to pick a point | Fluid width, 224 px tall, 44 px zoom buttons | 288 px tall, 36 px zoom buttons | done (ORG-04): Leaflet + react-leaflet with OpenStreetMap tiles and attribution, lazy loaded; an offline notice replaces the map, and tile errors are explained. The clock-in preview (ATT) reuses it |
+| WeekdayPicker | Choose working days (ISO 1–7) | Toggle chips on native checkboxes, 44 px, four per row | Seven in a row from 640 px | done (ORG-07) |
+| DepartmentTree | A collapsible tree as an indented list | Indents at most four levels, then shows the path; detail in a bottom sheet | Tree with a detail panel | done (ORG-05) |
 | Avatar / CompanyBadge | Person and company identity | Same | Same | done: Avatar with initials fallback and an optional brand ring; CompanyAvatar shows the code; BrandDot is the switcher dot |
-| FormDialog | Create and edit forms | Full-screen form with a pinned footer | Dialog from 768 px | done |
+| FormDialog | Create and edit forms | Full-screen form with a pinned footer | Dialog from 768 px; with `layout="panel"`, a full-height side panel on the right from 1024 px (forms with a map or many sections) | done |
 | QueryStates / NoAccessState / OfflineState | Standard loading, error, no-permission and offline handling for a query | Same | Same | done |
 | UserSearchDialog | Pick a user by name or email | Bottom sheet | Dialog | done |
 | PasswordInput | Password field with show/hide | Same | Same | done |

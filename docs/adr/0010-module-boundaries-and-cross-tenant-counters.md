@@ -1,0 +1,64 @@
+# 0010. Module boundaries: lookup ports, display joins and cross-tenant counters
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Related:** PPL-01, ORG-05, ORG-06, IAM-05, [0003](0003-shared-schema-multi-tenancy-with-rls.md),
+  [0009](0009-rls-session-contexts.md)
+
+## Context
+
+`erp-api` is a modular monolith, and its rules say modules use each other's exported services, never
+each other's tables. PPL-01 (employee records) exposed three places where that rule needs a precise
+shape:
+
+1. **Circular needs.** IAM needs to know whether a user has an active employment (membership), and Org
+   needs employee counts (the "in use" checks for departments, positions and job levels). People in turn
+   depends on IAM (users) and Org (departments, positions). Direct imports would be circular.
+2. **Display data.** Lists and details show names from other modules: the actor's name in the audit
+   log, the department and position names on an employee, the user's name and email on an employee.
+   Calling a service for every row would mean N+1 queries or a lot of batching code for read-only text.
+3. **A rule that spans tenants.** HR may edit a person's shared data only while the person has no other
+   active employment (PPL-01). Inside one company's tenant context, RLS correctly hides the person's
+   employments in other companies, so the rule cannot be checked by counting them.
+
+## Decision
+
+1. **Lookup ports for reverse dependencies.**
+   - A module that needs data owned by a module that depends on it declares a small interface (a
+     "port"), for example `EmploymentDirectory` in IAM and `EmployeeLookup` in Org.
+   - The owning module registers the implementation at startup (`PeopleLookups` fills both).
+   - Ports are read-only, and they answer only narrow questions (counts, existence, membership).
+2. **Read-only display joins are allowed.**
+   - Query code for lists and details may join another module's tables to read display fields: names,
+     codes, emails and statuses.
+   - Writes, business rules and validation of another module's data always go through that module's
+     services or ports.
+   - Display joins still run inside the request's database context, so RLS applies.
+3. **Cross-tenant facts are kept as group-level counters.**
+   - When a rule needs one fact about a person across all companies, keep a counter on the group-scoped
+     row: `users.active_employment_count`.
+   - A database trigger on `employees` maintains it.
+   - The counter reveals no tenant data (not which companies, only how many), so any context may read
+     it.
+
+## Consequences
+
+- **Positive:**
+  - module dependencies stay acyclic;
+  - lists stay fast with plain joins;
+  - the person-data rule works without weakening RLS or adding a cross-tenant context.
+- **Negative / trade-offs:**
+  - display joins couple query code to another module's column names, so renaming such a column means
+    updating those queries (the tests catch it);
+  - triggers are logic outside TypeScript, so each one needs an integration test and a comment that
+    points to its rule.
+- **Follow-ups:** record any new counter or port in this ADR's list when it is added. The list today
+  is: `users.active_employment_count`, `EmploymentDirectory` and `EmployeeLookup`.
+
+## Alternatives considered
+
+| Option | Why not |
+|---|---|
+| Shared "kernel" module that owns users, employees and structure | Collapses the module boundaries the monolith relies on, and every feature would touch it. |
+| Domain events with read models in each module | More moving parts than this scale needs. Can be revisited if modules are ever split into services. |
+| Checking other employments in the self context of the person | The acting user is HR, not the person, so the self policy does not apply. A special context for this one rule would widen ADR 0009. |

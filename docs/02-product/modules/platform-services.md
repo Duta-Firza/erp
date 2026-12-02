@@ -137,7 +137,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 ### Implementation notes (2026-12-02)
 - The 30-day default and the 1-year maximum range apply to the company viewer as well as the group viewer (`AUDIT_RANGE_INVALID`, `AUDIT_RANGE_TOO_LONG`).
 - Extra index `(occurred_at DESC, id DESC)` serves the group viewer without a company filter. The cursor is `(occurred_at, id)` at microsecond precision.
-- Owner decision (2026-12-02): company profile events (`company` · `create`, `update`, `archive`, `unarchive`) carry that company's `company_id`, so Company Admins see them in their company log. The group context may insert audit rows for any company (see [multi-tenancy.md](../../01-architecture/multi-tenancy.md)).
+- Owner decision (2026-12-02): company profile events (`company` · `create`, `update`, `archive`, `unarchive`) carry that company's `company_id`, so Company Admins see them in their company log. The group context may insert audit rows for any company (see [multi-tenancy.md](../../01-architecture/multi-tenancy.md)). Built in erp-api #13 (migration 0009). Entries written before that keep `company_id` null.
 - The session purge job writes a `session` · `purge` entry with `actor_type = 'system'`.
 - Web: on tablet the entry opens as a full page. There is no actor picker: the actor filter is set from an entry and shown as a chip, because Company Admins cannot search users across the group.
 

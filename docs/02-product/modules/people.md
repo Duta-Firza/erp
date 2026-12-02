@@ -175,5 +175,18 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
 - E2E: HR adds an employee who already works in another company and sees "akun sudah ada"; HR ends an
   employment and the person loses the company from their switcher; responsive checks.
 
+### Implementation notes (2026-12-02)
+- Built in erp-api #18. The person-data rule uses `users.active_employment_count`, kept by a trigger on `employees` ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
+- `people.employments.close` runs at 00:00 in each of the three Indonesian timezones, with one tenant transaction per company.
+- Extra codes: `EMPLOYEE_ENDED`, `PERSON_DATA_LOCKED`, `PRIMARY_POSITION_EXISTS`, `POSITION_ALREADY_HELD`, `EMPLOYEE_POSITION_ALREADY_ENDED`, `CONTRACT_END_DATE_INVALID`, `EMPLOYEE_END_DATE_INVALID`, `JOIN_DATE_INVALID`, `POSITION_END_DATE_INVALID`.
+- Interpretations:
+-   - a second active primary position is refused (end the old one first), and ended records are read-only;
+-   - a pending end can be resent to change its date or reason, and reports are reassigned when the end is recorded;
+-   - linking an existing account ignores the `fullName` and `phone` sent;
+-   - phones are stored as E.164 (`08…` becomes `+628…`), and create accepts an optional `positions[]`;
+-   - `/me/employment` returns the active record, else the latest ended one.
+- There is no email-lookup endpoint yet, so the UI shows "akun sudah ada" after create (from `linkedExistingAccount`), not before submit.
+- Seed: 12 employments (DF 5, DF18 4, DFT 3) with managers and department heads. Logins are `<first>.<last>@example.test` with `dev-seed-password`. `rina.wijaya@example.test` is employed in both DF and DF18.
+
 ### Open questions
 - Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.

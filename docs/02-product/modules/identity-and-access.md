@@ -255,6 +255,16 @@ companies.
   | `iam.role_assignment.manage` | company | Assign and remove company roles |
   | `iam.group_role_assignment.manage` | group | Assign and remove group roles |
   | `platform.audit_log.read` | company (also group) | View the audit log |
+  | `org.company_settings.read`, `.update` | company | Company settings (ORG-07) |
+  | `org.work_location.read`, `.manage` | company | Work locations (ORG-04) |
+  | `org.department.read`, `.manage` | company | Departments (ORG-05) |
+  | `org.position.read`, `.manage` | company | Positions and job levels (ORG-06) |
+  | `people.employee.read`, `.manage` | company | Employee records (PPL-01) |
+
+  Role mapping for these (PPL-01):
+  - `company_admin` has all of them;
+  - `hr_admin` has the `.read` codes, `org.position.manage` and `people.employee.manage`;
+  - the implicit `employee` role has `org.work_location.read` and `org.company_settings.read`.
 
 - **System roles:**
 

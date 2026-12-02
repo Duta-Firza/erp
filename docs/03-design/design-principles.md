@@ -46,29 +46,39 @@ measured for the pairing that matters most for each token.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--background` / `--foreground` | `#ffffff` / `#09090b` (19.9:1) | `#09090b` / `#fafafa` (19.1:1) | Page and body text |
-| `--card` / `--popover` | `#ffffff` | `#18181b` (zinc-900; text 17.0:1) | Cards, sheets, menus |
-| `--primary` / `--primary-foreground` | `#155dfc` blue-600 / white (5.26:1) | `#51a2ff` blue-400 / `#09090b` (7.54:1) | **The accent**: primary buttons, active navigation, links, focus ring |
-| `--secondary` / `--secondary-foreground` | `#f4f4f5` / `#18181b` (16.1:1) | `#27272a` / `#fafafa` (14.3:1) | Secondary buttons |
-| `--muted` / `--muted-foreground` | `#f4f4f5` / `#62626c` (6.0:1 on white, 5.5:1 on muted) | `#27272a` / `#adadb7` (8.9:1 on background, 6.7:1 on muted) | Quiet surfaces and secondary text |
-| `--accent` / `--accent-foreground` | `#f4f4f5` / `#18181b` | `#27272a` / `#fafafa` | Neutral hover and selected surfaces (shadcn's name; not the brand accent) |
-| `--success` | `#007532` | `#05df72` green-400 | Approved, present, done |
-| `--warning` | `#a74300` | `#ffb900` amber-400 | Pending, late, offline |
-| `--destructive` | `#c10007` red-700 | `#ff6467` red-400 | Rejected, errors, destructive actions |
-| `--info` | `#0069a8` sky-700 | `#00bcff` sky-400 | Neutral information |
+| `--background` / `--foreground` | `#ffffff` / `#09090b` (19.9:1) | `#1e1e21` / `#dfdfe2` (12.5:1) | Page and body text |
+| `--card` | `#ffffff` | `#262629` (text 11.4:1) | Cards and lists |
+| `--popover` | `#ffffff` | `#2c2c30` (text 10.5:1) | Sheets, dialogs, menus, popovers |
+| `--primary` / `--primary-foreground` | `#155dfc` blue-600 / white (5.26:1) | `#6aaafe` / `#1e1e21` (6.96:1) | **The accent**: primary buttons, active navigation, links, focus ring |
+| `--secondary` / `--secondary-foreground` | `#f4f4f5` / `#18181b` (16.1:1) | `#343438` / `#dfdfe2` (9.3:1) | Secondary buttons |
+| `--muted` / `--muted-foreground` | `#f4f4f5` / `#62626c` (6.0:1 on white, 5.5:1 on muted) | `#343438` / `#b5b5be` (8.2:1 on background, 6.8:1 on popover, 6.1:1 on muted) | Quiet surfaces and secondary text |
+| `--accent` / `--accent-foreground` | `#f4f4f5` / `#18181b` | `#343438` / `#dfdfe2` | Neutral hover and selected surfaces (shadcn's name; not the brand accent) |
+| `--success` | `#007532` | `#5fcf83` | Approved, present, done |
+| `--warning` | `#a74300` | `#efb146` | Pending, late, offline |
+| `--destructive` | `#c10007` red-700 | `#fb8482` | Rejected, errors, destructive actions |
+| `--info` | `#0069a8` sky-700 | `#5cbcf3` | Neutral information |
 | `--border` | `#e4e4e7` zinc-200 | white at 10% | Decorative dividers only |
-| `--input` | `#8e8e98` (3.2:1 on white) | `#71717b` zinc-500 (3.7:1 on card) | Field outlines (meet the 3:1 non-text minimum) |
+| `--input` | `#8e8e98` (3.2:1 on white) | `#7f7f88` (4.2:1 on background, 3.8:1 on card, 3.5:1 on popover) | Field outlines (meet the 3:1 non-text minimum) |
 | `--ring` | same as `--primary` | same as `--primary` | Focus indicator |
+
+**The dark theme is a soft dark gray, not black** (owner decision, 2026-12-02): near-black surfaces and
+near-white text tired the eyes. Surfaces step up in lightness, so elevation shows without heavy shadows:
+background `#1e1e21` < card `#262629` < popover `#2c2c30` < muted `#343438`. Body text is an off-white
+(`#dfdfe2`, between zinc-200 and zinc-300) at 10–12.5:1 on every surface, which is comfortable rather
+than glaring. The accent and status colors have less chroma than Tailwind's 400 shades so they do not
+glow on gray. Field fills in dark mode are `--input` at 30%; the placeholder (`--muted-foreground`) on
+that fill inside a sheet is 4.7:1.
 
 Status colors and the accent work in three ways, and each passes AA in both themes:
 
 | Pairing | Light (worst case) | Dark (worst case) |
 |---|---|---|
-| `-foreground` text on a solid fill | 5.26:1 (primary) | 6.88:1 (destructive) |
-| Colored text on the background or a card | 5.26:1 (primary) | 6.13:1 (destructive on card) |
-| Colored text on its own tint (12% for status, 10% for the accent), as in `StatusBadge` and the active nav item | 4.56:1 (primary at 10%) | 5.23:1 (destructive on card) |
+| `-foreground` text on a solid fill | 5.26:1 (primary) | 6.91:1 (destructive) |
+| Colored text on the background, a card or a sheet | 5.26:1 (primary) | 5.78:1 (destructive on popover) |
+| Colored text on its own tint (12% for status, 10% for the accent), as in `StatusBadge` and the active nav item | 4.56:1 (primary at 10%) | 4.69:1 (destructive on popover) |
 
-Use tints at **12% or less** (10% for the accent) behind colored text, or contrast drops below AA.
+Use tints at **12% or less** (10% for the accent) behind colored text, in both themes, or contrast drops
+below AA. Do not use shadcn's darker `dark:bg-*/20` tints behind colored text.
 The Playwright suite runs axe (WCAG 2.2 AA, including color contrast) on every route in both themes at
 360, 768 and 1280 px.
 
@@ -102,7 +112,7 @@ placeholder app icon uses the light accent: update `public/favicon.svg` and run 
 | Elevation | Cards: a hairline ring and `shadow-xs`. Floating layers (sheets, dialogs, the expanded tablet rail): `shadow-lg`/`shadow-xl` over a 40% black overlay. |
 | Motion | Transitions default to 150 ms ease-out (`cubic-bezier(0, 0, 0.2, 1)`). Sheets and dialogs animate for 200 ms. With `prefers-reduced-motion: reduce`, all animations and transitions are cut to near zero. |
 | Touch targets | Controls are 44 px tall below 1024 px (buttons, inputs, selects, tab bar items, segmented options) and 36 px on desktop. |
-| Focus | A 2 px solid ring in `--ring` (5.26:1 light, 7.54:1 dark), offset from buttons so it stays visible on blue. |
+| Focus | A 2 px solid ring in `--ring` (5.26:1 light; 6.96:1 dark on the background, 5.82:1 on a sheet), offset from buttons so it stays visible on blue. |
 
 ## Themes
 
@@ -114,7 +124,7 @@ placeholder app icon uses the light accent: update `public/favicon.svg` and run 
   external file rather than inline code, so a strict Content-Security-Policy (`script-src 'self'`) needs
   no hash. The React `ThemeProvider` takes over once the app loads.
 - The browser UI color (`theme-color`, used for the Android status bar and the installed app's title
-  bar) follows the theme: `#ffffff` light, `#09090b` dark.
+  bar) follows the theme: `#ffffff` light, `#1e1e21` dark (the `--background` token).
 
 ## Copy
 

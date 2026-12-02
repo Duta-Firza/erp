@@ -474,6 +474,10 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 - HTTP: permission matrix (Company Admin can manage, HR Admin and Employee can only read).
 - E2E: create a location by tapping the map; responsive checks.
 
+### Implementation notes (2026-12-02)
+- Built in erp-api #15. Extra codes: `WORK_LOCATION_ALREADY_ARCHIVED`, `WORK_LOCATION_NOT_ARCHIVED`.
+- The implicit `employee` role can read work locations (`org.work_location.read`), as the user story requires.
+
 ### Open questions
 - None.
 
@@ -537,6 +541,12 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 - HTTP: permission matrix; `DEPARTMENT_PARENT_CYCLE`, `DEPARTMENT_IN_USE`.
 - E2E: build a three-level tree and move a branch; responsive checks.
 
+### Implementation notes (2026-12-02)
+- Built in erp-api #16 and #18. Tree changes take a per-company advisory lock. A new parent must be active. Restoring under an archived parent returns `409` `DEPARTMENT_PARENT_ARCHIVED`.
+- Extra codes: `DEPARTMENT_CODE_TAKEN`, `DEPARTMENT_PARENT_NOT_FOUND`, `DEPARTMENT_PARENT_ARCHIVED`, `DEPARTMENT_HEAD_INVALID`.
+- `DEPARTMENT_IN_USE` returns `activeChildren` and `activeEmployees`. Department responses include `head`.
+- Codes are accepted in any letter case, stored upper case, and stay editable. There is no `GET /{id}`; the full list is returned unpaginated.
+
 ### Open questions
 - None.
 
@@ -597,6 +607,11 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 - HTTP: permission matrix.
 - E2E: create a level and a position, then archive; responsive checks.
 
+### Implementation notes (2026-12-02)
+- Built in erp-api #17. Job level names are unique per company, ignoring letter case.
+- `JOB_LEVEL_IN_USE` counts active employees holding an active position at that level. New references must be active records.
+- Extra codes: `JOB_LEVEL_NAME_TAKEN`, `POSITION_CODE_TAKEN`, plus department and job level not-found and archived codes.
+
 ### Open questions
 - None.
 
@@ -656,6 +671,10 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 - Integration: row created with the company; update writes both tables in one transaction.
 - HTTP: permission matrix.
 - E2E: change the work week; responsive checks.
+
+### Implementation notes (2026-12-02)
+- Built in erp-api #14. The `company_settings` row is backfilled by migration and created with each company. `GET` falls back to defaults if a row is missing.
+- The implicit `employee` role can read settings (`org.company_settings.read`).
 
 ### Open questions
 - None.
