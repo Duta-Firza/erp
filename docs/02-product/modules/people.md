@@ -208,3 +208,312 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
 
 ### Open questions
 - Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.
+
+---
+
+## PPL-02 — Multi-company person
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+PPL-01 and ORG-03 already give one login with employments in several companies and a company switcher.
+This feature adds the person's own overview of those companies and a default company.
+
+### User stories
+- As a person who works for two group companies, I want one page that lists my companies with my
+  position and status in each, so that I know where I belong.
+- As that person, I want to choose my main company, so that a new device opens it first.
+
+### Acceptance criteria
+- [ ] Given a signed-in user, when they open "Perusahaan saya", then they see every company they can
+      open, each with its logo or initials, display name, code, and either their employment summary
+      (employee number, primary position, department, join date, status) or, for role-only members,
+      their role names.
+- [ ] Given an employment that ended, then it is shown in a collapsed "Riwayat" section with its end
+      date, for as long as the user can still see it (self policy). Ended employments never make the
+      company openable again.
+- [ ] Given "Jadikan perusahaan utama", then `users.default_company_id` is set, and `/` opens that
+      company on a device that has no last-used company (ORG-03 order: last used on this device, then
+      the default company, then the only company, then the picker).
+- [ ] Given a default company the user can no longer open, then it is ignored and cleared on the next
+      `/me`.
+- [ ] The page lists nothing about the person in companies they cannot open.
+
+### Business rules and edge cases
+- The employment summary is read **per company in that company's tenant context**, one transaction per
+  company the user is a member of. The self context alone cannot read department or position names,
+  which only have the tenant policy. There are few companies per person, so this stays cheap.
+- Person data (name, phone, photo, language) stays on `users` and is the same everywhere (PPL-05).
+- Clocking in when employed by two companies is decided in ATT-04 (the active company is the default).
+
+### Data model
+- `users.default_company_id` (`uuid` null, references `companies(id)`). The column refers to a company
+  but carries no tenant data, so the table stays group-scoped.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| View own companies, set the default | authenticated | self |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me/companies` | `[{ company: { id, code, displayName, brandColor, logoUrl }, roles[], employment \| null, endedEmployments[] }]` |
+| PUT | `/api/v1/me/default-company` | `{ companyId \| null }` → `204`. `422` `COMPANY_NOT_AVAILABLE` if the user cannot open it |
+| GET | `/api/v1/me` | Adds `defaultCompanyId` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Perusahaan saya (`/account/companies`, from More, the user menu and the switcher) | Cards per company with a "Utama" badge, "Buka" and an overflow action "Jadikan perusahaan utama"; "Riwayat" collapsed below | Same, two columns | Settings layout with cards |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `user` · `update` for the default company (field `defaultCompanyId`).
+
+### Tests
+- Unit: the `/` resolution order with a default company.
+- Integration: the per-company summary only for companies the user belongs to; a default company the
+  user lost is ignored and cleared.
+- E2E: Rina Wijaya (DF and DF18) sees both companies, sets DF18 as default, and a fresh browser opens
+  DF18; responsive checks.
+
+### Open questions
+- None.
+
+---
+
+## PPL-03 — Employee directory and profile
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an employee, I want to find a colleague by name, position or department, so that I know who to
+  contact.
+- As a manager, I want to see my team and their employment details, so that I can lead them.
+- As an employee, I want to see a colleague's profile with their position, department and manager, so
+  that I understand the organization.
+
+### Acceptance criteria
+- [ ] Given a member of a company, when they open "Direktori", then they see active employees of that
+      company only, searchable by name, position and department, filterable by department and work
+      location, as cards on mobile and a table on desktop.
+- [ ] Given a profile, then every member sees the **public fields**: photo, full name, primary and
+      concurrent positions, department (with its path), manager, direct reports, work location and work
+      email. The phone is shown only if the person allowed it (PPL-05).
+- [ ] Given the viewer is the person, their manager (direct or indirect), or holds
+      `people.employee.read`, then the profile also shows the **employment fields**: employee number,
+      employment type, work arrangement, join date and contract end date.
+- [ ] Given a manager, when they open "Tim saya", then they see their direct reports, with a toggle to
+      include indirect reports.
+- [ ] Given an ended employee or a role-only member (no employment), then they are not in the directory,
+      and their profile URL returns `404` for members without `people.employee.read`.
+- [ ] Given the API, then hidden fields are absent from the response, not just hidden in the UI.
+
+### Business rules and edge cases
+- The team scope comes from `manager_employee_id`, walked with a recursive query (at most 10 levels),
+  inside the tenant context.
+- Members include role-only members such as an external Company Admin. They can browse the directory
+  but are not listed in it.
+- Search is case-insensitive on name, position title and department name. A trigram index is added only
+  if the seed scale shows a need.
+- The directory is per company. Colleagues in other group companies are not shown.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Browse the directory, view public profiles | `people.directory.read` (new) | company |
+| View employment fields | `people.employee.read`, or self, or manager | company / team / self |
+| View own team | authenticated member with reports | team |
+
+Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `people.directory.read`.
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/directory` | `?query=&departmentId=&workLocationId=&limit=&cursor=` → public cards |
+| GET | `/api/v1/directory/{employeeId}` | Profile, with employment fields only when allowed (`employment` is `null` otherwise) |
+| GET | `/api/v1/me/team` | `?include=direct\|all` → the caller's reports in the active company |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Direktori (`/$company/directory`, a bottom-tab or More entry) | Search bar, filter sheet, card list (avatar, name, position, department) | List/detail split | Table with a side profile panel |
+| Profile (`/$company/directory/$employeeId`) | Full-screen: header with photo and name, contact actions (mail, phone if shown), sections Jabatan, Atasan & tim, Kepegawaian (when allowed) | Split | Side panel or page |
+| Tim saya (`/$company/team`) | Card list with a "Termasuk tidak langsung" toggle | Same | Table |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- None (read-only).
+
+### Tests
+- Unit: the field-visibility rule (self, manager chain, HR, others).
+- Integration: the recursive team query, including cycles that cannot exist and the depth limit; tenant
+  isolation; ended employees left out.
+- HTTP: an employee sees no employment fields of a peer; the manager does; HR does.
+- E2E: an employee searches and opens a colleague; a manager opens "Tim saya"; responsive checks.
+
+### Open questions
+- Should the phone number be visible in the directory by default? Default: hidden until the person
+  turns it on (PPL-05).
+- Should employees see the directory at all, or only HR and managers? Default: every member sees the
+  public fields.
+
+---
+
+## PPL-04 — Bulk employee import
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an HR Admin starting with the ERP, I want to import all our employees from a spreadsheet, so that I
+  don't type them one by one.
+- As an HR Admin, I want to see every problem before anything is saved, so that I can fix the file and
+  try again.
+
+### Acceptance criteria
+- [ ] Given HR, when they download the template, then they get an XLSX file (and a CSV variant) with the
+      columns below, a header row in Indonesian, and an example row.
+- [ ] Given an uploaded XLSX or CSV file (at most 5 MB and 1,000 rows), then the API validates every row
+      in a background job and shows a preview: counts of valid, invalid and linked-account rows, and each
+      row's errors in Indonesian.
+- [ ] Given validation, then each row gets the same checks as PPL-01 (email, employee number unique in
+      the company and in the file, codes that exist and are not archived, manager, dates, contract end),
+      and the email lookup tells "new account" from "existing account".
+- [ ] Given a manager column that refers to another row in the same file, then it is resolved after all
+      rows are created.
+- [ ] Given HR confirms, then only valid rows are imported in a background job, each employee is
+      created and audited as in PPL-01, and the result shows created and skipped counts with an error
+      report to download (the original columns plus an error column).
+- [ ] Given "Kirim undangan ke akun baru" is ticked, then invitations are sent (IAM-03) to new accounts
+      after the import.
+- [ ] Given a file with errors only, then confirm is disabled.
+
+### Business rules and edge cases
+- **Columns:** `email`, `nama_lengkap`, `telepon`, `nomor_pegawai`, `jenis_kepegawaian`, `pengaturan_kerja`,
+  `kode_departemen`, `kode_jabatan` (primary), `nomor_pegawai_atasan`, `kode_lokasi`, `tanggal_bergabung`,
+  `tanggal_akhir_kontrak`. Enum values accept the Indonesian labels and the API codes.
+- Dates accept `YYYY-MM-DD`, `DD/MM/YYYY` and real spreadsheet date cells. Phones follow PPL-01
+  (`08…` becomes `+628…`).
+- Rows whose email already has an active employment in this company are invalid (`already_active`).
+  Updating existing employees by import is out of scope.
+- The file is stored with PLT-02 under a new purpose `import` (XLSX or CSV, at most 5 MB). Import
+  records and files are deleted after 30 days.
+- A company runs at most one import at a time.
+- The spreadsheet library is chosen in an ADR during implementation (candidates:
+  `read-excel-file`/`write-excel-file`, `exceljs`), with CSV parsed by a maintained CSV parser.
+
+### Data model
+- `employee_imports` (tenant-scoped, forced RLS): `id`, `company_id`, `file_id`, `status` (`validating`,
+  `validated`, `importing`, `completed`, `failed`, `cancelled`), `total_rows`, `valid_rows`,
+  `created_rows`, `send_invitations`, `created_by`, timestamps.
+- `employee_import_rows` (tenant-scoped, forced RLS): `id`, `company_id`, `import_id`, `row_no`, `data`
+  (`jsonb`), `errors` (`jsonb`), `status` (`valid`, `invalid`, `created`, `skipped`), `employee_id` null.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Download the template, upload, preview, confirm, cancel | `people.employee.manage` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/employee-imports/template?format=xlsx\|csv` | The template file |
+| POST | `/api/v1/employee-imports` | `{ fileId }` → starts validation → `{ id, status }` |
+| GET | `/api/v1/employee-imports/{id}` | Status and counts |
+| GET | `/api/v1/employee-imports/{id}/rows` | `?status=&limit=&cursor=` |
+| POST | `/api/v1/employee-imports/{id}/confirm` | `{ sendInvitations }` → starts the import |
+| POST | `/api/v1/employee-imports/{id}/cancel` | Cancel before confirming |
+| GET | `/api/v1/employee-imports/{id}/error-report` | CSV of invalid and skipped rows with errors |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Import (`/$company/people/import`, from the employee list's overflow menu) | Steps: 1 template and upload, 2 preview (summary chips, cards per row with errors, filter "Hanya yang bermasalah"), 3 confirm sheet with the invitation option, 4 result | Same | Steps with a table preview |
+
+### Notifications and jobs
+- BullMQ jobs `people.import.validate` and `people.import.commit` (tenant context, progress reported).
+- Daily cleanup of imports older than 30 days.
+
+### Audit
+- `employee_import` · `create`, `confirm`, `cancel`. Each employee and user is audited as in PPL-01, with
+  the import ID in `metadata`.
+
+### Tests
+- Unit: column mapping, date and enum parsing, in-file duplicates, manager references within the file.
+- Integration: validate and commit against seeded structure; a partial import with an error report;
+  tenant isolation for both tables; one import at a time.
+- HTTP: permission matrix; file limits.
+- E2E: upload a sample file with one bad row, see the error, import the rest; responsive checks.
+
+### Open questions
+- Should the import also update existing employees (matched by employee number)? Default: no in the MVP.
+
+---
+
+## PPL-05 — My profile and account settings
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a user, I want to set my photo, phone and language, so that my profile is right in every company.
+- As a user, I want one account page that links my password, devices and companies, so that I can find
+  my settings.
+
+### Acceptance criteria
+- [ ] Given a signed-in user, when they open "Akun saya", then they see their photo, name, email
+      (read-only, with "Hubungi admin untuk mengubah email"), phone, language and the directory phone
+      setting, plus links to password (IAM-02), devices (IAM-04) and companies (PPL-02).
+- [ ] Given a new photo (PNG, JPEG or WebP, at most 2 MB, PLT-02 `avatar`), then it replaces the old
+      one, which is soft-deleted, and the photo shows in the shell, the directory and employee records in
+      every company.
+- [ ] Given a change of full name or phone, then it is saved on `users`, audited, and shown in every
+      company. Phones are normalized as in PPL-01.
+- [ ] Given a change of language, then `users.locale` is updated, the UI switches right away, and later
+      emails use it.
+- [ ] Given "Tampilkan nomor telepon di direktori", then the directory (PPL-03) shows the phone only
+      when it is on.
+- [ ] Given the theme choice (system, light, dark), then it is stored on the device only.
+- [ ] The page works at 360 px with a sticky Save for the form fields.
+
+### Business rules and edge cases
+- Once the person has signed in, HR can no longer edit their name and phone (PPL-01), so this page is
+  where they change them.
+- Email changes are out of scope; a Group Super Admin handles them later.
+- Removing the photo returns to initials.
+
+### Data model
+- `users.show_phone_in_directory` (`boolean`, default `false`).
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| View and edit own profile | authenticated | self |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| PATCH | `/api/v1/me` | `{ fullName?, phone?, locale?, avatarFileId?, showPhoneInDirectory? }` → the updated user |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Akun saya (`/account`, from More and the user menu) | Full-screen: photo with "Ganti foto", fields, language select, the directory toggle, then list links (Kata sandi, Perangkat & sesi, Perusahaan saya, Tema); sticky Save | Same | Settings layout with a left section menu |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `user` · `update` (diff of name, phone, locale, photo, directory setting), actor the user.
+
+### Tests
+- Unit: phone normalization; the patch schema.
+- Integration: an update is visible from two companies; the avatar replaces and soft-deletes the old
+  file.
+- E2E: change the photo, name and language and see them in the shell; responsive checks.
+
+### Open questions
+- None.

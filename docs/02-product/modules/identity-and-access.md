@@ -554,3 +554,89 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
 
 ### Open questions
 - None.
+
+---
+
+## IAM-04 — Sessions and devices
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a user, I want to see where I am signed in, so that I notice a device I don't recognize.
+- As a user who lost a phone, I want to sign out one device or every other device, so that nobody can
+  use my account.
+- As a Group Super Admin, I want to disable an account and end all its sessions, so that a person who
+  left the group, or whose account was compromised, loses access right away.
+
+### Acceptance criteria
+- [ ] Given a signed-in user, when they open "Perangkat & sesi", then they see each active session with
+      a device label (browser and operating system), the approximate place (IP only, no geolocation),
+      sign-in time and last activity, with the current device marked "Perangkat ini".
+- [ ] Given another session of their own, when they sign it out, then it is revoked
+      (`revoked_by_user`) and its next request returns `401`.
+- [ ] Given "Keluar dari semua perangkat lain", then every session except the current one is revoked.
+- [ ] Given a session ID that belongs to another user, then the API returns `404`.
+- [ ] Given a Group Super Admin, when they open a user in the group user list, then they see the user's
+      active sessions, companies and status, and can revoke all sessions (`revoked_by_admin`), disable
+      the account (all sessions revoked, sign-in refused with `ACCOUNT_DISABLED`) or enable it again.
+- [ ] Given a Group Super Admin trying to disable their own account or the last active super admin, then
+      the API returns `422` `CANNOT_DISABLE_SELF` or `LAST_SUPER_ADMIN`.
+- [ ] The screens work at 360 px with cards and a ConfirmSheet for every sign-out action.
+
+### Business rules and edge cases
+- Device labels come from the stored user agent, parsed at read time by a small in-house parser for the
+  common browsers (Chrome, Safari, Firefox, Edge, Samsung Internet) and systems (Android, iOS, Windows,
+  macOS, Linux). Anything else shows "Perangkat tidak dikenal". No new dependency.
+- An installed PWA shares the browser's session, so it appears as that browser.
+- Only active sessions are listed (not revoked, not expired). Purged sessions are gone (IAM-01).
+- Disabling keeps all data (employments, roles, audit). It is the account-level switch referred to by
+  PPL-01 and IAM-02. Re-enabling does not restore old sessions.
+- Changing a password already revokes other sessions (IAM-02). This feature adds manual control.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| List and revoke own sessions | authenticated | self |
+| List users, view a user's sessions | `iam.user.read` (group) | group |
+| Revoke a user's sessions, disable or enable a user | `iam.user.manage` (group, new) | group |
+
+`iam.user.manage` is a group permission, so only group roles can hold it (in the MVP, the Group Super
+Admin).
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me/sessions` | Own active sessions `{ id, device, ip, createdAt, lastSeenAt, current }` |
+| POST | `/api/v1/me/sessions/{id}/revoke` | Revoke one own session → `204` |
+| POST | `/api/v1/me/sessions/revoke-others` | Revoke every other own session → `{ revoked }` |
+| GET | `/api/v1/group/users/{id}` | User detail for super admins: status, last login, companies, active sessions |
+| POST | `/api/v1/group/users/{id}/sessions/revoke` | Revoke all of a user's sessions |
+| POST | `/api/v1/group/users/{id}/disable`, `/enable` | Disable or enable the account |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Perangkat & sesi (`/account/sessions`, from More and the user menu) | Card list (device icon, label, IP, last activity, "Perangkat ini" badge), "Keluar" per card, a sticky "Keluar dari semua perangkat lain" | Same | Settings layout with a list |
+| Group users (`/group/users`) | Search and card list (name, email, status badge) | List/detail split | Table with a side panel |
+| Group user detail (`/group/users/$id`) | Full-screen page: status, companies, sessions, actions in a bottom sheet | Split | Side panel or page |
+
+### Notifications and jobs
+- None. (An email for sign-ins from a new device is an open question.)
+
+### Audit
+- `session` · `revoke` (own, with the session ID), `user` · `sessions_revoked` (by an admin, with the
+  count), `user` · `disable`, `enable`.
+
+### Tests
+- Unit: the user-agent parser; the last-super-admin rule.
+- Integration: listing returns only the caller's active sessions; revoke-others keeps the current one;
+  disabling revokes every session and blocks login.
+- HTTP: the permission matrix; another user's session returns `404`; error codes.
+- E2E: sign in on two browser contexts, revoke one from the other, and see it sent to login; the super
+  admin disables a user, who then cannot sign in; responsive checks.
+
+### Open questions
+- Should a sign-in from a new device send an email to the user? Default: no in the MVP.
+- Is the group user list and the disable switch in scope here, or should it be a separate feature?
+  Default: in scope, because PPL-01 and IAM-02 already rely on disabled accounts and nothing provides
+  the switch yet.

@@ -39,7 +39,7 @@ submodule, or `—` when the submodule is not involved.
 | IAM-01 | Login and sessions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | erp-api#6; erp-web#6 (login, session guard, sign-out) |
 | IAM-02 | Password reset and change | in-progress | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-02--password-reset-and-change) | |
 | IAM-03 | Invitations | in-progress | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-03--invitations) | |
-| IAM-04 | Sessions and devices | todo | todo | todo | — | |
+| IAM-04 | Sessions and devices | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-04--sessions-and-devices) | Draft; includes the group user list and account disable |
 | IAM-05 | Roles and permissions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | erp-api#7, #10; erp-web#7, #8, #11 (`can()`, group admins, company access) |
 | ORG-01 | Group profile and bootstrap | done | done | done | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | erp-api#8 (CLI bootstrap, seed); erp-web#7 (group area, settings, branding) |
 | ORG-02 | Company management | done | done | done | [spec](../02-product/modules/organization.md#org-02--company-management) | erp-api#9; erp-web#9. Real company names still needed (seed uses placeholders) |
@@ -49,10 +49,10 @@ submodule, or `—` when the submodule is not involved.
 | ORG-06 | Positions and job levels | done | done | done | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | erp-api#17; erp-web#17 |
 | ORG-07 | Company settings | done | done | done | [spec](../02-product/modules/organization.md#org-07--company-settings) | erp-api#14; erp-web#14 |
 | PPL-01 | Employee records | done | done | done | [spec](../02-product/modules/people.md#ppl-01--employee-records) | erp-api#18; erp-web#18 (employees, my employment); seed has 12 employees |
-| PPL-02 | Multi-company person | todo | todo | todo | — | |
-| PPL-03 | Employee directory and profile | todo | todo | todo | — | |
-| PPL-04 | Bulk employee import | todo | todo | todo | — | |
-| PPL-05 | My profile and account settings | todo | todo | todo | — | |
+| PPL-02 | Multi-company person | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-02--multi-company-person) | Draft |
+| PPL-03 | Employee directory and profile | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-03--employee-directory-and-profile) | Draft |
+| PPL-04 | Bulk employee import | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-04--bulk-employee-import) | Draft; spreadsheet library ADR at build time |
+| PPL-05 | My profile and account settings | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings) | Draft |
 | PLT-01 | Audit log | done | done | done | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | erp-api#5, #11, #12; erp-web#12 (company and group viewers) |
 | PLT-02 | File storage | in-progress | todo | todo | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | |
 | PLT-03 | Transactional email | in-progress | todo | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | Choose SMTP provider |
