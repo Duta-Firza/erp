@@ -38,7 +38,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 | Column | Type | Rules |
 |---|---|---|
 | `id` | `uuid` PK | `uuidv7()` |
-| `code` | `text` UNIQUE | 2–10 chars, `^[A-Z][A-Z0-9]{1,9}$`, stored upper case, **immutable** after creation. Lower case in URLs (`/df18/...`). Reserved: `API`, `AUTH`, `GROUP`, `LOGIN`, `LOGOUT`, `ME`, `SETTINGS`, `ADMIN`, `PUBLIC`, `STATIC`, `ASSETS` |
+| `code` | `text` UNIQUE | 2–10 chars, `^[A-Z][A-Z0-9]{1,9}$`, stored upper case, **immutable** after creation. Lower case in URLs (`/df18/...`). Reserved: `API`, `AUTH`, `GROUP`, `LOGIN`, `LOGOUT`, `ME`, `SETTINGS`, `ADMIN`, `PUBLIC`, `STATIC`, `ASSETS`, `ACCOUNT`, `ACTIVATE`, `DEV` (every top-level web route; a new one must be added here first) |
 | `legal_name` | `text` | Required, 2–200 chars (for example "PT Duta Firza Mulia") |
 | `display_name` | `text` | Required, 2–60 chars (short name shown in the UI) |
 | `parent_company_id` | `uuid` null | References `companies(id)`. Not itself, and no cycles. Display and grouping only |
