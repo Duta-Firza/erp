@@ -36,14 +36,14 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| IAM-01 | Login and sessions | todo | todo | todo | — | |
+| IAM-01 | Login and sessions | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | |
 | IAM-02 | Password reset and change | todo | todo | todo | — | |
 | IAM-03 | Invitations | todo | todo | todo | — | |
 | IAM-04 | Sessions and devices | todo | todo | todo | — | |
-| IAM-05 | Roles and permissions | todo | todo | todo | — | |
-| ORG-01 | Group profile and bootstrap | todo | todo | todo | — | |
-| ORG-02 | Company management | todo | todo | todo | — | Confirm company codes and legal names |
-| ORG-03 | Tenant context | todo | todo | todo | — | |
+| IAM-05 | Roles and permissions | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | |
+| ORG-01 | Group profile and bootstrap | spec | todo | todo | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | |
+| ORG-02 | Company management | spec | todo | todo | [spec](../02-product/modules/organization.md#org-02--company-management) | Confirm company codes and legal names |
+| ORG-03 | Tenant context | spec | todo | todo | [spec](../02-product/modules/organization.md#org-03--tenant-context) | |
 | ORG-04 | Work locations | todo | todo | todo | — | |
 | ORG-05 | Departments | todo | todo | todo | — | |
 | ORG-06 | Positions and job levels | todo | todo | todo | — | |
@@ -53,7 +53,7 @@ submodule, or `—` when the submodule is not involved.
 | PPL-03 | Employee directory and profile | todo | todo | todo | — | |
 | PPL-04 | Bulk employee import | todo | todo | todo | — | |
 | PPL-05 | My profile and account settings | todo | todo | todo | — | |
-| PLT-01 | Audit log | todo | todo | todo | — | |
+| PLT-01 | Audit log | spec | todo | todo | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | |
 | PLT-02 | File storage | todo | todo | — | — | |
 | PLT-03 | Transactional email | todo | todo | — | — | Choose SMTP provider |
 | OPS-01 | Staging environment | todo | todo | todo | — | Needs VPS and domain |

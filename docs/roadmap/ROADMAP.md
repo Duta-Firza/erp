@@ -30,8 +30,11 @@ Features: FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-07, FND-08, FND-09
 Features: IAM-01, IAM-02, IAM-03, IAM-04, IAM-05, ORG-01, ORG-02, ORG-03, ORG-04, ORG-05, ORG-06,
 ORG-07, PPL-01, PPL-02, PPL-03, PPL-04, PPL-05, PLT-01, PLT-02, PLT-03, OPS-01
 
-Suggested order: FND done → ORG-01 → IAM-01 → IAM-05 → ORG-02 → ORG-03 → ORG-04..07 → PPL-01 →
-PLT-01 → PLT-02 → PLT-03 → IAM-02 → IAM-03 → PPL-02..05 → IAM-04 → OPS-01.
+Suggested order: FND done → ORG-03 (database context helpers) + PLT-01 (audit service) → IAM-05 →
+ORG-01 → IAM-01 → ORG-02 → ORG-03 (guard, switcher, isolation suite) → ORG-04..07 → PPL-01 → PLT-02 →
+PLT-03 → IAM-02 → IAM-03 → PPL-02..05 → IAM-04 → OPS-01. The audit log moves to the front because
+every mutation must write an audit entry ([ADR 0009](../adr/0009-rls-session-contexts.md) defines the
+database contexts it needs).
 
 **Exit criteria**
 - The super admin creates companies and assigns company admins.
