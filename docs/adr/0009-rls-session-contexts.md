@@ -65,3 +65,10 @@ Policy rules:
 | A second DB role with `BYPASSRLS` for cross-company reads | It turns off isolation for every table at once, and one misuse leaks business data. |
 | `SECURITY DEFINER` functions for each cross-company read | Hard to keep in sync with Drizzle, and FORCE RLS still applies to the owner, so every function would need its own policy workaround. |
 | No RLS on mixed tables | Breaks the guardrail that every table with `company_id` is protected, and the guard test could not tell mixed and business tables apart. |
+
+## Amendments
+
+- **2026-12-02:** the group context may also **insert** rows into mixed platform tables for any
+  company (`OR current_setting('app.scope', true) = 'group'` in the insert check). Group-admin actions
+  on a company, such as editing its profile, are then audited under that company, and its Company
+  Admins can see them. Reads are unchanged.

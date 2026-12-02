@@ -411,7 +411,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-04 — Work locations
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin, I want to register our offices and sites with a map pin, radius and timezone, so
@@ -481,7 +481,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-05 — Departments
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin, I want to build our department tree, so that people, reports and approvals follow
@@ -544,7 +544,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-06 — Positions and job levels
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin or HR Admin, I want to maintain job titles and seniority levels, so that employee
@@ -604,7 +604,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-07 — Company settings
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin, I want to set our work week, timezone and default language, so that schedules,

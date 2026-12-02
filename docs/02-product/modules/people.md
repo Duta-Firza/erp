@@ -60,7 +60,7 @@ companies" (PPL-02) can list the user's own employments across companies.
 
 ## PPL-01 — Employee records
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As an HR Admin, I want to add an employee with their email, name, number, type, arrangement,
@@ -176,5 +176,4 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
   employment and the person loses the company from their switcher; responsive checks.
 
 ### Open questions
-- Should employee numbers be generated automatically per company (for example a prefix plus a running
-  number)? Proposed: manual entry for the MVP.
+- Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.

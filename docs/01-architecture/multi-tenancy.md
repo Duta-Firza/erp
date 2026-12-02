@@ -72,7 +72,8 @@ CREATE POLICY group_read ON audit_logs FOR SELECT
 
 CREATE POLICY tenant_or_group_insert ON audit_logs FOR INSERT
   WITH CHECK (company_id IS NULL
-    OR company_id = NULLIF(current_setting('app.company_id', true), '')::uuid);
+    OR company_id = NULLIF(current_setting('app.company_id', true), '')::uuid
+    OR current_setting('app.scope', true) = 'group');
 ```
 
 Business tables never get a group policy.
