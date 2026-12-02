@@ -330,3 +330,183 @@ companies.
 ### Open questions
 - Resolved 2026-12-02: only Company Admins (and Group Super Admins) read the audit log. HR Admins do
   not.
+
+---
+
+## Account tokens data model (IAM-02, IAM-03)
+
+**`user_tokens`** (group-scoped; no RLS):
+- `id`, `user_id`, `purpose` (`password_reset` or `activation`);
+- `token_hash` (SHA-256, unique);
+- `expires_at`, `used_at`, `revoked_at`;
+- `created_ip`, `created_at`.
+
+Tokens are random 256-bit values, sent only by email, single use. Issuing a new token of the same
+purpose revokes the user's earlier unused ones.
+
+**`invitations`** (tenant-scoped, forced RLS `tenant_isolation`):
+- `id`, `company_id`, `user_id`, `email`;
+- `status` (`sent`, `accepted`, `notified`, `expired`, `revoked`);
+- `activation_token_id` (null for `notified`);
+- `invited_by`, `sent_at`, `accepted_at`, `revoked_at`.
+
+---
+
+## IAM-02 — Password reset and change
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a user who forgot my password, I want a reset link by email, so that I can get back in without
+  calling an admin.
+- As a signed-in user, I want to change my password, so that I can keep my account safe.
+
+### Acceptance criteria
+- [ ] Given any email, when it is submitted to the reset request, then the API always answers `202`
+      with the same message, so account existence is not revealed.
+- [ ] Given an active user, then a `password_reset` token valid for **30 minutes** is created, earlier
+      ones are revoked, and an email with `<APP_ORIGIN>/reset-password?token=…` is queued (PLT-03).
+- [ ] Given a valid token and a new password that meets the policy, when the reset is confirmed, then
+      the password is set, the token is used, **all** the user's sessions are revoked, and the user signs
+      in again. An expired, used or unknown token returns `422` `TOKEN_INVALID`.
+- [ ] Given a signed-in user, when they change their password with the right current password, then the
+      new password is set and every **other** session is revoked. A wrong current password returns
+      `422` `CURRENT_PASSWORD_INVALID`.
+- [ ] Given too many reset requests for one email (3 per hour) or IP (20 per hour), then further requests
+      still answer `202` but send nothing, and the event is logged.
+- [ ] The request, reset and change screens work at 360 px with the keyboard open.
+
+### Business rules and edge cases
+- A user without a password yet (never activated) may use the reset flow. It works as an activation,
+  because it proves email ownership.
+- Disabled users receive no email (the API still answers `202`).
+- The password policy is the same as in ORG-01: at least 10 characters, not on the common list, and
+  not equal to the email.
+- The reset page reads the token from the URL, then removes it from the address bar and history
+  (`history.replaceState`) before showing the form.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Request a reset, confirm a reset | public | — |
+| Change own password | authenticated | self |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/password-reset/request` | `{ email }` → `202` |
+| POST | `/api/v1/auth/password-reset/confirm` | `{ token, newPassword }` → `204` |
+| POST | `/api/v1/me/password` | `{ currentPassword, newPassword }` → `204` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Forgot password (`/forgot-password`, linked from login) | Full-screen form with email; confirmation message after submit | Centered card | Centered card |
+| Reset password (`/reset-password`) | Full-screen form with new password twice and policy hints | Centered card | Centered card |
+| Change password (`/account/password`, linked from More and the user menu) | Full-screen form, sticky Save | Same | Settings layout |
+
+### Notifications and jobs
+- Email template `password_reset` (PLT-03), in the user's locale.
+
+### Audit
+- `user` · `password_reset_requested` (only for existing users), `password_reset`, `password_change`.
+
+### Tests
+- Unit: token lifecycle; the policy including "not equal to the email".
+- Integration: request → email job → confirm → sessions revoked; expiry and reuse; rate limits.
+- HTTP: `202` for unknown emails with similar timing; error codes.
+- E2E: forgot → email link (mocked) → reset → login; change password; responsive checks.
+
+### Open questions
+- None.
+
+---
+
+## IAM-03 — Invitations
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an HR Admin, I want to invite an employee by email, so that they can activate their account and
+  sign in.
+- As an invited employee, I want to set my password from the email link and land in the app, so that
+  getting started is simple.
+- As a person who already has an account, I want to be told I was added to another company, without
+  creating a second account.
+
+### Acceptance criteria
+- [ ] Given an employee (PPL-01) or a company-role holder whose account has **no password**, when HR
+      sends an invitation, then an `activation` token valid for **7 days** is created, an `invitations`
+      row is stored with status `sent`, and an email "Anda diundang ke <company>" with
+      `<APP_ORIGIN>/activate?token=…` is queued.
+- [ ] Given an account that **already has a password**, then no token is created. The invitation is
+      stored as `notified`, and the email says they were added to the company and can switch to it after
+      signing in.
+- [ ] Given a valid activation token, when the person sets a password that meets the policy, then the
+      account is activated, the invitation becomes `accepted`, a session is created (they are signed
+      in), and they land in that company.
+- [ ] Given an expired, used or revoked token, then the activation page shows `TOKEN_INVALID` with a
+      hint to ask HR for a new invitation.
+- [ ] Given HR, when they resend, then the previous token is revoked and a new one is sent. When they
+      revoke, then the token stops working.
+- [ ] Given HR selects several employees without an active account, when they choose "Undang", then
+      one invitation per person is sent (at most 100 per request), and the response reports sent and
+      skipped counts.
+- [ ] Given the employee list and detail, then each person shows an account status: `Belum diundang`,
+      `Undangan terkirim` (with date), `Aktif`, or `Kedaluwarsa`.
+
+### Business rules and edge cases
+- An invitation is always for an existing user record in the company (created by PPL-01 or held through
+  a company role). Creating people by email is PPL-01's job, which keeps one source of truth.
+- Expired invitations are marked `expired` by a daily job.
+- Invitation emails use the company's display name, and the recipient's locale (falling back to the
+  company default).
+- Accepting is public, by token only. The API finds the token in the group-scoped `user_tokens` table,
+  then updates the invitation inside that company's tenant context.
+- Rate limit: at most 5 invitations per person per day.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Send, resend, revoke, list invitations | `iam.invitation.manage` (company) | company |
+| Activate | public (token) | — |
+
+Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/invitations` | `{ userIds: [...] }` → `{ sent, notified, skipped: [{ userId, reason }] }` |
+| GET | `/api/v1/invitations` | `?status=&userId=&limit=&cursor=` |
+| POST | `/api/v1/invitations/{id}/resend` | Resend |
+| POST | `/api/v1/invitations/{id}/revoke` | Revoke |
+| GET | `/api/v1/auth/activation?token=` | Public: check a token → `{ email, companyName }` (no other data) |
+| POST | `/api/v1/auth/activation` | Public: `{ token, password }` → `200 { user }` and `Set-Cookie` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Invite actions | On the employee detail: "Kirim undangan", "Kirim ulang", "Batalkan"; on the employee list: multi-select, then "Undang" in a sticky action bar | Same | Same, with row checkboxes |
+| Account status | A badge on each employee card and on the detail page | Same | A table column |
+| Activate (`/activate`) | Full-screen: company name, email (read-only), password twice with policy hints, "Aktifkan akun" | Centered card | Centered card |
+
+### Notifications and jobs
+- Email templates `invitation_activate` and `invitation_added` (PLT-03).
+- Daily job `iam.invitations.expire`.
+
+### Audit
+- `invitation` · `create`, `resend`, `revoke`, `accept`. `user` · `activate`.
+
+### Tests
+- Unit: invitation state machine.
+- Integration:
+  - invite a user without a password and a user with one;
+  - activation signs the user in and marks the invitation accepted inside the right tenant;
+  - expiry, resend, revoke and rate limits;
+  - tenant isolation for `invitations`.
+- HTTP: permission matrix; the token-check endpoint reveals only the email and company name.
+- E2E: HR invites, the employee activates through the mocked email link and lands in the company;
+  responsive checks.
+
+### Open questions
+- None.

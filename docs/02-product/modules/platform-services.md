@@ -143,3 +143,172 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ### Open questions
 - Resolved 2026-12-02: audit entries are kept indefinitely in the MVP.
+
+---
+
+## PLT-03 — Transactional email
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As the platform, I want to send templated emails (password reset, invitations, later notifications)
+  reliably in the background, so that requests stay fast and temporary SMTP failures are retried.
+- As a recipient, I want clear emails in my language with the group's branding, so that I trust them
+  and know what to do.
+
+### Acceptance criteria
+- [ ] Given a service that calls `EmailService.send({ template, to, locale, data, companyId? })`, then
+      a job is added to the BullMQ `email` queue inside the caller's flow, and the API request does not
+      wait for SMTP.
+- [ ] Given the worker, when it processes the job, then it renders the template in the recipient's
+      locale (`id` or `en`), with a shared layout (group name, and the logo once PLT-02 exists), as
+      both HTML and plain text, and sends it over SMTP.
+- [ ] Given an SMTP failure, then the job retries with exponential backoff (5 attempts over about
+      30 minutes) and is logged as failed after the last attempt, without the email body or tokens.
+- [ ] Given local development, then emails arrive in Mailpit (`http://localhost:8025`).
+- [ ] Given `pnpm cli email:test --to <email>`, then a test email is sent through the same path.
+- [ ] Given a template's `data`, then every link in it is absolute and built from `APP_ORIGIN`.
+
+### Business rules and edge cases
+- Templates are TypeScript functions returning `{ subject, html, text }`, with copy in the i18n
+  resources of erp-api (`id` and `en`). Indonesian is formal ("Anda").
+- This feature ships the layout and the `email:test` template. Each feature adds its own templates
+  (password reset in IAM-02, invitation in IAM-03).
+- Job data holds only what rendering needs. Secret tokens are kept in the job only until it is sent,
+  and job history keeps no data payloads (completed jobs are removed; failed jobs keep the template
+  name, the recipient and the error only).
+- New config: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`
+  (for example `Duta Firza ERP <no-reply@example.com>`). The production SMTP provider is decided in
+  OPS-01.
+- There is no email log table in the MVP. The action that triggered an email is audited by its own
+  feature.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Send emails | internal service only | — |
+| `email:test` | server access (CLI) | — |
+
+### API
+- None (internal service and CLI only).
+
+### Screens
+- None.
+
+### Notifications and jobs
+- BullMQ queue `email`, processed by the worker.
+
+### Audit
+- None of its own (the triggering action is audited).
+
+### Tests
+- Unit: template rendering in both locales (subject, HTML, text, absolute links); job payload contains
+  no unnecessary data.
+- Integration: a job is processed against a fake SMTP server (or Mailpit in Testcontainers), and
+  retries happen on SMTP failure.
+
+### Open questions
+- None (the SMTP provider is an OPS-01 decision).
+
+---
+
+## PLT-02 — File storage
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a Group Super Admin, I want to upload the group logo and company logos, so that the app and
+  emails show the right branding.
+- As a user, I want to upload my profile photo (PPL-05), so that colleagues recognize me.
+- As a developer, I want one upload and download service with type and size limits, so that later
+  features (leave attachments, documents) reuse it safely.
+
+### Acceptance criteria
+- [ ] Given an allowed purpose, type and size, when the client calls
+      `POST /api/v1/files/uploads`, then it receives an `uploadId` and a presigned `PUT` URL valid for
+      10 minutes, and the upload intent is remembered for 15 minutes.
+- [ ] Given a disallowed type or size, then the API returns `422` `FILE_TYPE_NOT_ALLOWED` or
+      `FILE_TOO_LARGE` before any upload.
+- [ ] Given the browser uploaded directly to storage, when it calls
+      `POST /api/v1/files/uploads/{uploadId}/complete`, then the server checks the stored object's
+      size and its first bytes (magic number) against the declared type, moves it to its final key,
+      inserts the `files` row, audits it, and returns `{ id, url }`. A mismatch deletes the object and
+      returns `422` `FILE_CONTENT_MISMATCH`.
+- [ ] Given a company file, then only members of that company (and super admins in its tenant context)
+      can get its download URL. Given a shared image (group logo, avatar), then any signed-in user can.
+- [ ] Given a download, then the API returns a presigned `GET` URL valid for 5 minutes. Image URLs
+      embedded in API responses (`logoUrl`, `avatarUrl`) are presigned the same way.
+- [ ] Given the group settings and company forms, then admins can upload, replace and remove the logo,
+      with an image preview, and the logo appears in the shell, the login page and emails.
+- [ ] Given uploads that were never completed, then a daily job deletes their temporary objects after
+      24 hours. Soft-deleted files are purged from storage after 30 days.
+
+### Business rules and edge cases
+- **Purposes and limits:**
+  - `group_logo`, `company_logo` and `avatar`: PNG, JPEG or WebP, at most 2 MB;
+  - `attachment`: PDF, PNG or JPEG, at most 10 MB.
+  
+  Later features may add purposes in their specs.
+- **`files` table** (mixed: `company_id` is null for shared images):
+  - `id`, `company_id`, `owner_user_id`, `purpose`, `storage_key`;
+  - `original_name`, `mime_type`, `size_bytes`;
+  - `created_at`, `created_by`, `deleted_at`.
+  
+  `group_logo` and `avatar` rows have no company. `company_logo` and `attachment` rows belong to a
+  company.
+- **RLS** (forced, following ADR 0009 and its naming convention):
+  - `tenant_isolation` for company rows;
+  - `shared_read` (SELECT where `company_id IS NULL`, because shared images are non-sensitive identity
+    images);
+  - `tenant_or_group_insert`;
+  - `shared_update` (soft delete of shared rows, only by the owner in the self context or in the
+    group context).
+  
+  The new policy names are added to the guard test's convention.
+- **Object keys:** `tmp/<uploadId>` while uploading. Final keys are `company/<companyId>/<purpose>/<fileId>`
+  and `shared/<purpose>/<fileId>`. File names never appear in keys, and downloads set
+  `Content-Disposition` with the original name.
+- The bucket stays private. A CORS rule on the bucket allows `PUT` and `GET` from `APP_ORIGIN` only
+  (local: set up by `infra`; production: OPS-01). The CSP allows the storage origin in `img-src` and
+  `connect-src`.
+- Replacing a logo soft-deletes the previous file.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Upload or remove the group logo | `org.group_settings.update` (group) | group |
+| Upload or remove a company logo | `org.company.update` (group) | group |
+| Upload an avatar | authenticated (own avatar only, PPL-05) | self |
+| Upload an attachment | as defined by the feature that uses it | company |
+| Get a download URL | company membership, or any signed-in user for shared images | company / shared |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/files/uploads` | `{ purpose, fileName, mimeType, sizeBytes }` → `{ uploadId, url, headers, expiresAt }` |
+| POST | `/api/v1/files/uploads/{uploadId}/complete` | Verify, finalize and create the file → `{ id, url }` |
+| GET | `/api/v1/files/{id}/url` | A short-lived download URL |
+| PATCH | `/api/v1/group/settings`, `/api/v1/group/companies/{id}` | Now accept `logoFileId` (or `null` to remove) |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Logo field (group settings, company form) | Avatar-style preview with "Ganti" and "Hapus" buttons; picking opens the camera roll or files; progress bar while uploading | Same | Same |
+
+### Notifications and jobs
+- Daily job `files.cleanup`: deletes `tmp/` objects older than 24 hours and purges soft-deleted files
+  older than 30 days.
+
+### Audit
+- `file` · `create` and `delete`. `group_settings` and `company` · `update` record `logoFileId`
+  changes.
+
+### Tests
+- Unit: purpose limits; magic-number sniffing; key building.
+- Integration: the full upload flow against Garage in Testcontainers (presign, `PUT`, complete, move,
+  download URL); mismatch handling; RLS for company and shared rows; the cleanup job.
+- HTTP: the permission matrix; error codes; logo `PATCH` validation.
+- E2E: upload a company logo and see it in the switcher (with a mocked storage in CI).
+
+### Open questions
+- None. Production storage (Garage on the VPS or Cloudflare R2) is an OPS-01 decision (ADR 0008).
