@@ -22,10 +22,16 @@ cd erp
 ./scripts/bootstrap.sh
 ```
 
-`bootstrap.sh` initializes the submodules, installs the commit hooks in all three repositories, checks
-the local toolchain and starts the local services (PostgreSQL, Redis, Garage and Mailpit) with
-`scripts/services.sh up`. See [infra/README.md](infra/README.md) for ports and credentials. App
-dependencies are added in FND-05 (`erp-api`) and FND-06 (`erp-web`).
+`bootstrap.sh` does the following:
+
+1. initializes the submodules and installs the commit hooks in all three repositories;
+2. checks the local toolchain;
+3. starts the local services (PostgreSQL, Redis, Garage and Mailpit) with `scripts/services.sh up`;
+4. creates each app's `.env` from `.env.example` and installs its dependencies;
+5. runs the database migrations.
+
+Set `SKIP_SERVICES=1` to skip Docker. See [infra/README.md](infra/README.md) for ports and credentials.
+Then run `pnpm dev` in `erp-api` and in `erp-web`.
 
 ## Working on this project
 
