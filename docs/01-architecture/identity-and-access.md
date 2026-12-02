@@ -7,7 +7,8 @@ Decision: [ADR 0005](../adr/0005-session-based-authentication.md).
 ```
 users (global person / login)
   ├── sessions (one per device / login)
-  ├── user_role_assignments (role × scope: group or a company)
+  ├── group_role_assignments (group-scope roles)
+  ├── company_role_assignments (company-scope roles, one company each)
   └── employees (one per company the person works for)
         └── employee_positions (primary + concurrent positions in that company)
 ```

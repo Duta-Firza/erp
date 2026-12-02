@@ -14,8 +14,9 @@ Decision: [ADR 0003](../adr/0003-shared-schema-multi-tenancy-with-rls.md).
 | Scope | Examples | Rule |
 |---|---|---|
 | Group-scoped | `users`, `sessions`, `companies`, group role assignments, national holidays, default templates, `permissions` | No `company_id`, no RLS. Access is guarded by group permissions in the API. |
-| Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, company roles, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction. |
+| Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, `company_role_assignments`, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction. |
 | Mixed (template + override) | holidays, leave type templates | Rows with `company_id IS NULL` are group defaults; rows with a company are overrides. RLS allows reading `company_id IS NULL OR company_id = current`. |
+| Mixed (platform records) | `audit_logs`, later `files` and `invitations` | Group events have `company_id IS NULL`. Tenant policy for company reads, plus the group policy for group-admin reads ([ADR 0009](../adr/0009-rls-session-contexts.md)). |
 
 ## Request flow
 
@@ -45,6 +46,36 @@ CREATE POLICY tenant_isolation ON employees
 ```
 
 - If no tenant is set, the expression is `NULL` and **no rows** are visible. The policy fails closed.
+
+### Database contexts
+
+[ADR 0009](../adr/0009-rls-session-contexts.md) defines four transaction contexts. Each one has a
+single helper in `erp-api`, and nothing else calls `set_config`:
+
+| Context | Helper | Settings |
+|---|---|---|
+| none | — | — |
+| tenant | `withTenant(companyId)` | `app.company_id`, `app.user_id` |
+| self | `withSelf()` | `app.user_id` |
+| group | `withGroupScope()` | `app.scope = 'group'`, `app.user_id` |
+
+Tables that hold per-person rows across companies (for example `company_role_assignments`, later
+`employees`) add a read-only self policy. Mixed platform tables add a read-only group policy and accept
+group-level inserts:
+
+```sql
+CREATE POLICY self_read ON company_role_assignments FOR SELECT
+  USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+
+CREATE POLICY group_read ON audit_logs FOR SELECT
+  USING (current_setting('app.scope', true) = 'group');
+
+CREATE POLICY tenant_or_group_insert ON audit_logs FOR INSERT
+  WITH CHECK (company_id IS NULL
+    OR company_id = NULLIF(current_setting('app.company_id', true), '')::uuid);
+```
+
+Business tables never get a group policy.
 - **DB roles:** `erp_owner` owns the schema and runs migrations. `erp_app` is used at runtime, has no
   `BYPASSRLS`, and does not own the tables. Default privileges grant `erp_app` DML on every table that
   `erp_owner` creates. Both roles are created by

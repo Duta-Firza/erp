@@ -26,11 +26,12 @@ Group-scoped tables:
 - `password_reset_tokens`, `invitations` (company_id, email, role, token_hash, expires_at, accepted_at)
 - `companies`: code (unique), legal_name, display_name, parent_company_id, logo_file_id, brand_color, default_timezone, address, tax_id (NPWP), status
 - `group_settings`: a single row with the group name, logo and defaults
-- `permissions` (code, module, description), `roles` (company_id nullable, code, name, is_system), `role_permissions`, `user_role_assignments` (user_id, role_id, company_id nullable)
-- `audit_logs`: actor_user_id, company_id nullable, entity_type, entity_id, action, changes jsonb, ip, user_agent, created_at
+- `permissions` (code, module, scope, description, deprecated_at), `roles` (code, scope, is_system; system roles only in the MVP, so there is no company_id until custom roles arrive), `role_permissions`, `group_role_assignments` (user_id, role_id)
+- `audit_logs` (mixed, append-only): occurred_at, actor_type, actor_user_id, company_id nullable, entity_type, entity_id, action, changes jsonb, metadata jsonb, request_id, ip, user_agent
 - `files`: company_id nullable, storage_key, filename, mime_type, size, uploaded_by
 
 Tenant-scoped tables:
+- `company_role_assignments`: user_id, role_id. Has a read-only self policy ([ADR 0009](../adr/0009-rls-session-contexts.md))
 - `company_settings`: work_week, timezone, locale and other per-company options
 - `work_locations`: name, address, latitude, longitude, radius_m, timezone
 - `departments`: name, code, parent_id, head_employee_id

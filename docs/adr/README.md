@@ -14,5 +14,6 @@ update the old one's status line.
 | [0006](0006-vps-docker-compose-hosting.md) | Single VPS with Docker Compose | Accepted (MinIO choice superseded by 0008) |
 | [0007](0007-openapi-driven-typed-client.md) | OpenAPI-driven typed client | Accepted |
 | [0008](0008-garage-object-storage.md) | Garage for S3-compatible object storage | Accepted |
+| [0009](0009-rls-session-contexts.md) | RLS session contexts: tenant, self and group | Accepted |
 
 New ADRs copy [0000-template.md](0000-template.md) and take the next number.
