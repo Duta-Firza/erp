@@ -148,7 +148,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-03 — Transactional email
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As the platform, I want to send templated emails (password reset, invitations, later notifications)
@@ -207,6 +207,13 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 - Integration: a job is processed against a fake SMTP server (or Mailpit in Testcontainers), and
   retries happen on SMTP failure.
 
+### Clarifications (2026-12-02)
+- SMTP goes through `nodemailer`. The worker builds one transport from the `SMTP_*` config.
+- Once PLT-02 exists, the layout embeds the group logo as an **inline attachment** (`cid:`), read from
+  storage at send time. Presigned URLs expire after minutes, so they cannot be used in emails. If the
+  logo is missing or cannot be read, the email shows the group name only.
+- Locally, `SMTP_PORT` follows the Mailpit port in `infra/.env` (the default is 1025).
+
 ### Open questions
 - None (the SMTP provider is an OPS-01 decision).
 
@@ -214,7 +221,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-02 — File storage
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Group Super Admin, I want to upload the group logo and company logos, so that the app and
@@ -309,6 +316,18 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
   download URL); mismatch handling; RLS for company and shared rows; the cleanup job.
 - HTTP: the permission matrix; error codes; logo `PATCH` validation.
 - E2E: upload a company logo and see it in the switcher (with a mocked storage in CI).
+
+### Clarifications (2026-12-02)
+- **Bucket CORS** is applied by an idempotent CLI command, `pnpm cli storage:setup`, which calls
+  `PutBucketCors` with `APP_ORIGIN` (the local Garage key has owner rights on its bucket).
+  `scripts/bootstrap.sh` runs it after the migrations, and deployments run it too (OPS-01).
+- New config: `S3_ENDPOINT`, `S3_REGION` (`garage` locally), `S3_BUCKET`, `S3_ACCESS_KEY_ID`,
+  `S3_SECRET_ACCESS_KEY`, and `S3_FORCE_PATH_STYLE` (true for Garage). The client is AWS SDK v3, as in
+  ADR 0008.
+- The public `GET /api/v1/branding` gains `logoUrl` (presigned, because the group logo is a shared
+  image), so the login page can show the logo before sign-in. `/me` companies and company responses
+  gain `logoUrl` for the switcher.
+- Emails embed the group logo inline (see PLT-03 clarifications).
 
 ### Open questions
 - None. Production storage (Garage on the VPS or Cloudflare R2) is an OPS-01 decision (ADR 0008).

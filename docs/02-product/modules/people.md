@@ -192,5 +192,19 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
   - a hint under the email field explains that an existing account will be linked, and "Akun sudah ada" appears after saving;
   - reassigning reports to one of the leaving employee's own reports returns `MANAGER_CYCLE`, shown at the field. A `managerEmployeeId` filter on the list API would let the picker leave them out (follow-up).
 
+### Follow-ups approved 2026-12-02 (built with the third batch)
+- **Email lookup before saving:** `POST /api/v1/employees/email-lookup { email }` (`people.employee.manage`).
+  - It answers `{ status, fullName? }`, where `status` is:
+    - `new`: no account;
+    - `existing_account`: an account exists, and the form shows "Akun sudah ada" with its name;
+    - `already_active`: an active employment already exists in this company.
+  - `fullName` is returned only for the last two. Nothing else about the person is returned, and
+    never their other companies.
+  - The email goes in the body, not in the URL, so it stays out of access logs.
+- **`managerEmployeeId` filter** on `GET /api/v1/employees` (direct reports of one employee), so the
+  reassign picker can leave out the leaving employee's own reports.
+- **`accountStatus`** on the employee list and detail (`not_invited`, `invited`, `expired`, `active`),
+  as defined in IAM-03, plus an `accountStatus` filter on the list.
+
 ### Open questions
 - Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.

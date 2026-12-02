@@ -354,7 +354,7 @@ companies.
 Tokens are random 256-bit values, sent only by email, single use. Issuing a new token of the same
 purpose revokes the user's earlier unused ones.
 
-**`invitations`** (tenant-scoped, forced RLS `tenant_isolation`):
+**`invitations`** (tenant-scoped, forced RLS: `tenant_isolation` plus the read-only `self_read`):
 - `id`, `company_id`, `user_id`, `email`;
 - `status` (`sent`, `accepted`, `notified`, `expired`, `revoked`);
 - `activation_token_id` (null for `notified`);
@@ -364,7 +364,7 @@ purpose revokes the user's earlier unused ones.
 
 ## IAM-02 — Password reset and change
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a user who forgot my password, I want a reset link by email, so that I can get back in without
@@ -375,7 +375,7 @@ purpose revokes the user's earlier unused ones.
 - [ ] Given any email, when it is submitted to the reset request, then the API always answers `202`
       with the same message, so account existence is not revealed.
 - [ ] Given an active user, then a `password_reset` token valid for **30 minutes** is created, earlier
-      ones are revoked, and an email with `<APP_ORIGIN>/reset-password?token=…` is queued (PLT-03).
+      ones are revoked, and an email with `<APP_ORIGIN>/reset-password#token=…` is queued (PLT-03).
 - [ ] Given a valid token and a new password that meets the policy, when the reset is confirmed, then
       the password is set, the token is used, **all** the user's sessions are revoked, and the user signs
       in again. An expired, used or unknown token returns `422` `TOKEN_INVALID`.
@@ -427,6 +427,19 @@ purpose revokes the user's earlier unused ones.
 - HTTP: `202` for unknown emails with similar timing; error codes.
 - E2E: forgot → email link (mocked) → reset → login; change password; responsive checks.
 
+### Clarifications (2026-12-02)
+- **Tokens travel in the URL fragment:** `<APP_ORIGIN>/reset-password#token=…` (and
+  `/activate#token=…` in IAM-03).
+  - Browsers never send the fragment to a server, so tokens stay out of web-server logs and `Referer`
+    headers.
+  - The page reads the token, then clears it with `history.replaceState` as described above.
+- Request timing must not depend on whether the account exists. One way is to do the lookup, token and
+  email in a job and answer `202` right away.
+- When a password is set through a reset, the user's unused `activation` tokens are revoked. The
+  account then counts as active (IAM-03 account status), so an old invitation link shows
+  `TOKEN_INVALID` with a hint to sign in.
+- The rate limits reuse the Redis counters of the login throttle (IAM-01).
+
 ### Open questions
 - None.
 
@@ -434,7 +447,7 @@ purpose revokes the user's earlier unused ones.
 
 ## IAM-03 — Invitations
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As an HR Admin, I want to invite an employee by email, so that they can activate their account and
@@ -448,7 +461,7 @@ purpose revokes the user's earlier unused ones.
 - [ ] Given an employee (PPL-01) or a company-role holder whose account has **no password**, when HR
       sends an invitation, then an `activation` token valid for **7 days** is created, an `invitations`
       row is stored with status `sent`, and an email "Anda diundang ke <company>" with
-      `<APP_ORIGIN>/activate?token=…` is queued.
+      `<APP_ORIGIN>/activate#token=…` is queued.
 - [ ] Given an account that **already has a password**, then no token is created. The invitation is
       stored as `notified`, and the email says they were added to the company and can switch to it after
       signing in.
@@ -490,8 +503,8 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
 | GET | `/api/v1/invitations` | `?status=&userId=&limit=&cursor=` |
 | POST | `/api/v1/invitations/{id}/resend` | Resend |
 | POST | `/api/v1/invitations/{id}/revoke` | Revoke |
-| GET | `/api/v1/auth/activation?token=` | Public: check a token → `{ email, companyName }` (no other data) |
-| POST | `/api/v1/auth/activation` | Public: `{ token, password }` → `200 { user }` and `Set-Cookie` |
+| POST | `/api/v1/auth/activation/check` | Public: `{ token }` → `{ email, companyName }` (no other data) |
+| POST | `/api/v1/auth/activation` | Public: `{ token, password }` → `200 { user, company: { id, code } }` and `Set-Cookie` |
 
 ### Screens
 | Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
@@ -517,6 +530,27 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
 - HTTP: permission matrix; the token-check endpoint reveals only the email and company name.
 - E2E: HR invites, the employee activates through the mocked email link and lands in the company;
   responsive checks.
+
+### Clarifications (2026-12-02)
+- **Finding the company of an activation token** without a cross-tenant bypass:
+  - the token row in `user_tokens` gives the user;
+  - `invitations` gets a read-only `self_read` policy (ADR 0009), so `withSelf(userId)` finds the
+    invitation whose `activation_token_id` matches, and with it the company;
+  - the invitation is then updated in that company's tenant context.
+- **Tokens stay out of URLs sent to the API.** The token check is
+  `POST /api/v1/auth/activation/check { token }` → `{ email, companyName }` instead of a `GET` with a
+  query string. Email links use the fragment: `<APP_ORIGIN>/activate#token=…`.
+- `POST /api/v1/auth/activation` returns `{ user, company: { id, code } }` with the session cookie, so
+  the web app lands in that company.
+- **Account status** (`accountStatus` on the employee list and detail, PPL-01), derived in this order:
+  1. `active`: the user has a password;
+  2. `invited`: the latest invitation in this company is `sent` and has not expired;
+  3. `expired`: the latest invitation in this company is `expired`;
+  4. `not_invited`: anything else, including a revoked invitation.
+- **Skip reasons** in the bulk response: `not_member`, `user_disabled`, `already_invited` (an unexpired
+  `sent` invitation exists; use resend) and `rate_limited`.
+- Activating sets `password_changed_at` and `last_login_at`, revokes the user's other unused
+  `activation` tokens, and is audited as `user` · `activate` and `invitation` · `accept`.
 
 ### Open questions
 - None.

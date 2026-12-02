@@ -37,8 +37,8 @@ submodule, or `—` when the submodule is not involved.
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
 | IAM-01 | Login and sessions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | erp-api#6; erp-web#6 (login, session guard, sign-out) |
-| IAM-02 | Password reset and change | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-02--password-reset-and-change) | |
-| IAM-03 | Invitations | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-03--invitations) | |
+| IAM-02 | Password reset and change | in-progress | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-02--password-reset-and-change) | |
+| IAM-03 | Invitations | in-progress | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-03--invitations) | |
 | IAM-04 | Sessions and devices | todo | todo | todo | — | |
 | IAM-05 | Roles and permissions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | erp-api#7, #10; erp-web#7, #8, #11 (`can()`, group admins, company access) |
 | ORG-01 | Group profile and bootstrap | done | done | done | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | erp-api#8 (CLI bootstrap, seed); erp-web#7 (group area, settings, branding) |
@@ -54,8 +54,8 @@ submodule, or `—` when the submodule is not involved.
 | PPL-04 | Bulk employee import | todo | todo | todo | — | |
 | PPL-05 | My profile and account settings | todo | todo | todo | — | |
 | PLT-01 | Audit log | done | done | done | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | erp-api#5, #11, #12; erp-web#12 (company and group viewers) |
-| PLT-02 | File storage | spec | todo | — | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | |
-| PLT-03 | Transactional email | spec | todo | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | Choose SMTP provider |
+| PLT-02 | File storage | in-progress | todo | todo | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | |
+| PLT-03 | Transactional email | in-progress | todo | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | Choose SMTP provider |
 | OPS-01 | Staging environment | todo | todo | todo | — | Needs VPS and domain |
 
 ## Phase 2 — Attendance
