@@ -16,7 +16,12 @@
   It recreates `erp_owner` and `erp_app` with `test/support/erp-roles.ts`, which mirrors
   [`infra/postgres/init/10-erp-roles.sh`](../../infra/postgres/init/10-erp-roles.sh), because CI cannot
   see the superproject. Change both together.
-- **RLS guard:** the global guard test is `test/integration/rls-guard.int.spec.ts`.
+- **RLS guard:** the global guard test is `test/integration/rls-guard.int.spec.ts`. It also enforces the
+  policy names.
+- **HTTP tests with a database** live in `test/integration/api/`.
+  - `createIsolatedDatabase()` gives a test file its own migrated copy of a template database, for tests
+    that touch group-wide state.
+  - `expectTenantIsolation()` is the shared isolation helper that every tenant table's tests call.
 - **Commands:** `pnpm test` runs everything. `pnpm test:unit` runs the unit and HTTP tests without Docker.
 
 Required for every tenant table:
@@ -42,7 +47,9 @@ checks against a real API run locally.
 A seed script (`pnpm cli db:seed`, added with the first tables in ORG-01 and ORG-02, then extended by
 PPL-01) creates a demo group with at least three companies, departments, positions, managers and
 employees. FND-05 shipped no seed because no tables existed yet. It includes **one person employed by two companies** and one Group Super
-Admin. E2E tests and local development use this seed.
+Admin. E2E tests and local development use this seed. Logins today: `admin@example.test` (Group Super
+Admin) and `df18.admin@example.test` (Company Admin of DF18, HR Admin of DF), password
+`dev-seed-password`. Companies DF, DF18 and DFT use placeholder names.
 
 ## CI gates (per submodule)
 

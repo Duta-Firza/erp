@@ -134,5 +134,11 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 - E2E: a super admin edits a company, then finds the change in the group audit log with its diff;
   responsive checks at 360, 768 and 1280 px.
 
+### Implementation notes (2026-12-02)
+- The 30-day default and the 1-year maximum range apply to the company viewer as well as the group viewer (`AUDIT_RANGE_INVALID`, `AUDIT_RANGE_TOO_LONG`).
+- Extra index `(occurred_at DESC, id DESC)` serves the group viewer without a company filter. The cursor is `(occurred_at, id)` at microsecond precision.
+- Company profile events (`company` · `create`, `update`, `archive`, `unarchive`) are currently group-level entries (`company_id` null), so Company Admins do not see them in their company log. This is pending an owner decision.
+- The session purge job writes a `session` · `purge` entry with `actor_type = 'system'`.
+
 ### Open questions
 - Resolved 2026-12-02: audit entries are kept indefinitely in the MVP.

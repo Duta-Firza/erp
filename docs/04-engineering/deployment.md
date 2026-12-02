@@ -29,6 +29,17 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
 5. Rollback means redeploying the previous tag. Migrations must be backward-compatible with the previous
    release.
 
+## API configuration and first install
+
+- Required:
+  - `APP_ORIGIN`: the web origin, for example `https://erp.example.com`;
+  - `TRUST_PROXY`: Caddy's network CIDR or hop count.
+- Leave `COOKIE_SECURE` unset (it defaults to `true`, and `false` is refused in production).
+- Optional tuning: `SESSION_IDLE_DAYS`, `SESSION_MAX_DAYS`, `LOGIN_*`.
+- Always run the worker. It runs the daily session purge, and future jobs depend on it too.
+- First install, after migrations:
+  `printf '%s\n' "$PW" | node dist/cli/main.js bootstrap --email … --name "…" --password-stdin`.
+
 ## Serving the web app
 
 - Serve `index.html` and `sw.js` with `Cache-Control: no-cache`, and `/assets/*` as immutable.

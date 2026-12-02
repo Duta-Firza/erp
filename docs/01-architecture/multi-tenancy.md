@@ -76,6 +76,21 @@ CREATE POLICY tenant_or_group_insert ON audit_logs FOR INSERT
 ```
 
 Business tables never get a group policy.
+
+Policy names are fixed, and the RLS guard test (`erp-api/test/integration/rls-guard.int.spec.ts`)
+enforces them:
+
+| Name | Command | Use |
+|---|---|---|
+| `tenant_isolation` | ALL | Tenant tables |
+| `tenant_read` | SELECT | Mixed tables (for example `audit_logs`) |
+| `self_read` | SELECT | Per-person rows across companies |
+| `group_read` | SELECT | Mixed platform tables |
+| `tenant_or_group_insert` | INSERT | Mixed platform tables |
+
+In the API, guards run in the order Origin → Auth → Tenant → Permission. The tenant guard answers
+`TENANT_REQUIRED`, `TENANT_FORBIDDEN` or `COMPANY_ARCHIVED`, and the whole tenant handler runs inside
+one `withTenant` transaction.
 - **DB roles:** `erp_owner` owns the schema and runs migrations. `erp_app` is used at runtime, has no
   `BYPASSRLS`, and does not own the tables. Default privileges grant `erp_app` DML on every table that
   `erp_owner` creates. Both roles are created by

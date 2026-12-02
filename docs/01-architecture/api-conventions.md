@@ -15,7 +15,7 @@
 |---|---|---|
 | `Cookie: erp_session=…` | request | Authentication (web) |
 | `Authorization: Bearer …` | request | Authentication (native app, later) |
-| `X-Company-Id` | request | Tenant context. Required on tenant-scoped endpoints. |
+| `X-Company-Id` | request | Tenant context. Required on tenant-scoped endpoints (marked `x-tenant-scoped: true` in OpenAPI). The web fetch wrapper sends it; it is not declared per operation. |
 | `Idempotency-Key` | request | Required on clock events and other create endpoints that clients may retry |
 | `X-Request-Id` | both | Correlation ID. An incoming value is kept only if it is at most 64 characters of `[A-Za-z0-9._-]`; otherwise a UUIDv7 is generated. Always echoed back |
 | `Accept-Language` | request | `id` or `en`, for server-generated messages |
@@ -81,7 +81,7 @@ Errors use RFC 9457 `application/problem+json`:
   `{ "data": [...], "nextCursor": "…" | null }`.
 - Filters use plain query parameters (`?status=pending&departmentId=…`). Sorting uses
   `?sort=-createdAt,name`.
-- The default `limit` is 20 and the maximum is 100. Exports use dedicated export endpoints and jobs, not
+- The default `limit` is 20 and the maximum is 100. A malformed cursor returns `422` `INVALID_CURSOR`. Exports use dedicated export endpoints and jobs, not
   large pages.
 
 ## Data formats

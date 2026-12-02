@@ -143,6 +143,11 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
   `403` without the permission, and `200` for a Group Super Admin; unknown fields return `422`.
 - E2E: a super admin edits the group name and sees it on the login page after logging out.
 
+### Implementation notes (2026-12-02)
+- Because the migration inserts the `group_settings` row, the first `bootstrap` records `group_settings` · `create` as its third CLI entry.
+- The CLI also runs in containers as `node dist/cli/main.js`. `--password` is rejected (exit 2).
+- The common-password list is 9,124 entries from SecLists (MIT licence), with the notice in `erp-api/src/iam/passwords/common-passwords.LICENSE.txt`.
+
 ### Open questions
 - Resolved 2026-12-02: the seeded group name is "Duta Firza Group".
 
@@ -257,6 +262,11 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 - E2E: a super admin creates DF18, assigns an admin, and the admin logs in and sees DF18 in the switcher;
   responsive checks for the list and form at 360, 768 and 1280 px.
 
+### Implementation notes (2026-12-02)
+- Extra codes: `COMPANY_PARENT_NOT_FOUND`, `COMPANY_TAX_ID_TAKEN`, `COMPANY_CONFIRM_CODE_MISMATCH`, `COMPANY_ALREADY_ARCHIVED`, `COMPANY_NOT_ARCHIVED`.
+- Any `code` in a `PATCH` is refused, even when unchanged. NPWP input also strips spaces.
+- Seed logins: `admin@example.test` (Group Super Admin) and `df18.admin@example.test` (Company Admin of DF18, HR Admin of DF), password `dev-seed-password`.
+
 ### Open questions
 - Open: the codes, legal names and display names of DF, DF18, DFT, DSAI and ADIGSI, for staging and
   production data. The development seed uses placeholder names until the owner supplies them.
@@ -367,6 +377,12 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
   super-admin access writes one audit entry per day.
 - E2E: a user with two companies switches between them and sees the URL prefix change and data
   refresh; a direct link to another company's URL shows the no-access page.
+
+### Implementation notes (2026-12-02)
+- Guard order: Origin → Auth → Tenant → Permission. Tenant handlers run inside one `withTenant` transaction.
+- `TENANT_FORBIDDEN` is the same answer for a malformed, unknown or not-allowed company, so existence never leaks.
+- `X-Company-Id` is not declared per operation in OpenAPI. The web fetch wrapper sends it. Tenant operations carry `x-tenant-scoped: true`. `MeCompany` includes `status`.
+- Employments plug into membership in PPL-01 (seam: `activeEmploymentCount`).
 
 ### Open questions
 - None. [ADR 0009](../../adr/0009-rls-session-contexts.md) was accepted on 2026-12-02.

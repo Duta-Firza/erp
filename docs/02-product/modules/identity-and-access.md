@@ -190,6 +190,12 @@ companies.
 - E2E: log in, reload and stay signed in, log out and get sent to login; a deep link redirects back after
   login; responsive checks for the login page at 360, 768 and 1280 px.
 
+### Implementation notes (2026-12-02)
+- argon2id via `@node-rs/argon2` with OWASP parameters (m=19456, t=2, p=1). `@fastify/cookie` sets the cookie.
+- `login_failed` and `login_locked` use `actor_type = 'user'` with the account's ID.
+- Extra config: `TRUST_PROXY` (client IPs behind Caddy) and `LOGIN_*` thresholds. Redis down returns `503` `SERVICE_UNAVAILABLE`.
+- The same-origin redirect rule lives in erp-web, because the API has no redirect surface.
+
 ### Open questions
 - Resolved 2026-12-02: sessions use 30 days idle and 90 days maximum for every role. OPS-05 adds 2FA
   for admins.
@@ -314,6 +320,11 @@ companies.
   `LAST_COMPANY_ADMIN` and `LAST_SUPER_ADMIN` errors.
 - E2E: a Company Admin grants HR Admin to a member, and that member's UI shows the matching menu items
   after a refresh.
+
+### Implementation notes (2026-12-02)
+- Extra codes: `ROLE_ALREADY_ASSIGNED`, `USER_NOT_FOUND`, `INVALID_CURSOR`. `USER_NOT_MEMBER` is also returned for unknown user IDs, so Company Admins cannot discover group users.
+- `/me` expands the super-admin wildcard to the full permission list. Catalog sync records the system actor.
+- A test fails if any route is neither public, nor permission-guarded, nor on the session-only list (`getMe`, `logout`).
 
 ### Open questions
 - Resolved 2026-12-02: only Company Admins (and Group Super Admins) read the audit log. HR Admins do

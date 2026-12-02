@@ -7,12 +7,15 @@
 - Rotate the database, SMTP and storage credentials if they are ever exposed.
 
 ## Authentication and sessions
-- Passwords are hashed with argon2id. The minimum length is 10 characters, and passwords are checked
-  against a common-password list.
+- Passwords are hashed with argon2id (`@node-rs/argon2`, OWASP parameters m=19456, t=2, p=1, rehashed
+  on login when parameters change). The minimum length is 10 characters, and passwords are checked
+  against a 9,124-entry common-password list (SecLists, MIT).
 - Session tokens are random. Only their hashes are stored. Cookies are `HttpOnly`, `Secure` and
   `SameSite=Lax`.
-- Login and password-reset endpoints are rate-limited, and accounts lock temporarily after repeated
-  failures.
+- Login and password-reset endpoints are rate-limited (Redis, keyed by email hash and by IP), and
+  accounts lock temporarily after repeated failures. Login fails closed with `503` when Redis is down.
+- CSRF: state-changing requests must carry an `Origin` equal to `APP_ORIGIN`, or
+  `Sec-Fetch-Site: same-origin` when `Origin` is absent.
 - TOTP 2FA for admin roles arrives in Phase 4 (OPS-05).
 
 ## Authorization
