@@ -221,7 +221,7 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
 
 ## PPL-02 — Multi-company person
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 PPL-01 and ORG-03 already give one login with employments in several companies and a company switcher.
 This feature adds the person's own overview of those companies and a default company.
@@ -287,6 +287,31 @@ This feature adds the person's own overview of those companies and a default com
 - E2E: Rina Wijaya (DF and DF18) sees both companies, sets DF18 as default, and a fresh browser opens
   DF18; responsive checks.
 
+### Clarifications (2026-12-03)
+- **Which companies are listed:** the same companies as `/me` `companies` (where the user can open
+  the company).
+  - Roles appear where the user holds a role.
+  - The employment summary appears where the user has an active employment.
+  - A Group Super Admin with `org.company.access_any` therefore sees every company, mostly with no role
+    and no employment.
+- **Riwayat** lists ended employments only in companies the user can still open, so the acceptance
+  criterion "nothing about the person in companies they cannot open" holds.
+- **Reading the summaries:**
+  - the self context finds which companies have the user's employments;
+  - each summary is then read in that company's tenant context, after the same membership check the
+    tenant guard makes.
+  
+  No group policy and no bypass (ADR 0009).
+- **Default company:**
+  - `PUT /me/default-company` accepts only a company from the list above.
+  - On `GET /me`, a stored default the user can no longer open is returned as `null` and cleared in
+    the same request. The clear is audited as `user` · `update` with `metadata.reason =
+    "default_company_unavailable"`.
+- **Web:**
+  - the `/` order becomes last used on this device, then the default company, then the only company,
+    then the picker;
+  - the company switcher gets a "Perusahaan saya" link.
+
 ### Open questions
 - None.
 
@@ -294,7 +319,7 @@ This feature adds the person's own overview of those companies and a default com
 
 ## PPL-03 — Employee directory and profile
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to find a colleague by name, position or department, so that I know who to
@@ -364,17 +389,43 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 - HTTP: an employee sees no employment fields of a peer; the manager does; HR does.
 - E2E: an employee searches and opens a colleague; a manager opens "Tim saya"; responsive checks.
 
+### Clarifications (2026-12-03)
+- **Who sees the directory:** every member sees the public fields, through `people.directory.read`,
+  which is mapped to `employee`, `company_admin` and `hr_admin`.
+- **The phone** is shown only when `users.show_phone_in_directory` is on (PPL-05, built first).
+- **Work email** is the person's login email (`users.email`). There is no separate work email in the
+  MVP.
+- **Profiles of ended employees:** members with `people.employee.read` get `200` with `status: ended`,
+  so links from employee records keep working. Everyone else gets `404`.
+- **Field visibility:**
+  - the employment fields come back only for the person themselves, a manager above them (walked up to
+    10 levels) or a holder of `people.employee.read`;
+  - otherwise `employment` is `null`.
+  
+  The rule is one function with unit tests.
+- **`GET /me/team`:**
+  - it runs in the active company (tenant guard) and returns the directory card plus `isDirect`;
+  - because the caller manages these people, it also returns `employmentType` and `contractEndDate`;
+  - for a caller with no employment or no reports, it returns an empty list, not an error.
+- **Search** uses `ILIKE` on the full name, the primary position title and the department name, with
+  cursor pagination by name, then ID. The person fields come from a read-only display join on `users`
+  (ADR 0010).
+- **Web navigation:**
+  - "Direktori" and "Tim saya" go in More on mobile and in the sidebar on wider screens. The bottom tab
+    bar stays as it is.
+  - "Tim saya" is shown to members with an active employment and has an empty state for people with no
+    reports.
+- **Photos:** cards and profiles use `avatarUrl` (PPL-05) and fall back to initials.
+
 ### Open questions
-- Should the phone number be visible in the directory by default? Default: hidden until the person
-  turns it on (PPL-05).
-- Should employees see the directory at all, or only HR and managers? Default: every member sees the
-  public fields.
+- Resolved 2026-12-03: the phone is hidden in the directory until the person turns it on (PPL-05).
+- Resolved 2026-12-03: every member sees the directory's public fields.
 
 ---
 
 ## PPL-04 — Bulk employee import
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin starting with the ERP, I want to import all our employees from a spreadsheet, so that I
@@ -457,14 +508,62 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 - HTTP: permission matrix; file limits.
 - E2E: upload a sample file with one bad row, see the error, import the rest; responsive checks.
 
+### Clarifications (2026-12-03)
+- **The spreadsheet library:**
+  - the API agent compares maintained options and picks one;
+  - the lead records the choice in ADR 0011 before the PR merges;
+  - SheetJS from its own CDN is out, because it is not published on npm.
+  
+  The parser must limit the unpacked size of an XLSX file (it is a ZIP), so a small file cannot expand
+  without bound.
+- **The `import` file purpose:**
+  - scope `company`;
+  - types XLSX (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`) and CSV (`text/csv`),
+    at most 5 MB;
+  - uploading needs `people.employee.manage` in the company.
+  
+  The content check:
+  - an XLSX must start with the ZIP signature, and the parser rejects any ZIP that is not a workbook;
+  - a CSV must be UTF-8 (a BOM is allowed) with no NUL bytes.
+- **Headers** match the column keys without regard to case, spaces or underscores. Unknown columns are
+  ignored. Missing required columns fail the whole file with `IMPORT_MISSING_COLUMNS`, which lists them.
+- **Row errors** are `{ field, code }` pairs. The web translates each code, so the API sends no
+  Indonesian text.
+- **Template:**
+  - the XLSX template has a second sheet, "Petunjuk", listing the company's active department, position
+    and location codes and the accepted enum labels;
+  - the CSV template has the header and the example row only.
+- **Progress:** `employee_imports` gets `processed_rows`. The web polls the import about every 2 seconds
+  while it is `validating` or `importing`.
+- **One import at a time:**
+  - a new upload while another import is `validating` or `importing` returns `409 IMPORT_IN_PROGRESS`;
+  - a new upload while one is `validated` (not yet confirmed) cancels the older one.
+- **Commit:**
+  - each row is created in its own transaction with the PPL-01 rules checked again, so a row that became
+    invalid since the preview is `skipped` with its error and the rest still import;
+  - managers that refer to rows in the file are set in a second pass;
+  - a cycle among in-file managers is a validation error.
+- **Existing accounts:** rows for an existing account link to it, as in PPL-01. The file's name and
+  phone are ignored for those rows, and the preview counts them as "akun terhubung".
+- **Invitations:** "Kirim undangan ke akun baru" invites the accounts created by this import that have
+  no password, through the IAM-03 invitation service, after all rows are processed.
+- **Error report:**
+  - a UTF-8 CSV with a BOM, so Excel opens it correctly;
+  - it has the original columns plus `kesalahan`.
+  
+  A cell that starts with `=`, `@`, a tab or a carriage return, or with `+` or `-` not followed by a
+  digit, is prefixed with `'`, so a spreadsheet cannot run it as a formula.
+- **Cleanup:** the daily job deletes imports and their rows older than 30 days and soft-deletes their
+  files.
+
 ### Open questions
-- Should the import also update existing employees (matched by employee number)? Default: no in the MVP.
+- Resolved 2026-12-03: the import only adds new employees and never updates existing ones in the MVP.
 
 ---
 
 ## PPL-05 — My profile and account settings
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a user, I want to set my photo, phone and language, so that my profile is right in every company.
@@ -523,5 +622,32 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
   file.
 - E2E: change the photo, name and language and see them in the shell; responsive checks.
 
+### Clarifications (2026-12-03)
+- **`PATCH /me` returns the same `user` object as `GET /me`.** It gains:
+  - `phone`;
+  - `avatarUrl`, a presigned GET valid for 5 minutes (the web refetches on an image error, as with
+    logos);
+  - `showPhoneInDirectory`.
+  
+  Today `avatarUrl` is always `null`.
+- **Photo rules:**
+  - `avatarFileId` must be a completed `avatar` upload made by the same user and not used yet; other
+    files fail with the codes PLT-02 uses for logos;
+  - `avatarFileId: null` removes the photo;
+  - a replaced or removed photo is soft-deleted.
+- **Clearing the phone:** `phone: null` clears it. The name and phone follow the PPL-01 validation and
+  normalization.
+- **Where the photo shows:** `avatarUrl` is added to the employee list and detail (PPL-01) and to the
+  directory (PPL-03). Signing a URL is local work, so this costs no extra request to storage.
+- **Language:** after sign-in the language comes from `users.locale`, and the web saves a change through
+  `PATCH /me`. The device setting is used only on public pages.
+- **Account pages:**
+  - `/account` is the account hub;
+  - `/account/password` (IAM-02) already exists;
+  - IAM-04 adds `/account/sessions`, and PPL-02 adds `/account/companies`.
+  
+  On desktop all of them share one settings layout with a section menu.
+
 ### Open questions
 - None.
+

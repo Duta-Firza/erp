@@ -607,7 +607,7 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
 
 ## IAM-04 — Sessions and devices
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a user, I want to see where I am signed in, so that I notice a device I don't recognize.
@@ -683,8 +683,38 @@ Admin).
 - E2E: sign in on two browser contexts, revoke one from the other, and see it sent to login; the super
   admin disables a user, who then cannot sign in; responsive checks.
 
+### Clarifications (2026-12-03)
+- **What already exists:** `users.status` (`active`, `disabled`), login refusing a disabled account with
+  `403 ACCOUNT_DISABLED`, the session revocation reasons `user_disabled`, `revoked_by_user` and
+  `revoked_by_admin`, and `GET /api/v1/group/users` (search by name or email, `iam.user.read`). No
+  migration is needed for the status.
+- **The group user list extends the existing search** instead of adding a second list endpoint:
+  - each item adds `status` and `lastLoginAt`;
+  - a `status` filter (`active`, `disabled`) is added.
+- **Revoking a session:**
+  - `POST /me/sessions/{id}/revoke` on the current session returns `422 CURRENT_SESSION`. The UI offers
+    the normal sign-out there.
+  - An unknown, revoked or expired session, or one of another user, returns `404`.
+- **Sort order of the session list:** the current session first, then by last activity, newest first.
+- **Disabling an account:**
+  - sets `status = disabled`;
+  - revokes every session (`user_disabled`);
+  - revokes the user's unused reset and activation tokens.
+  
+  Enabling sets `active` and restores nothing.
+- **LAST_SUPER_ADMIN:** disabling the only active Group Super Admin is refused. "Active" means a
+  `group_super_admin` assignment on a user whose status is `active`. The IAM-05 rule for removing the
+  last super admin counts the same way.
+- **Companies in the user detail:**
+  - company role assignments come from their table;
+  - active employments are read per company in that company's tenant context, as in PPL-02. A super
+    admin can open every company, and business tables still get no group policy (ADR 0009).
+- **A disabled account in the companies:**
+  - IAM-03 account status gets a fifth value, `disabled`, which wins over every other value. HR sees
+    "Nonaktif" on the employee.
+  - Inviting a disabled account skips it with the reason `account_disabled`.
+- **Audit metadata** names the session ID or the count, never the token or its hash.
+
 ### Open questions
-- Should a sign-in from a new device send an email to the user? Default: no in the MVP.
-- Is the group user list and the disable switch in scope here, or should it be a separate feature?
-  Default: in scope, because PPL-01 and IAM-02 already rely on disabled accounts and nothing provides
-  the switch yet.
+- Resolved 2026-12-03: no email for a sign-in from a new device in the MVP.
+- Resolved 2026-12-03: the group user list and the disable switch are part of IAM-04.
