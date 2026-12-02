@@ -462,8 +462,8 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 - The file is stored with PLT-02 under a new purpose `import` (XLSX or CSV, at most 5 MB). Import
   records and files are deleted after 30 days.
 - A company runs at most one import at a time.
-- The spreadsheet library is chosen in an ADR during implementation (candidates:
-  `read-excel-file`/`write-excel-file`, `exceljs`), with CSV parsed by a maintained CSV parser.
+- The libraries are `read-excel-file` and `write-excel-file` for XLSX and `csv-parse` for CSV, with an
+  in-house ZIP guard ([ADR 0011](../../adr/0011-spreadsheet-import-libraries.md)).
 
 ### Data model
 - `employee_imports` (tenant-scoped, forced RLS): `id`, `company_id`, `file_id`, `status` (`validating`,
@@ -511,7 +511,8 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 ### Clarifications (2026-12-03)
 - **The spreadsheet library:**
   - the API agent compares maintained options and picks one;
-  - the lead records the choice in ADR 0011 before the PR merges;
+  - the lead records the choice in [ADR 0011](../../adr/0011-spreadsheet-import-libraries.md) before
+    the PR merges;
   - SheetJS from its own CDN is out, because it is not published on npm.
   
   The parser must limit the unpacked size of an XLSX file (it is a ZIP), so a small file cannot expand
