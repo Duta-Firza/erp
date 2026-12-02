@@ -411,7 +411,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-04 — Work locations
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin, I want to register our offices and sites with a map pin, radius and timezone, so
@@ -477,6 +477,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 ### Implementation notes (2026-12-02)
 - Built in erp-api #15. Extra codes: `WORK_LOCATION_ALREADY_ARCHIVED`, `WORK_LOCATION_NOT_ARCHIVED`.
 - The implicit `employee` role can read work locations (`org.work_location.read`), as the user story requires.
+- Web (erp-web #15): the form is a full-screen page on mobile, a dialog on tablet and a side panel on desktop. Coordinates accept a decimal comma or a pasted "lat, lng" pair. "Gunakan lokasi saya saat ini" warns when the GPS accuracy is larger than the radius. Offline, a notice replaces the map.
 
 ### Open questions
 - None.
@@ -485,7 +486,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-05 — Departments
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin, I want to build our department tree, so that people, reports and approvals follow
@@ -546,6 +547,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 - Extra codes: `DEPARTMENT_CODE_TAKEN`, `DEPARTMENT_PARENT_NOT_FOUND`, `DEPARTMENT_PARENT_ARCHIVED`, `DEPARTMENT_HEAD_INVALID`.
 - `DEPARTMENT_IN_USE` returns `activeChildren` and `activeEmployees`. Department responses include `head`.
 - Codes are accepted in any letter case, stored upper case, and stay editable. There is no `GET /{id}`; the full list is returned unpaginated.
+- Web (erp-web #16, #18): moving a department is part of the edit form ("Ubah atau pindahkan"), and the parent select leaves out the department's own branch. The head is set in the edit form.
 
 ### Open questions
 - None.
@@ -554,7 +556,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-06 — Positions and job levels
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin or HR Admin, I want to maintain job titles and seniority levels, so that employee
@@ -611,6 +613,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 - Built in erp-api #17. Job level names are unique per company, ignoring letter case.
 - `JOB_LEVEL_IN_USE` counts active employees holding an active position at that level. New references must be active records.
 - Extra codes: `JOB_LEVEL_NAME_TAKEN`, `POSITION_CODE_TAKEN`, plus department and job level not-found and archived codes.
+- Web (erp-web #17): desktop also uses the "Jabatan / Level" segmented control instead of tabs.
 
 ### Open questions
 - None.
@@ -619,7 +622,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ## ORG-07 — Company settings
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Company Admin, I want to set our work week, timezone and default language, so that schedules,
@@ -675,6 +678,7 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 ### Implementation notes (2026-12-02)
 - Built in erp-api #14. The `company_settings` row is backfilled by migration and created with each company. `GET` falls back to defaults if a row is missing.
 - The implicit `employee` role can read settings (`org.company_settings.read`).
+- Web (erp-web #14): `WORK_WEEK_EMPTY` is checked on the client and by the API.
 
 ### Open questions
 - None.

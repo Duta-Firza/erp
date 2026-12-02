@@ -1,8 +1,9 @@
-# 2026-12-02 — Phase 0 closed and the first platform-core batch
+# 2026-12-02 — Phase 0 closed and the first two platform-core batches
 
 - **Phase:** 0 done; 1 — Platform core in progress
-- **Features:** FND-05, FND-06, FND-07, FND-08 and FND-09 done; PLT-01, IAM-01, IAM-05, ORG-01, ORG-02
-  and ORG-03 done; ORG-04, ORG-05, ORG-06, ORG-07 and PPL-01 at `spec` (drafts waiting for approval)
+- **Features:** FND-05, FND-06, FND-07, FND-08 and FND-09 done; PLT-01, IAM-01, IAM-05, ORG-01, ORG-02,
+  ORG-03, ORG-04, ORG-05, ORG-06, ORG-07 and PPL-01 done; PLT-02, PLT-03, IAM-02 and IAM-03 at `spec`
+  (drafts waiting for approval)
 - **Repos touched:** erp, erp-api, erp-web
 
 ## Done
@@ -45,6 +46,25 @@
   - Superproject docs now match the code: API conventions, multi-tenancy policy names and guard order,
     security, testing, deployment, design tokens and component statuses.
 
+- **Second Phase 1 batch, all done end to end** (owner approval 2026-12-02):
+  - erp-api #13–#18:
+    - company profile events are audited under the company (ADR 0009 amendment);
+    - company settings, work locations, the department tree, positions and job levels;
+    - employee records with positions, ending, reassignment, the daily close job and membership
+      through employments.
+    
+    511 tests.
+  - erp-web #13–#18:
+    - the softer dark theme the owner asked for (`#1e1e21` background, `#dfdfe2` text, AA kept);
+    - the settings, locations (Leaflet map), departments, positions and employees pages, plus "My
+      employment".
+    
+    556 e2e tests, with a full-stack run against the real API.
+- ADR 0010 records the module lookup ports, read-only display joins and the trigger-maintained
+  `users.active_employment_count`.
+- Draft specs for the third batch: PLT-03 (email), IAM-02 (password reset), IAM-03 (invitations) and
+  PLT-02 (file storage).
+
 ## Decisions
 - UI tone is confirmed: formal "Anda".
 - Garage replaces MinIO ([ADR 0008](../adr/0008-garage-object-storage.md)).
@@ -64,10 +84,9 @@
   copy that CI checks.
 
 ## Open questions
-- Approve the draft specs ORG-04 to ORG-07 and PPL-01. Should employee numbers be manual (proposed) or
-  generated automatically?
-- Company profile events are written as group-level audit entries, so Company Admins do not see them.
-  Proposed: tag them with the company.
+- Approve the draft specs PLT-03, IAM-02, IAM-03 and PLT-02.
+- Should employee creation get an email-lookup endpoint, so "akun sudah ada" shows before saving?
+- (Resolved: employee numbers are manual; company profile events are audited under the company.)
 - Branch protection needs GitHub Team or Pro. Until then, "CI green before merge" is enforced by
   process.
 - Still open from earlier sessions:
@@ -90,8 +109,6 @@
 - **Seed logins:** `admin@example.test` and `df18.admin@example.test`, password `dev-seed-password`.
 
 ## Next step
-- Once the owner approves the drafts, run the second Phase 1 batch in parallel:
-  - erp-api: ORG-07 → ORG-04 → ORG-05 → ORG-06 → PPL-01 (employments then feed membership and `/me`);
-  - erp-web: the same screens, one step behind.
-  
-  Then PLT-02 (file storage, for logos and avatars) and PLT-03 (email).
+- After approval, run the third batch in parallel: PLT-03 → IAM-02 → IAM-03 → PLT-02 (API first, web one
+  step behind). Invitations then let real employees activate their accounts.
+- Then PPL-02 to PPL-05, IAM-04 and OPS-01 (staging; needs the VPS, domain and SMTP decisions).

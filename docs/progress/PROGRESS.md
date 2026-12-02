@@ -13,7 +13,7 @@ submodule, or `—` when the submodule is not involved.
 | Phase | Features | Done | State |
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
-| 1 — Platform core | 21 | 6 | in progress |
+| 1 — Platform core | 21 | 11 | in progress |
 | 2 — Attendance | 13 | 0 | not started |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
@@ -29,7 +29,7 @@ submodule, or `—` when the submodule is not involved.
 | FND-05 | API skeleton | done | done | — | — | erp-api#1: NestJS 11 + Fastify, zod config, pino, health, problem+json, Drizzle, Testcontainers, worker |
 | FND-06 | Web skeleton | done | — | done | — | erp-web#1: Vite 8, React 19, TanStack Router/Query, Tailwind 4 + shadcn, i18n, PWA, Playwright |
 | FND-07 | API contract pipeline | done | done | done | — | erp-api#2 emits `openapi.json`; erp-web#4 orval client, fetch wrapper, `gen:api:check` |
-| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean |
+| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean; erp-web#13 softer dark theme (#1e1e21 background, off-white text) |
 | FND-09 | Continuous integration | done | done | done | — | erp-api#3/#4, erp-web#3/#5: CI + Dependabot; branch protection unavailable on the GitHub plan |
 
 ## Phase 1 — Platform core
@@ -44,11 +44,11 @@ submodule, or `—` when the submodule is not involved.
 | ORG-01 | Group profile and bootstrap | done | done | done | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | erp-api#8 (CLI bootstrap, seed); erp-web#7 (group area, settings, branding) |
 | ORG-02 | Company management | done | done | done | [spec](../02-product/modules/organization.md#org-02--company-management) | erp-api#9; erp-web#9. Real company names still needed (seed uses placeholders) |
 | ORG-03 | Tenant context | done | done | done | [spec](../02-product/modules/organization.md#org-03--tenant-context) | erp-api#10; erp-web#10 (`/$company` routes, switcher, picker) |
-| ORG-04 | Work locations | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-04--work-locations) | API erp-api#15; web in progress |
-| ORG-05 | Departments | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-05--departments) | API erp-api#16; web in progress |
-| ORG-06 | Positions and job levels | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | API erp-api#17; web in progress |
-| ORG-07 | Company settings | in-progress | done | in-progress | [spec](../02-product/modules/organization.md#org-07--company-settings) | API erp-api#14; web in progress |
-| PPL-01 | Employee records | in-progress | done | in-progress | [spec](../02-product/modules/people.md#ppl-01--employee-records) | API erp-api#18; web in progress |
+| ORG-04 | Work locations | done | done | done | [spec](../02-product/modules/organization.md#org-04--work-locations) | erp-api#15; erp-web#15 (Leaflet map, pin picking) |
+| ORG-05 | Departments | done | done | done | [spec](../02-product/modules/organization.md#org-05--departments) | erp-api#16, #18; erp-web#16, #18 (tree, heads) |
+| ORG-06 | Positions and job levels | done | done | done | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | erp-api#17; erp-web#17 |
+| ORG-07 | Company settings | done | done | done | [spec](../02-product/modules/organization.md#org-07--company-settings) | erp-api#14; erp-web#14 |
+| PPL-01 | Employee records | done | done | done | [spec](../02-product/modules/people.md#ppl-01--employee-records) | erp-api#18; erp-web#18 (employees, my employment); seed has 12 employees |
 | PPL-02 | Multi-company person | todo | todo | todo | — | |
 | PPL-03 | Employee directory and profile | todo | todo | todo | — | |
 | PPL-04 | Bulk employee import | todo | todo | todo | — | |

@@ -33,6 +33,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | FormDialog | Create and edit forms | Full-screen form with a pinned footer | Dialog from 768 px; with `layout="panel"`, a full-height side panel on the right from 1024 px (forms with a map or many sections) | done |
 | QueryStates / NoAccessState / OfflineState | Standard loading, error, no-permission and offline handling for a query | Same | Same | done |
 | UserSearchDialog | Pick a user by name or email | Bottom sheet | Dialog | done |
+| EmployeePickerField | Pick one active employee of the company (manager, department head, new manager for reports) | A field with the chosen person and Choose/Change/Clear (44 px); the search opens in a bottom sheet | Dialog | done (PPL-01) |
 | PasswordInput | Password field with show/hide | Same | Same | done |
 | ClockButton | Large clock-in/out action with GPS status | Full-width hero button on Home | Card button | planned |
 | SegmentedControl | A few mutually exclusive options (theme, language) on native radios | Full width, 44 px options | Fits its content | done |

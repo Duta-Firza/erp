@@ -60,7 +60,7 @@ companies" (PPL-02) can list the user's own employments across companies.
 
 ## PPL-01 — Employee records
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As an HR Admin, I want to add an employee with their email, name, number, type, arrangement,
@@ -187,6 +187,10 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
 -   - `/me/employment` returns the active record, else the latest ended one.
 - There is no email-lookup endpoint yet, so the UI shows "akun sudah ada" after create (from `linkedExistingAccount`), not before submit.
 - Seed: 12 employments (DF 5, DF18 4, DFT 3) with managers and department heads. Logins are `<first>.<last>@example.test` with `dev-seed-password`. `rina.wijaya@example.test` is employed in both DF and DF18.
+- Web (erp-web #18):
+  - the employee detail is a page at every width;
+  - a hint under the email field explains that an existing account will be linked, and "Akun sudah ada" appears after saving;
+  - reassigning reports to one of the leaving employee's own reports returns `MANAGER_CYCLE`, shown at the field. A `managerEmployeeId` filter on the list API would let the picker leave them out (follow-up).
 
 ### Open questions
 - Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.

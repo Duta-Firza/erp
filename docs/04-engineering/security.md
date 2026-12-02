@@ -27,6 +27,8 @@
 - Zod validates every input, and unknown fields are rejected.
 - Database access is parameterized only (Drizzle or tagged SQL), with no string-built SQL.
 - Error responses never include stack traces or internal details.
+- The CSP allows `img-src https://tile.openstreetmap.org` for map tiles. The `Referrer-Policy` must send
+  the origin (`strict-origin-when-cross-origin`), as the OSM tile policy requires.
 - erp-web ships no inline scripts (the pre-paint theme script is the external `/theme-init.js`), so the
   CSP can use `script-src 'self'`. `VITE_*` variables are public and never hold secrets.
 - Caddy terminates TLS and sets HSTS, a CSP, `X-Content-Type-Options`, `Referrer-Policy` and a

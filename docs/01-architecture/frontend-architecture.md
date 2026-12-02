@@ -14,7 +14,7 @@ Decision: [ADR 0004](../adr/0004-react-spa-pwa.md). Design rules: [03-design](..
 | Forms | react-hook-form + zod |
 | i18n | i18next + react-i18next. `id` is the default and `en` is secondary. Keys are English and namespaced per module. |
 | Dates | date-fns with `Asia/*` timezones via `@date-fns/tz` |
-| Maps | Leaflet + OpenStreetMap tiles (display only) |
+| Maps | Leaflet 1.9 with react-leaflet 5 and OpenStreetMap tiles (with attribution), lazy loaded. Used for display and pin picking. The service worker never caches tiles, and the form fields work offline. |
 | PWA | vite-plugin-pwa (Workbox): installable, offline app shell, background sync for clock events, web push |
 | Tests | Vitest + Testing Library + MSW. Playwright for e2e, responsive and axe accessibility checks. |
 | Lint/format | Biome |
