@@ -24,6 +24,8 @@
 - Zod validates every input, and unknown fields are rejected.
 - Database access is parameterized only (Drizzle or tagged SQL), with no string-built SQL.
 - Error responses never include stack traces or internal details.
+- erp-web ships no inline scripts (the pre-paint theme script is the external `/theme-init.js`), so the
+  CSP can use `script-src 'self'`. `VITE_*` variables are public and never hold secrets.
 - Caddy terminates TLS and sets HSTS, a CSP, `X-Content-Type-Options`, `Referrer-Policy` and a
   `Permissions-Policy` that allows geolocation and camera only for the app's own origin.
 
@@ -41,5 +43,7 @@
 - Exports containing personal data are logged.
 
 ## Dependencies and operations
-- Run `pnpm audit` in CI. Dependabot or Renovate keeps dependencies updated (set up in FND-09).
+- CI fails on high or critical advisories in production dependencies
+  (`pnpm audit --prod --audit-level high`).
+- Dependabot opens weekly grouped npm minor and patch PRs, plus monthly GitHub Actions PRs (FND-09).
 - Backups are encrypted at rest at the off-site destination (OPS-03).

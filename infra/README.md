@@ -36,8 +36,9 @@ change it. Compose reads `infra/.env` automatically, and git ignores it.
 
 ## Connection settings for the apps
 
-The apps define their own `.env.example` files in FND-05 (`erp-api`) and FND-06 (`erp-web`). With the
-defaults, they connect like this:
+The apps define their own `.env.example` files (`erp-api/.env.example`, `erp-web/.env.example`).
+`DATABASE_MIGRATION_URL` is read only by `pnpm db:migrate`, and the API and worker refuse a
+`DATABASE_URL` that uses the migration role. With the defaults, the apps connect like this:
 
 | Setting | Value |
 |---|---|

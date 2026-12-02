@@ -52,6 +52,10 @@
 | Jobs and cache | Redis + BullMQ | [0002](../adr/0002-nestjs-postgresql-drizzle.md) |
 | Tooling | pnpm, Biome, Vitest, Testcontainers, Playwright, GitHub Actions | — |
 
+Version pins (2026-12): `erp-api` stays on NestJS 11 until `nestjs-zod` supports NestJS 12, and on
+TypeScript 6 until the SWC dev runner (`@swc-node/register`) supports TypeScript 7. Dependabot ignores
+those major updates until then.
+
 ## Environments
 
 | Environment | Where | Purpose |

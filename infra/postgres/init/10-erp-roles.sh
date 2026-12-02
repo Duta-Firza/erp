@@ -8,6 +8,9 @@
 # Table and sequence privileges for erp_app come from the default privileges below, so every table that
 # erp_owner creates in a migration is usable by erp_app without extra grants.
 # See docs/01-architecture/multi-tenancy.md.
+#
+# erp-api mirrors this script in test/support/erp-roles.ts for Testcontainers, because its CI cannot
+# see the superproject. Change both together.
 set -euo pipefail
 
 : "${ERP_DB_NAME:?ERP_DB_NAME is required}"

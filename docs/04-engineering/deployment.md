@@ -29,6 +29,15 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
 5. Rollback means redeploying the previous tag. Migrations must be backward-compatible with the previous
    release.
 
+## Serving the web app
+
+- Serve `index.html` and `sw.js` with `Cache-Control: no-cache`, and `/assets/*` as immutable.
+- The SPA fallback serves `index.html` for unknown paths, except `/api/*`.
+- Production builds must not set `VITE_ENABLE_SHOWCASE` (the dev component gallery).
+- Set Fastify `trustProxy` for the API behind Caddy, so logs and audit entries record the client IP.
+- The container healthcheck uses `/api/health`, and readiness uses `/api/health/ready`. Migrations run
+  with `node dist/db/migrate.js` as `erp_owner`.
+
 ## Backups (OPS-03)
 
 - A nightly `pg_dump` (custom format) and an object-storage sync go to off-site storage, encrypted.

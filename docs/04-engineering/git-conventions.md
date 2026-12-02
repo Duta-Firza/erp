@@ -59,6 +59,9 @@ Claude Code attribution is also disabled in `.claude/settings.json`. Never use `
   - No AI attribution lines.
 - Merge only when CI passes, using **squash merge**, then delete the branch. The agent may merge its own
   PRs under the owner's standing approval (see [workflow](workflow.md)).
+- Branch protection and rulesets are not available for private repositories on the current GitHub
+  plan, so "merge only when CI passes" is enforced by process (`gh pr checks <n> --watch`). The
+  submodules allow squash merges only and delete head branches on merge.
 
 ## Superproject
 

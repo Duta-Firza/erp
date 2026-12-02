@@ -8,6 +8,17 @@
 | Integration | Vitest + Testcontainers (real PostgreSQL 18 and Redis) | Repositories, RLS policies, migrations, services with the DB, jobs |
 | HTTP | Vitest + Fastify `inject` | Guards (auth, tenant, permission), validation, error shapes, endpoint contracts |
 
+- **Where tests live:**
+  - unit tests in `src/**/*.spec.ts`;
+  - HTTP tests in `test/http/`;
+  - integration tests in `test/integration/`.
+- **Integration setup:** the global setup starts Testcontainers `postgres:18-alpine` and `redis:8-alpine`.
+  It recreates `erp_owner` and `erp_app` with `test/support/erp-roles.ts`, which mirrors
+  [`infra/postgres/init/10-erp-roles.sh`](../../infra/postgres/init/10-erp-roles.sh), because CI cannot
+  see the superproject. Change both together.
+- **RLS guard:** the global guard test is `test/integration/rls-guard.int.spec.ts`.
+- **Commands:** `pnpm test` runs everything. `pnpm test:unit` runs the unit and HTTP tests without Docker.
+
 Required for every tenant table:
 - **Isolation test**: rows created in company A are invisible and unmodifiable from company B, both via
   repositories (RLS) and via HTTP (`403`/`404`).
@@ -20,17 +31,26 @@ Required for every tenant table:
 | Unit/component | Vitest + Testing Library + MSW | Components, hooks, form validation, state handling |
 | E2E | Playwright (against the local API with seeded data) | Critical flows: login, switch company, clock in/out, submit and approve leave |
 | Responsive | Playwright | Every route at 360, 768 and 1280 px: no horizontal overflow, key elements visible, screenshots |
+| Accessibility | Playwright + axe | WCAG 2.2 AA on every route in both themes at 360, 768 and 1280 px |
+
+Every route is listed in `erp-web/e2e/routes.ts`. CI cannot reach erp-api (separate private
+repositories), so e2e tests in CI mock the API with responses typed from the generated client. Full-stack
+checks against a real API run locally.
 
 ## Seed data
 
-A seed script (FND-05) creates a demo group with at least three companies, departments, positions,
-managers and employees. It includes **one person employed by two companies** and one Group Super
+A seed script (`pnpm cli db:seed`, added with the first tables in ORG-01 and ORG-02, then extended by
+PPL-01) creates a demo group with at least three companies, departments, positions, managers and
+employees. FND-05 shipped no seed because no tables existed yet. It includes **one person employed by two companies** and one Group Super
 Admin. E2E tests and local development use this seed.
 
 ## CI gates (per submodule)
 
 Lint (Biome), typecheck, unit and integration tests, build, and in `erp-web` the Playwright e2e and
-responsive checks. A PR cannot merge while any gate fails.
+responsive checks. `erp-api` also runs `pnpm openapi:check`. `erp-web` also runs the generated-client check
+(`pnpm gen:api:check`) and the committed route-tree check. Both run `pnpm audit --prod --audit-level high`.
+A PR cannot merge while any gate fails. The GitHub plan does not allow branch protection on private
+repositories, so this rule is enforced by process: check `gh pr checks` before merging.
 
 ## Coverage
 

@@ -17,8 +17,23 @@
 | `Authorization: Bearer …` | request | Authentication (native app, later) |
 | `X-Company-Id` | request | Tenant context. Required on tenant-scoped endpoints. |
 | `Idempotency-Key` | request | Required on clock events and other create endpoints that clients may retry |
-| `X-Request-Id` | both | Correlation ID. Generated if missing and echoed back |
+| `X-Request-Id` | both | Correlation ID. An incoming value is kept only if it is at most 64 characters of `[A-Za-z0-9._-]`; otherwise a UUIDv7 is generated. Always echoed back |
 | `Accept-Language` | request | `id` or `en`, for server-generated messages |
+
+## Health and docs
+
+- Health probes are unversioned:
+  - `GET /api/health` is liveness and checks no dependencies.
+  - `GET /api/health/ready` is readiness: it checks the database and Redis, and returns `503` with
+    code `NOT_READY` and a `checks` member when a check fails.
+- Swagger UI is served at `/api/docs`, and the JSON document at `/api/docs/openapi.json`.
+- `pnpm openapi` in `erp-api` writes the committed `openapi.json`:
+  - OpenAPI 3.0 with keys sorted;
+  - operation IDs are the controller method names;
+  - schema names come from zod `.meta({ id })`;
+  - every operation has a `default` `Problem` response.
+  
+  Commit it with the contract change. CI fails on a stale file.
 
 ## Validation and schemas
 
@@ -45,6 +60,16 @@ Errors use RFC 9457 `application/problem+json`:
 
 - `code` is a stable, machine-readable `UPPER_SNAKE_CASE` value. The web app maps codes to i18n
   messages.
+- **Standard codes:**
+  - client errors: `BAD_REQUEST`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`,
+    `METHOD_NOT_ALLOWED`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`,
+    `VALIDATION_FAILED`, `RATE_LIMITED`;
+  - server errors: `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE`, `NOT_READY`.
+  
+  Features add their own codes in their specs.
+- `type` is `/problems/<code in kebab-case>`.
+- `errors[].path` is dot-separated with array indices (`items.0.qty`). Each unknown field is its own
+  `unrecognized_keys` entry.
 - `401` means unauthenticated, `403` means authenticated but not allowed (including the wrong tenant),
   `404` means not found **or not visible** (never leak existence across tenants), `409` is a conflict or
   duplicate idempotency key with a different payload, and `422` is a validation failure.
