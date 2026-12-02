@@ -231,7 +231,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-02 — File storage
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Group Super Admin, I want to upload the group logo and company logos, so that the app and
@@ -351,6 +351,14 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 - Avatars can be uploaded, but nothing sets `users.avatar_file_id` until PPL-05.
 - Production: `S3_ENDPOINT` must be reachable from browsers (see
   [deployment](../../04-engineering/deployment.md)).
+- Web in erp-web #22:
+  - `LogoField` in group settings and the company edit form, saved with the form;
+  - the company create form has no logo field (add it after creating);
+  - logos show in the switcher, the company picker and list, and the public pages. Initials are the
+    fallback;
+  - the purpose limits are mirrored client-side.
+- Follow-up: `storage:setup` allows one origin (`APP_ORIGIN`). Accepting several would help when more
+  than one local dev server runs.
 
 ### Open questions
 - None. Production storage (Garage on the VPS or Cloudflare R2) is an OPS-01 decision (ADR 0008).

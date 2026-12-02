@@ -207,6 +207,12 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
   as defined in IAM-03, plus an `accountStatus` filter on the list.
 - Built in erp-api #21 (lookup and filter) and #22 (account status). An ended employment in this
   company counts as `existing_account` in the lookup.
+- Web in erp-web #20 and #21:
+  - the lookup runs 500 ms after typing stops, or on blur, and aborts stale requests;
+  - `existing_account` disables the name and phone fields;
+  - the reassign picker leaves out the leaving employee's own reports;
+  - on mobile cards the employment badge shows only when the employment has ended or is ending;
+  - the desktop table merges position and department into one column to fit the account status.
 
 ### Open questions
 - Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.

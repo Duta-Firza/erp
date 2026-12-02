@@ -25,7 +25,8 @@ Decision: [ADR 0004](../adr/0004-react-spa-pwa.md). Design rules: [03-design](..
 erp-web/src/
 ├── app/              # providers, router setup, app shell
 ├── routes/           # TanStack Router file routes
-│   ├── _auth/        # login, reset password, accept invitation
+│   ├── login, forgot-password, reset-password, activate   # public pages, top-level files
+│   ├── _app/         # signed-in shell; account/… pages live here, outside any company
 │   ├── $company/     # company-scoped routes: /df18/attendance …
 │   └── group/        # group admin routes
 ├── modules/          # feature code per module: attendance/, leave/, people/ …
@@ -56,3 +57,16 @@ erp-web/src/
   checks.
 - **Company switching** resets the tenant-scoped query caches and remounts the company pages. Company
   codes in URLs are case-insensitive and normalized to lower case.
+- **Top-level route names are reserved company codes.** Static routes win over the `$company` segment,
+  so every new top-level route (`account`, `activate`, `dev`, …) must first be added to the reserved
+  codes in ORG-02.
+- **Public pages** (`/login`, `/forgot-password`, `/reset-password`, `/activate`) share the
+  `PublicPage` frame: full screen on mobile, a centered card from 768 px.
+- **Email-link tokens** arrive in the URL fragment (`#token=…`). `useFragmentToken` reads them once,
+  keeps them in memory only, and removes them with `history.replaceState` before paint. Tokens go to
+  the API in request bodies, never in URLs or query keys.
+- **Uploads** use `useFileUpload`: client-side type and size checks, presign, a direct `PUT` to object
+  storage through `XMLHttpRequest` (for progress), then complete.
+- **Presigned image URLs expire** after 5 minutes. Components pass
+  `onImageError={refetchOnImageError(query)}`, which refetches the owning query when its data is at
+  least 30 seconds old.

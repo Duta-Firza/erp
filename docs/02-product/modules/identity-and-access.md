@@ -364,7 +364,7 @@ purpose revokes the user's earlier unused ones.
 
 ## IAM-02 — Password reset and change
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a user who forgot my password, I want a reset link by email, so that I can get back in without
@@ -459,6 +459,12 @@ purpose revokes the user's earlier unused ones.
     settings), audited as `user` · `password_change_locked`;
   - the daily `iam.tokens.purge` deletes tokens used, revoked or expired more than 30 days ago
     (`invitations.activation_token_id` becomes null).
+- Web in erp-web #19:
+  - the public pages share the login frame (`PublicPage`);
+  - the reset page keeps the token in memory only, so reloading it after the token was cleared shows
+    "Tautan tidak lengkap" with a way to request a new link;
+  - policy errors map to messages at the field;
+  - the change page is linked from More and the user menu.
 
 ### Open questions
 - None.
@@ -467,7 +473,7 @@ purpose revokes the user's earlier unused ones.
 
 ## IAM-03 — Invitations
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As an HR Admin, I want to invite an employee by email, so that they can activate their account and
@@ -588,6 +594,11 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
   the inviting company.
 - Seed: `wahyu.saputra@example.test` and `lina.marlina@example.test` in DFT have no password, so
   invitations can be tried locally.
+- Web in erp-web #21:
+  - bulk invite selects only active employees whose account status is `not_invited` or `expired`, and
+    sends batches of 100. Row checkboxes on desktop; a "Pilih" mode on mobile and tablet;
+  - the detail page has an "Akses aplikasi" card with send, resend and revoke;
+  - after activation the app reloads `/me` and opens the company with a welcome toast.
 
 ### Open questions
 - None.

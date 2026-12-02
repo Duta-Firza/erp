@@ -46,7 +46,9 @@
 - The CSP allows `img-src https://tile.openstreetmap.org` for map tiles. The `Referrer-Policy` must send
   the origin (`strict-origin-when-cross-origin`), as the OSM tile policy requires.
 - The CSP also allows the object-storage origin (`S3_ENDPOINT`) in `img-src` (presigned logos and
-  photos) and `connect-src` (direct uploads).
+  photos) and `connect-src` (direct uploads), plus `blob:` in `img-src` for the preview before saving.
+  For example: `img-src 'self' data: blob: https://tile.openstreetmap.org <storage-origin>;
+  connect-src 'self' <storage-origin>`. erp-web sets no CSP itself; Caddy does (OPS-01).
 - erp-web ships no inline scripts (the pre-paint theme script is the external `/theme-init.js`), so the
   CSP can use `script-src 'self'`. `VITE_*` variables are public and never hold secrets.
 - Caddy terminates TLS and sets HSTS, a CSP, `X-Content-Type-Options`, `Referrer-Policy` and a
