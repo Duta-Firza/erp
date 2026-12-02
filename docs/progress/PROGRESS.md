@@ -5,15 +5,15 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 0 — Workspace and engineering foundation
-**Last updated:** 2026-12-01
+**Current phase:** Phase 1 — Platform core
+**Last updated:** 2026-12-02
 
 ## Summary
 
 | Phase | Features | Done | State |
 |---|---|---|---|
-| 0 — Foundation | 9 | 4 | in progress |
-| 1 — Platform core | 21 | 0 | not started |
+| 0 — Foundation | 9 | 9 | done |
+| 1 — Platform core | 21 | 0 | in progress |
 | 2 — Attendance | 13 | 0 | not started |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
@@ -26,24 +26,24 @@ submodule, or `—` when the submodule is not involved.
 | FND-02 | Documentation skeleton | done | — | — | — | Docs tree, ADRs 0001–0007, first devlog |
 | FND-03 | Commit guardrails and agent commands | done | done | done | — | commit-msg hook in all repos; attribution disabled; 3 slash commands |
 | FND-04 | Local infrastructure | done | — | — | — | Dev compose (PostgreSQL 18, Redis 8, Garage, Mailpit), DB role init script, `scripts/services.sh`; Garage replaces MinIO (ADR 0008) |
-| FND-05 | API skeleton | todo | todo | — | — | |
-| FND-06 | Web skeleton | todo | — | todo | — | |
-| FND-07 | API contract pipeline | todo | todo | todo | — | |
-| FND-08 | Design foundation | todo | — | todo | — | Tone confirmed: formal "Anda", never "kamu" |
-| FND-09 | Continuous integration | todo | todo | todo | — | |
+| FND-05 | API skeleton | done | done | — | — | erp-api#1: NestJS 11 + Fastify, zod config, pino, health, problem+json, Drizzle, Testcontainers, worker |
+| FND-06 | Web skeleton | done | — | done | — | erp-web#1: Vite 8, React 19, TanStack Router/Query, Tailwind 4 + shadcn, i18n, PWA, Playwright |
+| FND-07 | API contract pipeline | done | done | done | — | erp-api#2 emits `openapi.json`; erp-web#4 orval client, fetch wrapper, `gen:api:check` |
+| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean |
+| FND-09 | Continuous integration | done | done | done | — | erp-api#3/#4, erp-web#3/#5: CI + Dependabot; branch protection unavailable on the GitHub plan |
 
 ## Phase 1 — Platform core
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| IAM-01 | Login and sessions | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | |
+| IAM-01 | Login and sessions | in-progress | in-progress | todo | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | |
 | IAM-02 | Password reset and change | todo | todo | todo | — | |
 | IAM-03 | Invitations | todo | todo | todo | — | |
 | IAM-04 | Sessions and devices | todo | todo | todo | — | |
-| IAM-05 | Roles and permissions | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | |
-| ORG-01 | Group profile and bootstrap | spec | todo | todo | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | |
-| ORG-02 | Company management | spec | todo | todo | [spec](../02-product/modules/organization.md#org-02--company-management) | Confirm company codes and legal names |
-| ORG-03 | Tenant context | spec | todo | todo | [spec](../02-product/modules/organization.md#org-03--tenant-context) | |
+| IAM-05 | Roles and permissions | in-progress | in-progress | todo | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | |
+| ORG-01 | Group profile and bootstrap | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | |
+| ORG-02 | Company management | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-02--company-management) | Confirm company codes and legal names |
+| ORG-03 | Tenant context | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-03--tenant-context) | |
 | ORG-04 | Work locations | todo | todo | todo | — | |
 | ORG-05 | Departments | todo | todo | todo | — | |
 | ORG-06 | Positions and job levels | todo | todo | todo | — | |
@@ -53,7 +53,7 @@ submodule, or `—` when the submodule is not involved.
 | PPL-03 | Employee directory and profile | todo | todo | todo | — | |
 | PPL-04 | Bulk employee import | todo | todo | todo | — | |
 | PPL-05 | My profile and account settings | todo | todo | todo | — | |
-| PLT-01 | Audit log | spec | todo | todo | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | |
+| PLT-01 | Audit log | in-progress | in-progress | todo | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | |
 | PLT-02 | File storage | todo | todo | — | — | |
 | PLT-03 | Transactional email | todo | todo | — | — | Choose SMTP provider |
 | OPS-01 | Staging environment | todo | todo | todo | — | Needs VPS and domain |
