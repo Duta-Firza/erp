@@ -205,6 +205,8 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
   reassign picker can leave out the leaving employee's own reports.
 - **`accountStatus`** on the employee list and detail (`not_invited`, `invited`, `expired`, `active`),
   as defined in IAM-03, plus an `accountStatus` filter on the list.
+- Built in erp-api #21 (lookup and filter) and #22 (account status). An ended employment in this
+  company counts as `existing_account` in the lookup.
 
 ### Open questions
 - Resolved 2026-12-02: employee numbers are entered manually by HR in the MVP.

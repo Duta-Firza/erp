@@ -5,6 +5,8 @@
 - Production secrets live on the server in files readable only by the deploy user, and are injected
   into containers through the environment.
 - Rotate the database, SMTP and storage credentials if they are ever exposed.
+- `SMTP_PASSWORD`, the S3 keys, account tokens and passwords are never logged. Request bodies are not
+  logged, and email job data is reduced to the template and recipient when a job fails for good.
 
 ## Authentication and sessions
 - Passwords are hashed with argon2id (`@node-rs/argon2`, OWASP parameters m=19456, t=2, p=1, rehashed
@@ -14,6 +16,18 @@
   `SameSite=Lax`.
 - Login and password-reset endpoints are rate-limited (Redis, keyed by email hash and by IP), and
   accounts lock temporarily after repeated failures. Login fails closed with `503` when Redis is down.
+  - Reset requests: 3 per email and 20 per IP per hour. Over the limit the API still answers `202` and
+    sends nothing, and the answer never depends on whether the account exists (the lookup runs in a
+    job).
+  - Invitations: at most 5 invitation emails per person per day.
+- **Account tokens** (password reset, activation) are random 256-bit values, stored only as SHA-256
+  hashes, single use, and revoked when a newer one of the same purpose is issued or a password is set.
+  - They are sent only by email, in the URL fragment (`/reset-password#token=…`, `/activate#token=…`),
+    so they never reach web-server logs or `Referer` headers.
+  - The web app clears the fragment before showing the form, and sends the token in a request body,
+    never in an API URL.
+- A password reset revokes every session of the account. A password change revokes every other session.
+- The password policy also refuses a password equal to the account's email.
 - CSRF: state-changing requests must carry an `Origin` equal to `APP_ORIGIN`, or
   `Sec-Fetch-Site: same-origin` when `Origin` is absent.
 - TOTP 2FA for admin roles arrives in Phase 4 (OPS-05).
@@ -29,6 +43,8 @@
 - Error responses never include stack traces or internal details.
 - The CSP allows `img-src https://tile.openstreetmap.org` for map tiles. The `Referrer-Policy` must send
   the origin (`strict-origin-when-cross-origin`), as the OSM tile policy requires.
+- The CSP also allows the object-storage origin (`S3_ENDPOINT`) in `img-src` (presigned logos and
+  photos) and `connect-src` (direct uploads).
 - erp-web ships no inline scripts (the pre-paint theme script is the external `/theme-init.js`), so the
   CSP can use `script-src 'self'`. `VITE_*` variables are public and never hold secrets.
 - Caddy terminates TLS and sets HSTS, a CSP, `X-Content-Type-Options`, `Referrer-Policy` and a
@@ -37,6 +53,13 @@
 ## Files
 - Uploads go directly to object storage through presigned URLs, with type and size limits. Buckets are
   private, and downloads use short-lived URLs.
+  - An upload URL is a presigned `PUT` valid for 10 minutes. Before a file is kept, the server checks the
+    stored object's size and its magic number against the declared type, and deletes it on a mismatch.
+  - Download URLs, and image URLs embedded in API responses, are presigned `GET` URLs valid for
+    5 minutes. Emails embed the group logo as an inline attachment instead.
+  - Object keys never contain file names. Downloads set `Content-Disposition` with the original name.
+  - The bucket CORS rule allows `PUT` and `GET` from `APP_ORIGIN` only. `pnpm cli storage:setup` applies
+    it, and it is idempotent.
 
 ## Personal data (UU PDP, UU 27/2022)
 - Location is captured **only at clock events**. There is no continuous tracking.

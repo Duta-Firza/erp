@@ -6,14 +6,14 @@ Live status of every feature. Update it at the end of every session. Statuses:
 submodule, or `—` when the submodule is not involved.
 
 **Current phase:** Phase 1 — Platform core
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 ## Summary
 
 | Phase | Features | Done | State |
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
-| 1 — Platform core | 21 | 11 | in progress |
+| 1 — Platform core | 21 | 12 | in progress |
 | 2 — Attendance | 13 | 0 | not started |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
@@ -37,8 +37,8 @@ submodule, or `—` when the submodule is not involved.
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
 | IAM-01 | Login and sessions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | erp-api#6; erp-web#6 (login, session guard, sign-out) |
-| IAM-02 | Password reset and change | in-progress | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-02--password-reset-and-change) | |
-| IAM-03 | Invitations | in-progress | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-03--invitations) | |
+| IAM-02 | Password reset and change | in-progress | done | todo | [spec](../02-product/modules/identity-and-access.md#iam-02--password-reset-and-change) | |
+| IAM-03 | Invitations | in-progress | done | todo | [spec](../02-product/modules/identity-and-access.md#iam-03--invitations) | |
 | IAM-04 | Sessions and devices | spec | todo | todo | [spec](../02-product/modules/identity-and-access.md#iam-04--sessions-and-devices) | Draft; includes the group user list and account disable |
 | IAM-05 | Roles and permissions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | erp-api#7, #10; erp-web#7, #8, #11 (`can()`, group admins, company access) |
 | ORG-01 | Group profile and bootstrap | done | done | done | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | erp-api#8 (CLI bootstrap, seed); erp-web#7 (group area, settings, branding) |
@@ -54,8 +54,8 @@ submodule, or `—` when the submodule is not involved.
 | PPL-04 | Bulk employee import | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-04--bulk-employee-import) | Draft; spreadsheet library ADR at build time |
 | PPL-05 | My profile and account settings | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings) | Draft |
 | PLT-01 | Audit log | done | done | done | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | erp-api#5, #11, #12; erp-web#12 (company and group viewers) |
-| PLT-02 | File storage | in-progress | todo | todo | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | |
-| PLT-03 | Transactional email | in-progress | todo | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | Choose SMTP provider |
+| PLT-02 | File storage | in-progress | done | todo | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | |
+| PLT-03 | Transactional email | done | done | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | erp-api#19 (nodemailer worker, `email:test`); production SMTP provider still to choose (OPS-01) |
 | OPS-01 | Staging environment | todo | todo | todo | — | Needs VPS and domain |
 
 ## Phase 2 — Attendance

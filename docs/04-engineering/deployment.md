@@ -32,13 +32,25 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
 ## API configuration and first install
 
 - Required:
-  - `APP_ORIGIN`: the web origin, for example `https://erp.example.com`;
-  - `TRUST_PROXY`: Caddy's network CIDR or hop count.
+  - `APP_ORIGIN`: the web origin, for example `https://erp.example.com`. Email links and the bucket
+    CORS rule are built from it;
+  - `TRUST_PROXY`: Caddy's network CIDR or hop count;
+  - email (PLT-03): `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `MAIL_FROM`, and `SMTP_USER` with
+    `SMTP_PASSWORD` (both or neither);
+  - object storage (PLT-02): `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`,
+    `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`.
+- `S3_ENDPOINT` must be reachable from **browsers**, because presigned upload and download URLs point
+  at it. If the API can reach storage only on an internal hostname, a separate public endpoint for
+  presigning is needed (decided in OPS-01).
 - Leave `COOKIE_SECURE` unset (it defaults to `true`, and `false` is refused in production).
 - Optional tuning: `SESSION_IDLE_DAYS`, `SESSION_MAX_DAYS`, `LOGIN_*`.
-- Always run the worker. It runs the daily session purge, and future jobs depend on it too.
+- **Always run the worker.** It sends every email and runs the daily jobs: session purge, password
+  reset requests, invitation expiry, employment closing and file cleanup.
+- On every deploy, after migrations: `node dist/cli/main.js storage:setup` (idempotent; applies the
+  bucket CORS rule for `APP_ORIGIN`).
 - First install, after migrations:
   `printf '%s\n' "$PW" | node dist/cli/main.js bootstrap --email … --name "…" --password-stdin`.
+- Check email delivery with `node dist/cli/main.js email:test --to <address>`.
 
 ## Serving the web app
 

@@ -14,9 +14,9 @@ Decision: [ADR 0003](../adr/0003-shared-schema-multi-tenancy-with-rls.md).
 | Scope | Examples | Rule |
 |---|---|---|
 | Group-scoped | `users`, `sessions`, `companies`, group role assignments, national holidays, default templates, `permissions` | No `company_id`, no RLS. Access is guarded by group permissions in the API. |
-| Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, `company_role_assignments`, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction. |
+| Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, `company_role_assignments`, `invitations`, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction (or read through a self policy where one exists). |
 | Mixed (template + override) | holidays, leave type templates | Rows with `company_id IS NULL` are group defaults; rows with a company are overrides. RLS allows reading `company_id IS NULL OR company_id = current`. |
-| Mixed (platform records) | `audit_logs`, later `files` and `invitations` | Group events have `company_id IS NULL`. Tenant policy for company reads, plus the group policy for group-admin reads ([ADR 0009](../adr/0009-rls-session-contexts.md)). |
+| Mixed (platform records) | `audit_logs`, `files` | Rows with `company_id IS NULL` are group events (`audit_logs`) or shared images such as the group logo and avatars (`files`). Tenant policy for company rows, plus the group policy for group-admin reads (`audit_logs`) or the shared policies for shared images (`files`) ([ADR 0009](../adr/0009-rls-session-contexts.md)). |
 
 ## Request flow
 
@@ -88,6 +88,11 @@ enforces them:
 | `self_read` | SELECT | Per-person rows across companies |
 | `group_read` | SELECT | Mixed platform tables |
 | `tenant_or_group_insert` | INSERT | Mixed platform tables |
+| `shared_read` | SELECT | Shared, non-sensitive rows of a mixed table (`company_id IS NULL`), for example the group logo and avatars in `files` |
+| `shared_update` | UPDATE | Shared rows, only by their owner (`owner_user_id = app.user_id`) or in the group context (soft delete of `files`) |
+
+`tenant_isolation` may also be used on a mixed table for its company rows (`files`). Policies are
+permissive, so a row is visible when any policy allows it.
 
 In the API, guards run in the order Origin → Auth → Tenant → Permission. The tenant guard answers
 `TENANT_REQUIRED`, `TENANT_FORBIDDEN` or `COMPANY_ARCHIVED`, and the whole tenant handler runs inside

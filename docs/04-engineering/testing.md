@@ -16,6 +16,9 @@
   It recreates `erp_owner` and `erp_app` with `test/support/erp-roles.ts`, which mirrors
   [`infra/postgres/init/10-erp-roles.sh`](../../infra/postgres/init/10-erp-roles.sh), because CI cannot
   see the superproject. Change both together.
+  - Test files that need them also start Mailpit (`axllent/mailpit:v1.34.1`, assertions through its
+    HTTP API) and Garage (`dxflrs/garage:v2.6.0`, single node with a default bucket).
+  - Tests that need the worker start it with `startTestWorker(db)`, on a Redis database of its own.
 - **RLS guard:** the global guard test is `test/integration/rls-guard.int.spec.ts`. It also enforces the
   policy names.
 - **HTTP tests with a database** live in `test/integration/api/`.

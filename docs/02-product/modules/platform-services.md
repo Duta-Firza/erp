@@ -148,7 +148,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-03 — Transactional email
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As the platform, I want to send templated emails (password reset, invitations, later notifications)
@@ -213,6 +213,16 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
   storage at send time. Presigned URLs expire after minutes, so they cannot be used in emails. If the
   logo is missing or cannot be read, the email shows the group name only.
 - Locally, `SMTP_PORT` follows the Mailpit port in `infra/.env` (the default is 1025).
+
+### Implementation notes (2026-12-03)
+- Built in erp-api #19 with `nodemailer` 10.6. `EmailService.send()` checks `data` against the
+  template's zod schema before it queues the job, and throws `EmailQueueUnavailableError` if Redis does
+  not answer within 5 seconds.
+- Retries back off after 2, 4, 8 and 16 minutes (5 attempts, about 30 minutes). A job that fails for
+  good keeps only `{ template, to }`.
+- `SMTP_HOST` and `MAIL_FROM` have development defaults and are required in production. `SMTP_USER` and
+  `SMTP_PASSWORD` are set together or not at all.
+- `email:test` sends once without retries, so a wrong SMTP setting fails at once.
 
 ### Open questions
 - None (the SMTP provider is an OPS-01 decision).
@@ -328,6 +338,19 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
   image), so the login page can show the logo before sign-in. `/me` companies and company responses
   gain `logoUrl` for the switcher.
 - Emails embed the group logo inline (see PLT-03 clarifications).
+
+### Implementation notes (2026-12-03)
+- Built in erp-api #23 with AWS SDK v3 (`@aws-sdk/client-s3`, presigner), path-style.
+- `POST /files/uploads` takes an optional `companyId`, required for `company_logo` and `attachment`. The
+  permission is checked per purpose in the service, so the file routes are session-only routes.
+- Extra codes: `UPLOAD_NOT_FOUND`, `UPLOAD_INCOMPLETE`. Extra column `files.purged_at` (the object was
+  removed from storage). `files` rows are never deleted.
+- `GET /files/{id}/url` tries each company the user can open in its own tenant context, then the
+  shared rows.
+- `files.cleanup` runs daily at 02:00 WIB. Emails embed the group logo as `cid:group-logo`.
+- Avatars can be uploaded, but nothing sets `users.avatar_file_id` until PPL-05.
+- Production: `S3_ENDPOINT` must be reachable from browsers (see
+  [deployment](../../04-engineering/deployment.md)).
 
 ### Open questions
 - None. Production storage (Garage on the VPS or Cloudflare R2) is an OPS-01 decision (ADR 0008).

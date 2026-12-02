@@ -72,3 +72,12 @@ Policy rules:
   company (`OR current_setting('app.scope', true) = 'group'` in the insert check). Group-admin actions
   on a company, such as editing its profile, are then audited under that company, and its Company
   Admins can see them. Reads are unchanged.
+- **2026-12-03:** two additions from PLT-02 and IAM-03.
+  - **Shared rows of mixed tables.** Non-sensitive shared rows (`company_id IS NULL`, for example the
+    group logo and avatars in `files`) are readable from any context through a `shared_read` policy.
+    They can be updated (soft delete) only by their owner in the self context or in the group context,
+    through `shared_update`.
+  - **Token-proven self context.** A public endpoint may open the self context for a user once a
+    single-use account token (stored hashed in the group-scoped `user_tokens`) has proven who the user
+    is. Activation (IAM-03) uses it to read the person's own invitation through `self_read`, then
+    updates it in that company's tenant context. No other public endpoint may open a context.

@@ -440,6 +440,21 @@ purpose revokes the user's earlier unused ones.
   `TOKEN_INVALID` with a hint to sign in.
 - The rate limits reuse the Redis counters of the login throttle (IAM-01).
 
+### Implementation notes (2026-12-03)
+- Built in erp-api #20.
+  - The request handler only counts the request in Redis and queues `iam.password_reset.request`, then
+    answers `202` with no body.
+  - The worker looks the email up, issues the token, audits and queues the email. The typed email sits
+    in the job only until it is processed. A failed job keeps only the request ID.
+- When Redis is down, the request answers `503 SERVICE_UNAVAILABLE`, like login. The answer still does
+  not depend on whether the account exists.
+- Password-policy errors are `422 PASSWORD_POLICY_VIOLATED`, with one `errors[]` entry per problem
+  (`too_short`, `too_long`, `too_common`, `same_as_email`).
+- A disabled user who confirms a valid token gets `TOKEN_INVALID`. A password change revokes the other
+  sessions with the reason `password_reset`.
+- Any password set revokes the user's unused reset and activation tokens.
+- The same PR reserved the company codes `ACCOUNT`, `ACTIVATE` and `DEV` (ORG-02).
+
 ### Open questions
 - None.
 
@@ -551,6 +566,23 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
   `sent` invitation exists; use resend) and `rate_limited`.
 - Activating sets `password_changed_at` and `last_login_at`, revokes the user's other unused
   `activation` tokens, and is audited as `user` · `activate` and `invitation` · `accept`.
+
+### Implementation notes (2026-12-03)
+- Built in erp-api #22. The activation lookup follows the clarification (token → user → self read →
+  tenant update) and re-checks under row locks. Invitations are never deleted.
+- Extra column `invitations.expires_at`, copied from the token. `POST /invitations` answers `200`.
+  `iam.invitations.expire` runs daily at 01:00 WIB.
+- The employee list and detail carry `accountStatus` and the latest `invitation` (for resend and
+  revoke), and the list filters by `accountStatus`.
+- Shared token rule across companies:
+  - issuing an activation token revokes the user's earlier unused ones, so a person invited by two
+    companies activates through the newest link;
+  - the older invitation stays `sent` until it expires, while `accountStatus` already shows `active`;
+  - the 5-per-day limit counts across companies.
+- `already_invited` applies only to accounts without a password. `user` · `activate` is audited under
+  the inviting company.
+- Seed: `wahyu.saputra@example.test` and `lina.marlina@example.test` in DFT have no password, so
+  invitations can be tried locally.
 
 ### Open questions
 - None.

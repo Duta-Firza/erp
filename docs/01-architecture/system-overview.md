@@ -33,6 +33,9 @@
   CORS problems and lets the session cookie be `SameSite=Lax`.
 - **API and worker** are the same codebase (`erp-api`) started in two modes. The worker runs background
   jobs: emails, reverse geocoding, daily attendance computation, leave accrual and reminders.
+  - Queues today: `system`, `email` (PLT-03), `iam` (session purge, password reset requests, invitation
+    expiry), `people` (employment closing) and `storage` (`files.cleanup`).
+  - The API produces jobs on `email` and `iam`. Daily jobs are scheduled by the worker.
 - **Object storage** is S3-compatible (Garage locally, see
   [ADR 0008](../adr/0008-garage-object-storage.md)). The app uses the plain S3 API only, so it can move to
   Cloudflare R2 or GCS without code changes.
@@ -50,6 +53,8 @@
 | Hosting | VPS + Docker Compose + Caddy | [0006](../adr/0006-vps-docker-compose-hosting.md) |
 | API contract | Zod → OpenAPI → generated client (orval) | [0007](../adr/0007-openapi-driven-typed-client.md) |
 | Jobs and cache | Redis + BullMQ | [0002](../adr/0002-nestjs-postgresql-drizzle.md) |
+| Email | SMTP through `nodemailer`, sent by the worker | — |
+| Object storage client | AWS SDK v3 (`@aws-sdk/client-s3`, presigner), path-style | [0008](../adr/0008-garage-object-storage.md) |
 | Tooling | pnpm, Biome, Vitest, Testcontainers, Playwright, GitHub Actions | — |
 
 Version pins (2026-12): `erp-api` stays on NestJS 11 until `nestjs-zod` supports NestJS 12, and on
