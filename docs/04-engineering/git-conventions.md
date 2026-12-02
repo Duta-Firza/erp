@@ -57,7 +57,8 @@ Claude Code attribution is also disabled in `.claude/settings.json`. Never use `
   - **Screenshots**: for UI changes, 360 / 768 / 1280 px
   - **Notes**: migrations, config changes, follow-ups
   - No AI attribution lines.
-- Merge only when CI passes, using **squash merge**, then delete the branch.
+- Merge only when CI passes, using **squash merge**, then delete the branch. The agent may merge its own
+  PRs under the owner's standing approval (see [workflow](workflow.md)).
 
 ## Superproject
 

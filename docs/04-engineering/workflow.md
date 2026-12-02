@@ -32,7 +32,9 @@ todo ──▶ spec ──(owner approves)──▶ in-progress ──▶ review
 5. **Verify** locally against the [Definition of Done](definition-of-done.md).
 6. **Open PRs** in the submodules (see the template in [git-conventions.md](git-conventions.md)) and
    set the status to `review`.
-7. **Merge** after CI passes and the owner approves (squash merge).
+7. **Merge** with a squash merge once CI passes. The owner has given a standing approval (2026-12-02)
+   for the agent to merge its own PRs once every check passes. Spec approval is still required before
+   implementation starts.
 8. **Superproject**: bump the submodule pointers and update `PROGRESS.md` (`done`), the spec (approved
    date and any changes) and the devlog in **one** commit on `main`.
 
@@ -44,6 +46,18 @@ row in the [feature catalog](../02-product/feature-catalog.md) is their spec, so
 and have no module file. Record their details in the devlog, and architectural choices in an ADR. Their
 changes in the superproject (for example `infra/` or `scripts/`) are committed directly to `main`.
 Their changes in a submodule still go through a PR.
+
+## Working in parallel
+
+A session should move several features forward, not just one:
+
+- Work in `erp-api` and `erp-web` can run at the same time (for example in separate agents), because
+  they are separate repositories. Within one repository, chain features: merge one PR, then branch the
+  next from the updated `main`.
+- While implementation runs, draft the specs for the next features so the owner can approve them
+  without blocking the build.
+- Stop only for owner decisions: spec approval, product questions, and outward-facing actions outside
+  the PR flow.
 
 ## Sessions
 
