@@ -56,6 +56,13 @@ Shared rules:
   Role-aware tabs (IAM-05) filter that list in `useNavItems`, and the company prefix (ORG-03) changes
   each item's `to` there. The auth guard (IAM-01) goes into the `_app` layout route's `beforeLoad`.
 
+### Phase 1 seams
+
+- The company switcher replaces the app name in the top app bar and the sidebar header (ORG-03).
+- The user menu sits in the mobile top app bar and at the bottom of the rail or sidebar.
+- Sidebar groups: Menu utama, Pengaturan perusahaan, Administrasi, Kelola grup, Akun.
+- Company routes live under `/$company`. The group area lives under `/group`, with its own navigation.
+
 ## Mobile navigation (bottom tab bar)
 
 At most five tabs, role-aware:

@@ -49,7 +49,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-01 — Audit log
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Group Super Admin, I want to see who changed what, when and from where, across the group, so
@@ -139,6 +139,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 - Extra index `(occurred_at DESC, id DESC)` serves the group viewer without a company filter. The cursor is `(occurred_at, id)` at microsecond precision.
 - Company profile events (`company` · `create`, `update`, `archive`, `unarchive`) are currently group-level entries (`company_id` null), so Company Admins do not see them in their company log. This is pending an owner decision.
 - The session purge job writes a `session` · `purge` entry with `actor_type = 'system'`.
+- Web: on tablet the entry opens as a full page. There is no actor picker: the actor filter is set from an entry and shown as a chip, because Company Admins cannot search users across the group.
 
 ### Open questions
 - Resolved 2026-12-02: audit entries are kept indefinitely in the MVP.

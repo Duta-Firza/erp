@@ -58,7 +58,7 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 
 ## ORG-01 — Group profile and bootstrap
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As the person installing the ERP, I want one command that creates the group and the first Group
@@ -155,7 +155,7 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 
 ## ORG-02 — Company management
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a Group Super Admin, I want to create a company with its code, names, timezone and optional parent,
@@ -266,6 +266,7 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 - Extra codes: `COMPANY_PARENT_NOT_FOUND`, `COMPANY_TAX_ID_TAKEN`, `COMPANY_CONFIRM_CODE_MISMATCH`, `COMPANY_ALREADY_ARCHIVED`, `COMPANY_NOT_ARCHIVED`.
 - Any `code` in a `PATCH` is refused, even when unchanged. NPWP input also strips spaces.
 - Seed logins: `admin@example.test` (Group Super Admin) and `df18.admin@example.test` (Company Admin of DF18, HR Admin of DF), password `dev-seed-password`.
+- Web: the company detail is a full page on tablet and desktop (not a split or side panel). The desktop table shows the legal name under the display name, so it fits from 1024 px.
 
 ### Open questions
 - Open: the codes, legal names and display names of DF, DF18, DFT, DSAI and ADIGSI, for staging and
@@ -278,7 +279,7 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 
 ## ORG-03 — Tenant context
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a user with roles or jobs in several companies, I want to switch the active company, so that I
@@ -383,6 +384,7 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 - `TENANT_FORBIDDEN` is the same answer for a malformed, unknown or not-allowed company, so existence never leaks.
 - `X-Company-Id` is not declared per operation in OpenAPI. The web fetch wrapper sends it. Tenant operations carry `x-tenant-scoped: true`. `MeCompany` includes `status`.
 - Employments plug into membership in PPL-01 (seam: `activeEmploymentCount`).
+- Web: for non-super-admins, any company code they cannot open shows the no-access page, so existence is never revealed. Switching company keeps the rest of the path.
 
 ### Open questions
 - None. [ADR 0009](../../adr/0009-rls-session-contexts.md) was accepted on 2026-12-02.

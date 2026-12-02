@@ -34,7 +34,7 @@ Required for every tenant table:
 | Level | Tooling | What |
 |---|---|---|
 | Unit/component | Vitest + Testing Library + MSW | Components, hooks, form validation, state handling |
-| E2E | Playwright (against the local API with seeded data) | Critical flows: login, switch company, clock in/out, submit and approve leave |
+| E2E | Playwright against a typed mock API (`e2e/support/api.ts`, with bodies typed by the generated client) in CI. Before merging tenant or auth changes, an optional full-stack run against erp-api `origin/main` in a separate worktree, with the database `erp_e2e` and Redis DB 1 | Critical flows: login, switch company, clock in/out, submit and approve leave |
 | Responsive | Playwright | Every route at 360, 768 and 1280 px: no horizontal overflow, key elements visible, screenshots |
 | Accessibility | Playwright + axe | WCAG 2.2 AA on every route in both themes at 360, 768 and 1280 px |
 

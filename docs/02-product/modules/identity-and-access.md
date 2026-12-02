@@ -90,7 +90,7 @@ companies.
 
 ## IAM-01 — Login and sessions
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As an employee, I want to sign in once on my phone and stay signed in, so that clocking in each day is
@@ -204,7 +204,7 @@ companies.
 
 ## IAM-05 — Roles and permissions
 
-**Status:** approved · **Owner approval:** approved · **Approved on:** 2026-12-02
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-02
 
 ### User stories
 - As a developer, I want permissions defined in code and checked by one guard, so that access rules are
@@ -325,6 +325,7 @@ companies.
 - Extra codes: `ROLE_ALREADY_ASSIGNED`, `USER_NOT_FOUND`, `INVALID_CURSOR`. `USER_NOT_MEMBER` is also returned for unknown user IDs, so Company Admins cannot discover group users.
 - `/me` expands the super-admin wildcard to the full permission list. Catalog sync records the system actor.
 - A test fails if any route is neither public, nor permission-guarded, nor on the session-only list (`getMe`, `logout`).
+- Web: the Approvals tab shows for users with any company or group role, as a heuristic until the manager tree (PPL-01) and the approvals permissions exist.
 
 ### Open questions
 - Resolved 2026-12-02: only Company Admins (and Group Super Admins) read the audit log. HR Admins do

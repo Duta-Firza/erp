@@ -54,3 +54,5 @@ erp-web/src/
   matches the committed spec.
 - **Routes.** Every route is listed in `e2e/routes.ts`, which drives the responsive and accessibility
   checks.
+- **Company switching** resets the tenant-scoped query caches and remounts the company pages. Company
+  codes in URLs are case-insensitive and normalized to lower case.

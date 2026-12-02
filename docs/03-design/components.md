@@ -11,23 +11,27 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | TopAppBar | Title, back, actions | Compact, with back arrow on detail pages | Hidden (identity is in the sidebar; the title is in PageHeader) | done |
 | BottomTabBar | Primary navigation | Fixed bottom, safe-area aware, badges | Hidden | done (badges later, with Approvals) |
 | Sidebar / IconRail | Primary navigation | Hidden | Grouped links, collapsible | done |
-| CompanySwitcher | Change active company | Bottom sheet list | Popover list | planned |
+| CompanySwitcher | Change active company | Bottom sheet list | Popover list | done: bottom sheet from the top app bar on mobile; popover from the rail or sidebar header |
 | PageHeader | Title, description, actions | Title and description; actions wrap below (an overflow menu comes with the first page that needs one) | Title + toolbar | done |
 | ResponsiveDialog | Dialog that adapts | Bottom sheet | Centered dialog | done |
-| ResponsiveList / DataTable | Collections | Card list with infinite scroll | TanStack Table with sort, filter, pagination | planned |
+| ResponsiveList / DataTable | Collections | Card list with infinite scroll | TanStack Table with sort, filter, pagination | partial: card lists below 1024 px, shadcn table with fixed columns on desktop, cursor pagination via `useCursorList`; no sorting yet |
 | List / ListItem | Rows in a card-style list | Avatar/icon, title, meta, trailing status; link or button rows get a chevron | Same | done |
 | Card / StatCard | Grouped content, KPIs | Full width | Grid | done |
 | StatusBadge | Status with color + label + icon (success, warning, danger, info, neutral) | Same | Same | done |
 | FormField set | Input, select, date, time, textarea, file | Large touch targets, native pickers where good | Standard sizes | partial: FormField (label, help text, error attached to the control), Input (incl. native date/time), NativeSelect, Textarea, Label. File input comes with PLT-02. |
 | DateRangePicker | Leave dates, report ranges | Full-screen sheet calendar | Popover calendar | planned |
-| FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | planned |
+| FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
 | EmptyState / ErrorState / OfflineBanner | System states | Same | Same | done |
 | Skeleton | Loading placeholders | Same | Same | done |
 | Toast | Feedback (sonner) | Top, below the app bar | Bottom right | done |
 | ConfirmSheet | Destructive confirmation | Bottom sheet | Alert dialog | done |
 | MapPreview | Show clock-in location | Static-height map card | Same, larger | planned |
-| Avatar / CompanyBadge | Person and company identity | Same | Same | planned |
+| Avatar / CompanyBadge | Person and company identity | Same | Same | done: Avatar with initials fallback and an optional brand ring; CompanyAvatar shows the code; BrandDot is the switcher dot |
+| FormDialog | Create and edit forms | Full-screen form with a pinned footer | Dialog from 768 px | done |
+| QueryStates / NoAccessState / OfflineState | Standard loading, error, no-permission and offline handling for a query | Same | Same | done |
+| UserSearchDialog | Pick a user by name or email | Bottom sheet | Dialog | done |
+| PasswordInput | Password field with show/hide | Same | Same | done |
 | ClockButton | Large clock-in/out action with GPS status | Full-width hero button on Home | Card button | planned |
 | SegmentedControl | A few mutually exclusive options (theme, language) on native radios | Full width, 44 px options | Fits its content | done |
 | BrandMark | App mark next to the app or company name (decorative) | Top app bar | Sidebar header | done (placeholder artwork) |
@@ -44,6 +48,9 @@ rules above:
 | Dialog, AlertDialog | Bottom sheet below 768 px, centered dialog from 768 px (see [responsive-layout.md](responsive-layout.md)). Close labels are translated. |
 | Sonner | Wired to the app theme (no `next-themes`) and to the responsive position. |
 | Card, Badge, Label, Skeleton, Tooltip | As generated, with the solid focus ring. |
+| Tabs | 44 px tall below 1024 px, solid focus ring, muted text for inactive tabs. |
+| DropdownMenu | 44 px items below 1024 px. |
+| Popover, Table | As generated, with the solid focus ring. The table never renders below 1024 px (card lists instead). |
 
 There is no drawer library: bottom sheets are Radix dialogs styled per breakpoint, so they have no
 drag-to-dismiss gesture. They close with the close button, a tap on the overlay or Escape.
