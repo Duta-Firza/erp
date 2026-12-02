@@ -25,6 +25,37 @@ Mobile                         Tablet                         Desktop
 └──────────────────────┘
 ```
 
+## Shell implementation
+
+The shell is `AppShell` in `erp-web/src/components/shell/`, used by the pathless `_app` layout route.
+Breakpoints match Tailwind's `md` (768 px) and `lg` (1024 px).
+
+| Part | Mobile (< 768 px) | Tablet (768–1023 px) | Desktop (≥ 1024 px) |
+|---|---|---|---|
+| Identity | `TopAppBar`: sticky, 56 px plus the top safe area, app mark and name (the company switcher replaces the name in ORG-03). Detail pages pass `title` and `backTo` for a back arrow. | Top of the rail: app mark | Top of the sidebar: app mark and name |
+| Navigation | `BottomTabBar`: fixed, 64 px plus the bottom safe area, one column per item (four or five), 24 px icons with 12 px labels, the active tab tinted with the accent | Icon rail, 72 px, with tooltips. The toggle at the bottom expands it to 256 px **over** the content with a scrim. It closes on navigation, on Escape or on a tap outside. | Grouped sidebar, 256 px, with group labels ("Menu utama", "Akun"). The toggle collapses it to the 72 px rail. The choice is remembered (`erp.sidebar.collapsed`). |
+| Content | Single column, 16 px side padding, bottom padding equal to the tab bar so nothing hides behind it | Offset by the rail, 24 px padding | Offset by the sidebar or rail, 32 px padding, max width 1152 px |
+| Page title | `PageHeader` h1 at the top of the content (24 px) | `PageHeader` (30 px) | `PageHeader` (30 px), with actions inline at the right |
+| Sticky action | `StickyActionBar` fixed directly above the tab bar, full-width buttons, with a spacer so content can scroll clear of it | Inline at the end of the content, right-aligned | Same as tablet |
+| Dialogs | Bottom sheet: full width, anchored to the bottom, rounded top corners (16 px), slides up, max 90% of the dynamic viewport height, bottom safe area respected | Centered dialog, max 512 px wide | Same as tablet |
+| Toasts | Top center, below the app bar | Bottom right | Bottom right |
+| Offline | `OfflineBanner` under the app bar | Top of the content | Top of the content |
+
+Shared rules:
+
+- Layout heights use `dvh` (`min-h-dvh`, sheets `max-h-[90dvh]`). Safe areas come from
+  `env(safe-area-inset-*)`, exposed as `--safe-top`, `--safe-bottom`, `--safe-left` and
+  `--safe-right`. `index.html` sets `viewport-fit=cover`.
+- Shell metrics are CSS variables: `--app-bar-height` (56 px), `--tab-bar-height` (64 px, border
+  included), `--action-bar-height` (76 px), `--rail-width` (72 px) and `--sidebar-width` (256 px).
+- Landmarks: a skip link ("Lewati ke konten utama") is the first focusable element and moves focus to
+  `<main>`. Both navigation variants are `<nav aria-label="Navigasi utama">`, and the active link has
+  `aria-current="page"`. Only one variant is displayed at a time.
+- Unknown URLs render the not-found page inside the shell, so navigation stays available.
+- **Seams for later features.** The navigation items live in one list (`erp-web/src/app/navigation.ts`).
+  Role-aware tabs (IAM-05) filter that list in `useNavItems`, and the company prefix (ORG-03) changes
+  each item's `to` there. The auth guard (IAM-01) goes into the `_app` layout route's `beforeLoad`.
+
 ## Mobile navigation (bottom tab bar)
 
 At most five tabs, role-aware:
@@ -68,3 +99,10 @@ and in the sidebar on tablet and desktop.
 Playwright checks every route at **360 × 780**, **768 × 1024** and **1280 × 800** and asserts
 `document.documentElement.scrollWidth <= window.innerWidth`. Visual screenshots for these three sizes
 are attached to PRs that change the UI.
+
+In `erp-web`, the route list is `e2e/routes.ts`: every new route is added there. The responsive spec
+saves screenshots to `test-results/screenshots/<viewport>/<route>.png`. The shell spec also checks the
+44 px tab targets, the sticky action bar sitting above the tab bar, bottom sheets on mobile and centered
+dialogs on desktop, the rail and sidebar behavior, keyboard reachability with a visible focus ring, the
+theme without a flash, and the offline banner. An axe scan checks WCAG 2.2 AA on every route in both
+themes.
