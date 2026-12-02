@@ -33,8 +33,8 @@
   CORS problems and lets the session cookie be `SameSite=Lax`.
 - **API and worker** are the same codebase (`erp-api`) started in two modes. The worker runs background
   jobs: emails, reverse geocoding, daily attendance computation, leave accrual and reminders.
-  - Queues today: `system`, `email` (PLT-03), `iam` (session purge, password reset requests, invitation
-    expiry), `people` (employment closing) and `storage` (`files.cleanup`).
+  - Queues today: `system`, `email` (PLT-03), `iam` (session and token purges, password reset requests,
+    invitation expiry), `people` (employment closing) and `storage` (`files.cleanup`).
   - The API produces jobs on `email` and `iam`. Daily jobs are scheduled by the worker.
 - **Object storage** is S3-compatible (Garage locally, see
   [ADR 0008](../adr/0008-garage-object-storage.md)). The app uses the plain S3 API only, so it can move to

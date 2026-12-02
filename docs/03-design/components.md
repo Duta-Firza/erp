@@ -15,13 +15,15 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | PageHeader | Title, description, actions | Title and description; actions wrap below (an overflow menu comes with the first page that needs one) | Title + toolbar | done |
 | ResponsiveDialog | Dialog that adapts | Bottom sheet | Centered dialog | done |
 | ResponsiveList / DataTable | Collections | Card list with infinite scroll | TanStack Table with sort, filter, pagination | partial: card lists below 1024 px, shadcn table with fixed columns on desktop, cursor pagination via `useCursorList`; no sorting yet |
-| List / ListItem | Rows in a card-style list | Avatar/icon, title, meta, trailing status; link or button rows get a chevron | Same | done |
+| List / ListItem / ListCheckboxItem | Rows in a card-style list | Avatar/icon, title, description, an optional row of badges (`meta`), trailing status; link or button rows get a chevron. ListCheckboxItem is the row of a select mode: the whole row labels a native checkbox, 56 px tall, disabled rows dimmed | Same | done (checkbox rows and `meta`: IAM-03) |
 | Card / StatCard | Grouped content, KPIs | Full width | Grid | done |
 | StatusBadge | Status with color + label + icon (success, warning, danger, info, neutral) | Same | Same | done |
-| FormField set | Input, select, date, time, textarea, file | Large touch targets, native pickers where good | Standard sizes | partial: FormField (label, help text, error attached to the control), Input (incl. native date/time), NativeSelect, Textarea, Label. File input comes with PLT-02. |
+| AccountStatusBadge | Whether a person can sign in: Belum diundang, Undangan terkirim (with the date), Kedaluwarsa, Aktif | In the card's badge row and the detail header | A table column (the date under the badge) | done (IAM-03) |
+| FormField set | Input, select, date, time, textarea, file | Large touch targets, native pickers where good | Standard sizes | partial: FormField (label, help text, error attached to the control, extra `describedBy`), Input (incl. native date/time), NativeSelect, Textarea, Label. Files: LogoField (below). |
 | DateRangePicker | Leave dates, report ranges | Full-screen sheet calendar | Popover calendar | planned |
 | FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
+| SelectionBar | Bulk actions for the selected rows of a list (for example "Undang") | Fixed above the tab bar like StickyActionBar: clear button, live "N dipilih" count, actions | Floats at the bottom of the content (sticky) while the list scrolls | done (IAM-03) |
 | EmptyState / ErrorState / OfflineBanner | System states | Same | Same | done |
 | Skeleton | Loading placeholders | Same | Same | done |
 | Toast | Feedback (sonner) | Top, below the app bar | Bottom right | done |
@@ -29,12 +31,15 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | LocationMap (MapPreview) | A map with a pin and radius circle, or the circles of several locations; tap to pick a point | Fluid width, 224 px tall, 44 px zoom buttons | 288 px tall, 36 px zoom buttons | done (ORG-04): Leaflet + react-leaflet with OpenStreetMap tiles and attribution, lazy loaded; an offline notice replaces the map, and tile errors are explained. The clock-in preview (ATT) reuses it |
 | WeekdayPicker | Choose working days (ISO 1–7) | Toggle chips on native checkboxes, 44 px, four per row | Seven in a row from 640 px | done (ORG-07) |
 | DepartmentTree | A collapsible tree as an indented list | Indents at most four levels, then shows the path; detail in a bottom sheet | Tree with a detail panel | done (ORG-05) |
-| Avatar / CompanyBadge | Person and company identity | Same | Same | done: Avatar with initials fallback and an optional brand ring; CompanyAvatar shows the code; BrandDot is the switcher dot |
+| Avatar / CompanyBadge | Person and company identity | Same | Same | done: Avatar (24/32/40/56/64 px) with initials fallback, an optional brand ring, and `onImageError` (presigned image URLs expire: refetch, then the new URL is tried); CompanyAvatar shows the logo or the code; CompanyMark is the logo, or the BrandDot when there is none |
+| LogoField | Upload, replace or remove a logo in a form (group settings, company form) | Avatar-style preview, "Unggah logo"/"Ganti" and "Hapus" (44 px); picking opens the photo library or files; a progress bar with cancel while the file goes straight to storage; type and size checked before uploading; errors under the field | Same | done (PLT-02) |
 | FormDialog | Create and edit forms | Full-screen form with a pinned footer | Dialog from 768 px; with `layout="panel"`, a full-height side panel on the right from 1024 px (forms with a map or many sections) | done |
 | QueryStates / NoAccessState / OfflineState | Standard loading, error, no-permission and offline handling for a query | Same | Same | done |
 | UserSearchDialog | Pick a user by name or email | Bottom sheet | Dialog | done |
 | EmployeePickerField | Pick one active employee of the company (manager, department head, new manager for reports) | A field with the chosen person and Choose/Change/Clear (44 px); the search opens in a bottom sheet | Dialog | done (PPL-01) |
 | PasswordInput | Password field with show/hide | Same | Same | done |
+| NewPasswordFields / PasswordPolicyHints | Choose a new password (reset, change, activation) | New password with a live checklist under it (length, not the email, not a common password; each item says in words whether it is met), then "type it again"; both `autocomplete="new-password"` | Same | done (IAM-02) |
+| PublicPage | Frame of the pages used without a session (sign in, forgot and reset password, activate) | Full screen: group logo and name, title, content, language switch at the bottom; scrolls with the keyboard open | Centred card on a muted background from 768 px | done (IAM-02) |
 | ClockButton | Large clock-in/out action with GPS status | Full-width hero button on Home | Card button | planned |
 | SegmentedControl | A few mutually exclusive options (theme, language) on native radios | Full width, 44 px options | Fits its content | done |
 | BrandMark | App mark next to the app or company name (decorative) | Top app bar | Sidebar header | done (placeholder artwork) |

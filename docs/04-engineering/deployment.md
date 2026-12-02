@@ -45,7 +45,7 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
 - Leave `COOKIE_SECURE` unset (it defaults to `true`, and `false` is refused in production).
 - Optional tuning: `SESSION_IDLE_DAYS`, `SESSION_MAX_DAYS`, `LOGIN_*`.
 - **Always run the worker.** It sends every email and runs the daily jobs: session purge, password
-  reset requests, invitation expiry, employment closing and file cleanup.
+  reset requests, token purge, invitation expiry, employment closing and file cleanup.
 - On every deploy, after migrations: `node dist/cli/main.js storage:setup` (idempotent; applies the
   bucket CORS rule for `APP_ORIGIN`).
 - First install, after migrations:

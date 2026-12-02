@@ -454,6 +454,11 @@ purpose revokes the user's earlier unused ones.
   sessions with the reason `password_reset`.
 - Any password set revokes the user's unused reset and activation tokens.
 - The same PR reserved the company codes `ACCOUNT`, `ACTIVATE` and `DEV` (ORG-02).
+- erp-api #24 hardening:
+  - `POST /me/password` locks after 5 wrong current passwords in 15 minutes (`429`, the login
+    settings), audited as `user` · `password_change_locked`;
+  - the daily `iam.tokens.purge` deletes tokens used, revoked or expired more than 30 days ago
+    (`invitations.activation_token_id` becomes null).
 
 ### Open questions
 - None.

@@ -20,6 +20,8 @@
     sends nothing, and the answer never depends on whether the account exists (the lookup runs in a
     job).
   - Invitations: at most 5 invitation emails per person per day.
+  - Password change: 5 wrong current passwords within 15 minutes lock changes for 15 minutes
+    (`429`), keyed by user and using the login thresholds.
 - **Account tokens** (password reset, activation) are random 256-bit values, stored only as SHA-256
   hashes, single use, and revoked when a newer one of the same purpose is issued or a password is set.
   - They are sent only by email, in the URL fragment (`/reset-password#token=…`, `/activate#token=…`),
