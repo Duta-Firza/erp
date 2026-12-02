@@ -370,3 +370,274 @@ Indexes: `UNIQUE (code)`, `UNIQUE (tax_id) WHERE tax_id IS NOT NULL`, `(parent_c
 
 ### Open questions
 - None. [ADR 0009](../../adr/0009-rls-session-contexts.md) was accepted on 2026-12-02.
+
+---
+
+## Company structure data model (ORG-04 to ORG-07)
+
+All of these tables are **tenant-scoped**: `company_id NOT NULL`, forced RLS with the tenant policy,
+and `UNIQUE (company_id, …)` for codes. Master data is archived with `archived_at`, never deleted.
+
+| Table | Columns (besides `id`, `company_id`, timestamps, actors) | Rules |
+|---|---|---|
+| `work_locations` | `name`, `code`, `address`, `latitude`, `longitude`, `radius_m`, `timezone`, `archived_at` | `code` unique per company (`^[A-Z0-9-]{2,20}$`). Latitude −90..90 and longitude −180..180, stored as `numeric(9,6)`. `radius_m` 25–2000, default 100. `timezone` is one of the three Indonesian zones and defaults to the company timezone |
+| `departments` | `name`, `code`, `parent_id`, `head_employee_id`, `archived_at` | `code` unique per company. `parent_id` references a department in the same company, with no cycles. `head_employee_id` (an employee of the same company) can be set once PPL-01 exists |
+| `job_levels` | `name`, `rank`, `archived_at` | `rank` is an integer from 1 to 99, higher meaning more senior. `name` unique per company |
+| `positions` | `title`, `code`, `department_id`, `job_level_id`, `archived_at` | `code` unique per company. Department and job level are optional and must belong to the same company |
+| `company_settings` | `company_id` (PK), `work_week`, `default_locale` | `work_week` is an array of ISO weekdays (1 = Monday … 7 = Sunday), with at least one day; the default is `{1,2,3,4,5}`. `default_locale` is `id` or `en`. The row is created together with the company (ORG-02) |
+
+Cross-company references are impossible by construction. Every foreign key between these tables is a
+composite `(company_id, id)` key, so a row can only point at rows of its own company.
+
+---
+
+## ORG-04 — Work locations
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a Company Admin, I want to register our offices and sites with a map pin, radius and timezone, so
+  that attendance can tell whether a clock-in happened at a known place.
+- As an employee, I want to see which locations are known, so that I understand where my attendance is
+  recorded as on-site.
+
+### Acceptance criteria
+- [ ] Given a Company Admin, when they create a location with a name, code and coordinates, then it is
+      saved with the default radius of 100 m and the company timezone, and the creation is audited.
+- [ ] Given the location form, then coordinates can be set in three ways: entering them, tapping the map,
+      or "Use my current location" (browser geolocation, showing its accuracy). The map always shows the
+      pin and the radius circle.
+- [ ] Given a duplicate code, coordinates out of range, or a radius outside 25–2000 m, then the API
+      returns `422` with field errors (`WORK_LOCATION_CODE_TAKEN` for the code).
+- [ ] Given a location, when it is archived, then it no longer appears in pickers or in attendance
+      matching, existing references keep it, and it can be restored.
+- [ ] Given company B, then company A's locations are invisible and unmodifiable (isolation suite).
+- [ ] At 360 px the list renders as cards and the map fits the width, with no horizontal scroll.
+
+### Business rules and edge cases
+- Address is free text. Address search and geocoding come with ATT-05.
+- A location's timezone drives the local date of clock-ins that match it (ATT-04). It defaults to the
+  company timezone.
+- Overlapping circles are allowed. Attendance picks the nearest location.
+- Map tiles come from OpenStreetMap (display and picking only, per frontend-architecture.md). The map
+  degrades gracefully when offline: the coordinate fields still work.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| List and view | `org.work_location.read` | company |
+| Create, update, archive, restore | `org.work_location.manage` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/work-locations` | `?query=&includeArchived=&limit=&cursor=` |
+| POST | `/api/v1/work-locations` | Create |
+| GET | `/api/v1/work-locations/{id}` | Detail |
+| PATCH | `/api/v1/work-locations/{id}` | Update |
+| POST | `/api/v1/work-locations/{id}/archive` | Archive |
+| POST | `/api/v1/work-locations/{id}/restore` | Restore |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Locations (`/$company/settings/locations`) | Card list (name, code, address, radius); FAB-style sticky "Tambah lokasi" | List | Table plus a map of all locations |
+| Location form | Full-screen: map on top (pin and circle), fields below, sticky Save | Dialog with map | Side panel with map |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `work_location` · `create`, `update` (diff), `archive`, `restore`.
+
+### Tests
+- Unit: coordinate and radius validation.
+- Integration: CRUD with audit; tenant isolation; composite foreign keys reject cross-company IDs.
+- HTTP: permission matrix (Company Admin can manage, HR Admin and Employee can only read).
+- E2E: create a location by tapping the map; responsive checks.
+
+### Open questions
+- None.
+
+---
+
+## ORG-05 — Departments
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a Company Admin, I want to build our department tree, so that people, reports and approvals follow
+  the real structure.
+
+### Acceptance criteria
+- [ ] Given a Company Admin, when they create a department with a name, a code and an optional parent,
+      then it appears in the tree under its parent, and the creation is audited.
+- [ ] Given a move that would make a department its own ancestor, then the API returns `422`
+      `DEPARTMENT_PARENT_CYCLE`.
+- [ ] Given a department with active child departments or active employees, when it is archived, then
+      the API returns `409` `DEPARTMENT_IN_USE` with counts, so the admin moves them first.
+- [ ] Given PPL-01 is available, when a head employee is set, then they must be an active employee of
+      the same company.
+- [ ] Given the tree on mobile, then it renders as an indented list with expand and collapse, without
+      horizontal scroll at any depth (deep levels stop indenting after 4 levels and show a breadcrumb).
+
+### Business rules and edge cases
+- Depth is not limited, but the UI indents at most 4 levels.
+- The department head is informational in this feature. The approval engine (APR-01) may use it later.
+- Codes are unique per company, including archived departments, so old reports stay unambiguous.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| View the tree | `org.department.read` | company |
+| Create, update, move, archive, restore | `org.department.manage` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/departments` | Flat list with `parentId` (the client builds the tree); `?includeArchived=` |
+| POST | `/api/v1/departments` | Create |
+| PATCH | `/api/v1/departments/{id}` | Update (including `parentId` and `headEmployeeId`) |
+| POST | `/api/v1/departments/{id}/archive` | Archive |
+| POST | `/api/v1/departments/{id}/restore` | Restore |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Departments (`/$company/settings/departments`) | Collapsible indented list; tapping opens a detail sheet with actions | Tree with detail split | Tree on the left, detail panel on the right |
+| Department form | Bottom sheet | Dialog | Dialog |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `department` · `create`, `update` (diff, including parent moves), `archive`, `restore`.
+
+### Tests
+- Unit: cycle detection; tree building from a flat list.
+- Integration: archive blocked while in use; tenant isolation.
+- HTTP: permission matrix; `DEPARTMENT_PARENT_CYCLE`, `DEPARTMENT_IN_USE`.
+- E2E: build a three-level tree and move a branch; responsive checks.
+
+### Open questions
+- None.
+
+---
+
+## ORG-06 — Positions and job levels
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a Company Admin or HR Admin, I want to maintain job titles and seniority levels, so that employee
+  records use consistent positions.
+
+### Acceptance criteria
+- [ ] Given an admin, when they create a job level with a name and rank, then it appears sorted by rank.
+- [ ] Given an admin, when they create a position with a title and code, optionally linked to a
+      department and a job level of the same company, then it is saved and audited.
+- [ ] Given a position or job level that active employees hold, when it is archived, then the API returns
+      `409` `POSITION_IN_USE` or `JOB_LEVEL_IN_USE`.
+- [ ] Given company B, then company A's positions and job levels are invisible (isolation suite).
+
+### Business rules and edge cases
+- Job levels are optional for a company. Positions work without them.
+- A position may stay unlinked to a department (for example a group-wide role).
+- Several employees can hold the same position. Headcount planning is out of scope.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| View positions and job levels | `org.position.read` | company |
+| Manage positions and job levels | `org.position.manage` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/api/v1/job-levels` | List (sorted by rank) and create |
+| PATCH | `/api/v1/job-levels/{id}` | Update |
+| POST | `/api/v1/job-levels/{id}/archive`, `/restore` | Archive and restore |
+| GET, POST | `/api/v1/positions` | List (`?departmentId=&query=&includeArchived=&limit=&cursor=`) and create |
+| PATCH | `/api/v1/positions/{id}` | Update |
+| POST | `/api/v1/positions/{id}/archive`, `/restore` | Archive and restore |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Positions (`/$company/settings/positions`) | Segmented control "Jabatan / Level"; card lists; sticky add button | Same | Two tabs with tables |
+| Forms | Bottom sheet | Dialog | Dialog |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `position` and `job_level` · `create`, `update`, `archive`, `restore`.
+
+### Tests
+- Unit: rank validation.
+- Integration: in-use checks; composite foreign keys; tenant isolation.
+- HTTP: permission matrix.
+- E2E: create a level and a position, then archive; responsive checks.
+
+### Open questions
+- None.
+
+---
+
+## ORG-07 — Company settings
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a Company Admin, I want to set our work week, timezone and default language, so that schedules,
+  leave counting and new accounts start from our rules.
+
+### Acceptance criteria
+- [ ] Given a new company (ORG-02), then its `company_settings` row exists with the work week
+      Monday–Friday and the group's default locale.
+- [ ] Given a Company Admin, when they change the work week, timezone or default locale, then the change
+      is saved and audited. The timezone is stored on `companies.default_timezone` (one source of
+      truth), and the rest on `company_settings`.
+- [ ] Given an empty work week, then the API returns `422` `WORK_WEEK_EMPTY`.
+- [ ] Given an HR Admin or an Employee, then they can read the settings but get `403` on update.
+
+### Business rules and edge cases
+- The work week is the company default. Work schedules (ATT-02) and leave working-day counting (LEV-04)
+  use it unless a schedule says otherwise.
+- Changing the timezone affects future computations only. Stored instants stay in UTC.
+- The default locale applies to accounts created later in this company. Users keep their own `locale`.
+- The settings page is the home for future per-company options. Each new option comes with its own
+  spec.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Read settings | `org.company_settings.read` | company |
+| Update settings | `org.company_settings.update` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/company-settings` | `{ workWeek, timezone, defaultLocale }` |
+| PATCH | `/api/v1/company-settings` | Update any of the three |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Company settings (`/$company/settings/general`) | Form: weekday toggle chips (44 px), timezone select (WIB/WITA/WIT labels), language select; sticky Save | Same | Settings layout with section nav |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `company_settings` · `update` (diff). A timezone change is logged as `company` · `update` on
+  `default_timezone`.
+
+### Tests
+- Unit: work-week validation.
+- Integration: row created with the company; update writes both tables in one transaction.
+- HTTP: permission matrix.
+- E2E: change the work week; responsive checks.
+
+### Open questions
+- None.

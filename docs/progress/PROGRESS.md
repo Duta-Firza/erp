@@ -44,11 +44,11 @@ submodule, or `—` when the submodule is not involved.
 | ORG-01 | Group profile and bootstrap | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | |
 | ORG-02 | Company management | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-02--company-management) | Confirm company codes and legal names |
 | ORG-03 | Tenant context | in-progress | in-progress | todo | [spec](../02-product/modules/organization.md#org-03--tenant-context) | |
-| ORG-04 | Work locations | todo | todo | todo | — | |
-| ORG-05 | Departments | todo | todo | todo | — | |
-| ORG-06 | Positions and job levels | todo | todo | todo | — | |
-| ORG-07 | Company settings | todo | todo | todo | — | |
-| PPL-01 | Employee records | todo | todo | todo | — | |
+| ORG-04 | Work locations | spec | todo | todo | [spec](../02-product/modules/organization.md#org-04--work-locations) | |
+| ORG-05 | Departments | spec | todo | todo | [spec](../02-product/modules/organization.md#org-05--departments) | |
+| ORG-06 | Positions and job levels | spec | todo | todo | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | |
+| ORG-07 | Company settings | spec | todo | todo | [spec](../02-product/modules/organization.md#org-07--company-settings) | |
+| PPL-01 | Employee records | spec | todo | todo | [spec](../02-product/modules/people.md#ppl-01--employee-records) | |
 | PPL-02 | Multi-company person | todo | todo | todo | — | |
 | PPL-03 | Employee directory and profile | todo | todo | todo | — | |
 | PPL-04 | Bulk employee import | todo | todo | todo | — | |
