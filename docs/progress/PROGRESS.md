@@ -62,10 +62,10 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| ATT-01 | Holiday calendar | todo | todo | todo | — | |
-| ATT-02 | Work schedules | todo | todo | todo | — | |
-| ATT-03 | Attendance policy | todo | todo | todo | — | |
-| ATT-04 | Clock in / clock out | todo | todo | todo | — | |
+| ATT-01 | Holiday calendar | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-01--holiday-calendar) | Draft; group calendar plus company holidays and observance |
+| ATT-02 | Work schedules | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | Draft; fixed and flexible, default schedule synced with the work week |
+| ATT-03 | Attendance policy | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | Draft |
+| ATT-04 | Clock in / clock out | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | Draft; consent, idempotent events, location retention job |
 | ATT-05 | Reverse geocoding | todo | todo | — | — | Choose geocoding provider |
 | ATT-06 | Offline clock queue | todo | todo | todo | — | |
 | ATT-07 | Daily attendance computation | todo | todo | — | — | |
