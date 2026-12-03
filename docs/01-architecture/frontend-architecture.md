@@ -47,8 +47,22 @@ erp-web/src/
 - **Permissions in the UI are cosmetic.** Hide or disable things based on `/me`, but always rely on the
   API's answer.
 - **Offline clock events.** When offline, clock events are stored in IndexedDB with their idempotency
-  key and device time, then replayed by background sync (or on app focus where background sync is
-  unsupported, such as iOS).
+  key, device time and the last known clock offset.
+  - The page replays them when the device comes online, when the page becomes visible, at app start,
+    and every 60 seconds while events are queued.
+  - Background Sync is not used, because iOS Safari lacks it (ATT-06,
+    [ADR 0004](../adr/0004-react-spa-pwa.md) amendment).
+- **Geolocation** goes through `requestPosition` and `useCurrentPosition().locate()`, which returns a
+  promise. They use high accuracy, a 15-second timeout and no cached position.
+  - `useGeolocationPermission` reads the permission state for the help sheet.
+  - `geo.ts` holds the haversine distance, the nearest location, and the "35 m" / "2,3 km" format.
+- **Server time.** The Today card shows the server clock. `useServerNow` applies the offset between
+  `serverTime` and the device clock.
+- **Idempotency keys.** orval leaves request headers such as `Idempotency-Key` out of the generated
+  function signatures, so they are passed through the request options. Bodies and responses stay
+  generated.
+- **Home** chooses its first layout from the `/me` roles (an employment shows the Today card). It hides
+  the card when the API answers `NOT_AN_EMPLOYEE`.
 - **Every screen must handle** loading (skeletons), empty, error (retry) and offline states.
 - **Themes** are light, dark or system. `public/theme-init.js` applies the theme before first paint.
 - **API spec source.** `pnpm gen:api` reads erp-api's `openapi.json` from `origin/main` into

@@ -14,7 +14,7 @@ submodule, or `—` when the submodule is not involved.
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
 | 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
-| 2 — Attendance | 13 | 0 | in progress (OPS-02 and OPS-03 deferred) |
+| 2 — Attendance | 13 | 4 | in progress (OPS-02 and OPS-03 deferred) |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
 
@@ -62,10 +62,10 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| ATT-01 | Holiday calendar | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-01--holiday-calendar) | Spec approved 2026-12-03; group calendar plus company holidays and observance |
-| ATT-02 | Work schedules | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | Spec approved 2026-12-03; fixed and flexible, default schedule synced with the work week |
-| ATT-03 | Attendance policy | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | Spec approved 2026-12-03 |
-| ATT-04 | Clock in / clock out | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | Spec approved 2026-12-03; consent, idempotent events, location retention job |
+| ATT-01 | Holiday calendar | done | done | done | [spec](../02-product/modules/attendance.md#att-01--holiday-calendar) | erp-api#32; erp-web#29 (group and company calendars, observance) |
+| ATT-02 | Work schedules | done | done | done | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | erp-api#33; erp-web#30 (fixed and flexible schedules, bulk assignment, work-week sync) |
+| ATT-03 | Attendance policy | done | done | done | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | erp-api#34; erp-web#30 (policy page) |
+| ATT-04 | Clock in / clock out | done | done | done | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | erp-api#35; erp-web#31 (Today card, consent, idempotent events, anonymization job) |
 | ATT-05 | Reverse geocoding | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-05--reverse-geocoding) | Spec approved 2026-12-03; Geoapify ([ADR 0012](../adr/0012-reverse-geocoding-provider.md)) |
 | ATT-06 | Offline clock queue | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | Spec approved 2026-12-03 |
 | ATT-07 | Daily attendance computation | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | Spec approved 2026-12-03 |

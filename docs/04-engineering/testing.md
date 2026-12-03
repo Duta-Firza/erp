@@ -47,6 +47,12 @@ Required for every tenant table:
 Every route is listed in `erp-web/e2e/routes.ts`. CI cannot reach erp-api (separate private
 repositories), so e2e tests in CI mock the API with responses typed from the generated client. Full-stack
 checks against a real API run locally.
+- **Geolocation in e2e** (ATT-04) uses Playwright's `grantPermissions`, `setGeolocation` and
+  `clearPermissions`. Offline cases use `setOffline`.
+- **Personas:** a route in `routes.ts` may name a `persona`, for example `home-employee` for the Today
+  card. It is checked at 360, 768 and 1280 px with axe.
+- **CI time:** the erp-web CI job timeout is 30 minutes. Runs took about 22 minutes after ATT-04, so the
+  e2e suite is being sharded across parallel jobs.
 
 ## Seed data
 

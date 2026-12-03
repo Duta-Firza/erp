@@ -175,7 +175,7 @@ Indexes:
 
 ## ATT-01 — Holiday calendar
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As the Group Super Admin, I want to keep one calendar of national holidays and collective leave
@@ -306,6 +306,14 @@ no separate page.
   - **The shared resolver** is `HolidayCalendar`: `isObservedHoliday`, `yearView`, `entriesBetween` and
     `observedBetween`.
 
+- **Web:** built in erp-web #29.
+  - **Archived holidays:** both holiday pages have an archived filter (`?status=all`), so managers can
+    restore archived holidays.
+  - **`HOLIDAY_DUPLICATE`** lists the clashing dates from `meta.dates`. `HOLIDAY_RANGE_TOO_LONG` is also
+    checked before sending.
+  - **Group tab bar:** the group area's mobile tab bar reached seven items with "Hari libur". It is
+    being moved behind a "Lainnya" item, to keep the rule of at most five tabs.
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - the Group Super Admin enters the official dates each year, and the dev seed has samples only;
@@ -316,7 +324,7 @@ no separate page.
 
 ## ATT-02 — Work schedules
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want to define the schedules we use (office hours, flexible hours, a field schedule),
@@ -467,6 +475,13 @@ no separate page.
     start, or from the latest start, as ATT-07 proposes. `ScheduleResolver.scheduleFor()` is the shared
     resolver.
 
+- **Web:** built in erp-web #30.
+  - **Employee detail:** the "Jadwal kerja" section is a third tab (`?tab=schedule`), not an inline
+    section.
+  - **Ending assignments:** `POST /employee-schedules/{id}/end` has no screen, because the spec has
+    none. A new assignment replaces the old one.
+  - **Phones:** the schedule detail is its own route, `/$company/settings/schedules/$scheduleId`.
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - no overnight schedules in the MVP;
@@ -476,7 +491,7 @@ no separate page.
 
 ## ATT-03 — Attendance policy
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a Company Admin or HR Admin, I want to set how strict attendance is about location, GPS accuracy
@@ -561,6 +576,13 @@ no separate page.
   - **Errors:** out-of-range values return `422` `VALIDATION_FAILED`.
   - **Audit:** the first save is audited as `attendance_policy` · `create`.
 
+- **Web:** built in erp-web #30, together with ATT-02.
+  - **Disabled and hidden fields:**
+    - the arrangement chips are disabled in `record` mode;
+    - the earliest clock-in field is hidden while "Tanpa batas" is on;
+    - the offline maximum age is hidden while offline clock events are off.
+  - **The retention warning** is stronger when the period is shortened.
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - coordinates are kept for 365 days, and the daily status without limit;
@@ -571,7 +593,7 @@ no separate page.
 
 ## ATT-04 — Clock in / clock out
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to clock in and out with one tap from my phone's home screen, so that
@@ -767,6 +789,17 @@ no separate page.
     - Siti Rahayu has no consent and no events, so the first clock-in can be tried.
     - DF's "Fleksibel" schedule (480 minutes, latest start 10:00, 15-minute grace) is assigned to Dewi
       Lestari and Rina Wijaya.
+
+- **Web:** built in erp-web #31.
+  - **One tap:** the clock button locates the employee and sends at once when the accuracy is good.
+    The accuracy and the nearest location show in the GPS status line instead of a confirmation step.
+    Low accuracy still opens the "Coba lagi" / "Tetap kirim" sheet.
+  - **"Lihat peta"** expands inline, with the last located event and the work-location circles.
+  - **Location help** is a bottom sheet on phones and a dialog from 768 px.
+  - **Home** places the Today card next to the "Segera hadir" placeholder, in a 2-column grid from
+    768 px.
+  - **Full-stack check:** Siti Rahayu accepted the consent, clocked in at Site Bekasi ("Di Site Bekasi ·
+    33 m") and clocked out, against erp-api `5855df0`.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:

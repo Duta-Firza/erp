@@ -76,6 +76,15 @@ Shared rules:
   "Lokasi kerja" (ORG-04): other members who may read it see it read-only with the company
   information, after "Direktori" and "Tim saya". Navigation is display only: a page opened by URL
   still renders, read-only, when the API allows it.
+- **Attendance administration** (ATT-01 to ATT-03): "Hari libur", "Jadwal kerja" and "Kebijakan
+  absensi" follow the same rule. The group area adds "Hari libur nasional" for
+  `attendance.national_holiday.manage`.
+- **Work schedules** (`/$company/settings/schedules`):
+  - phones: cards that open `/$company/settings/schedules/$scheduleId`;
+  - tablets: a list/detail split;
+  - desktop: a table with a side panel and tabs.
+  
+  The employee detail gains a "Jadwal kerja" tab (`?tab=schedule`).
 
 ## Mobile navigation (bottom tab bar)
 

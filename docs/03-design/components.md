@@ -9,7 +9,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 |---|---|---|---|---|
 | AppShell | Layout frame per breakpoint | Top bar + bottom tabs | Sidebar (rail on tablet) | done |
 | TopAppBar | Title, back, actions | Compact, with back arrow on detail pages | Hidden (identity is in the sidebar; the title is in PageHeader) | done |
-| BottomTabBar | Primary navigation | Fixed bottom, safe-area aware, badges | Hidden | done (badges later, with Approvals) |
+| BottomTabBar | Primary navigation | Fixed bottom, safe-area aware, badges; an item may set a shorter `tabLabel` (for example "Hari libur") | Hidden | done (badges later, with Approvals) |
 | Sidebar / IconRail | Primary navigation | Hidden | Grouped links, collapsible | done |
 | CompanySwitcher | Change active company | Bottom sheet list | Popover list | done: bottom sheet from the top app bar on mobile; popover from the rail or sidebar header |
 | PageHeader | Title, description, actions | Title and description; actions wrap below (an overflow menu comes with the first page that needs one) | Title + toolbar | done |
@@ -45,12 +45,22 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | PublicPage | Frame of the pages used without a session (sign in, forgot and reset password, activate) | Full screen: group logo and name, title, content, language switch at the bottom; scrolls with the keyboard open | Centred card on a muted background from 768 px | done (IAM-02) |
 | Steps | Where a multi-step flow is (the employee import): numbered steps, done ones ticked, the current one marked | Wraps; numbers and labels | One row with connectors | done (PPL-04) |
 | ImportRows | The rows of an import preview: row number, person, number, status badges ("Siap", "Bermasalah", "Akun terhubung") and each translated `{ field, code }` problem | Card list, problems under the badges; "Hanya yang bermasalah" switch above; Batalkan and Impor sticky above the tab bar | Table with a problems column | done (PPL-04) |
-| ClockButton | Large clock-in/out action with GPS status | Full-width hero button on Home | Card button | planned |
+| ClockButton | Large clock-in/out action with GPS status | Full-width hero button, at least 56 px, in the Today card | Card button | done (ATT-04): one tap locates and sends automatically when the accuracy is good; the GPS status line shows the accuracy and the nearest location with its distance |
+| TodayCard | Today's attendance on Home: server time, schedule or holiday line, state, ClockButton, GPS status, "Tambah catatan", today's events with place labels and flag badges, and "Lihat peta" (inline LocationMap with the last located event and the work-location circles) | Full width at the top of Home | Card in a 2-column grid from 768 px | done (ATT-04): hidden on `NOT_AN_EMPLOYEE` |
+| Clock sheets | ConsentSheet ("Saya mengerti"), LowAccuracySheet ("Coba lagi" / "Tetap kirim"), LocationHelpSheet (steps for Android Chrome and iOS Safari), NoteSheet (a required note resends with the same Idempotency-Key) | Bottom sheets | Dialogs from 768 px | done (ATT-04) |
+| YearSwitcher | Previous/next year with the year in between (holiday calendars) | 44 px buttons | 36 px buttons | done (ATT-01) |
+| DateChip | A compact day and month block that starts a row (holidays) | Same | Same | done (ATT-01) |
+| HolidayMonthList | Holidays grouped by month: DateChip, name, type badge ("Nasional", "Cuti bersama", "Perusahaan"), the "Diliburkan" switch for group holidays, an overflow menu for company holidays | Month groups below 1024 px | Table on desktop | done (ATT-01) |
+| EmployeeSelectDialog | Pick several active employees at once (schedule assignment), capped at 200 | Bottom sheet with ListCheckboxItem rows and a live count | Dialog | done (ATT-02) |
+| SwitchRow / ChoiceChips | A settings row with a label, help text and a switch; toggle chips for a subset of options (work arrangements) | 44 px rows and chips | Same | done (ATT-03) |
 | SegmentedControl | A few mutually exclusive options (theme, language) on native radios | Full width, 44 px options | Fits its content | done |
 | Switch | An on/off setting that is saved with its form (for example "Tampilkan nomor telepon di direktori") | A row: label and help text on the left, the switch on the right in a 44 px tall area; the label toggles it too | Same | done (PPL-05) |
 | AccountLayout | The account area's frame (`/account/...`: profile, password, devices, companies) | Each section is a full-screen page; the hub lists the sections, and each section has a way back to "Akun saya" | A section menu on the left (active item tinted like the sidebar) and the page on the right | done (PPL-05) |
 | ProfilePhoto | The person's own photo in "Akun saya" | Avatar 64 px, name and email, "Tambah foto"/"Ganti foto" and "Hapus foto" (asks first); saved as soon as it is uploaded, with the progress bar and errors of LogoField | Same | done (PPL-05) |
 | BrandMark | App mark next to the app or company name (decorative) | Top app bar | Sidebar header | done (placeholder artwork) |
+
+**Selected rows** in a list/detail split are marked with an accent edge, not a tinted background,
+whenever the row carries badges: a tint lowers the badges' contrast below WCAG AA (ATT-02).
 
 ## Primitives and adaptations
 
