@@ -1,6 +1,6 @@
 # 0013. Web Push for notifications: the `web-push` library and an `injectManifest` service worker
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-03
 - **Related:** PLT-04, APR-01, APR-02, ATT-11, [0004](0004-react-spa-pwa.md),
   [0006](0006-vps-docker-compose-hosting.md), [0012](0012-reverse-geocoding-provider.md)

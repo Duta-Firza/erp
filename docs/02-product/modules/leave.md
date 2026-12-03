@@ -249,7 +249,7 @@ Runs older than 90 days are deleted.
 
 ## LEV-01 — Leave types
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want my company to start with the leave types that Indonesian law requires, already
@@ -391,6 +391,9 @@ legal basis in plain Indonesian, for example "Sesuai UU 27/2026 Pasal 149: menik
   template after archiving it; responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Statutory values.** Are the seed values right for each company? UU 27/2026 is five weeks old and
    its implementing regulations are pending. Proposed: seed the table above, with each type marked
    "Belum diverifikasi" until HR (and counsel, for the law) confirms it in the app.
@@ -413,7 +416,7 @@ legal basis in plain Indonesian, for example "Sesuai UU 27/2026 Pasal 149: menik
 
 ## LEV-02 — Leave policies
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want to set each type's entitlement, eligibility, accrual, carry-over and request
@@ -561,6 +564,9 @@ Example help text: "Sisa cuti tahun ini yang melebihi batas akan hangus pada awa
   responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Leave year.** Proposed: the calendar year, for every company, with the anniversary as an option.
 2. **First year.** Proposed: a prorated grant on the eligibility date, rounded up to the half day.
 3. **Accrual of annual leave.** Proposed: upfront once a leave year, rather than monthly.
@@ -580,7 +586,7 @@ Example help text: "Sisa cuti tahun ini yang melebihi batas akan hangus pada awa
 
 ## LEV-03 — Leave balance ledger
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want every change to a balance recorded with its cause, so that I can explain any
@@ -742,6 +748,9 @@ Example help text: "Sisa cuti tahun ini yang melebihi batas akan hangus pada awa
 - E2E: covered by LEV-06 and LEV-08.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Monthly accrual timing.** Proposed: credited on the first day of the month, for that month.
 2. **Order of use.** Proposed: carried days are used before fresh days (FIFO).
 3. **A negative balance at year end.** Proposed: carried in full into the next year as a debt.
@@ -755,7 +764,7 @@ Example help text: "Sisa cuti tahun ini yang melebihi batas akan hangus pada awa
 
 ## LEV-04 — Leave request
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to request leave from my phone, and see at once how many days it takes and
@@ -938,6 +947,9 @@ Example texts:
   - responsive and axe checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Half days.** Proposed: single-day requests only. A half day at the start or end of a longer
    request is not in the MVP.
 2. **Leave in hours.** Proposed: not in the MVP.
@@ -951,7 +963,7 @@ Example texts:
 
 ## LEV-05 — Leave request lifecycle
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to withdraw a pending request, so that I can change my plans.
@@ -1164,6 +1176,9 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
   - responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **A refused approval.** When the balance no longer covers a pending request at approval, should the
    approval be refused (proposed), or approved into a negative balance?
 2. **Partial cancellation.** Proposed: not in the MVP; "Persingkat cuti" (end the leave early) is the
@@ -1177,7 +1192,7 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
 
 ## LEV-06 — My leave
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to see what is left of each leave type, including what expires soon, so that I
@@ -1288,6 +1303,9 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
   - responsive and axe checks at 360, 768 and 1280 px.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Reaching "Cuti" on phones.** Proposed: a leave card on Home, an entry in "Lainnya", and a "Saldo
    dan riwayat cuti" link at the top of APR-02's "Pengajuan" page.
 2. **Untracked usage.** Show employees how many sick or special days they used this year? Proposed:
@@ -1298,7 +1316,7 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
 
 ## LEV-07 — Team leave calendar
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a manager, I want to see who in my team is off each day of the week, so that I can plan work and
@@ -1375,6 +1393,9 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
   - responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Colleagues.** Should employees see their own team's leave, for example to plan theirs? Proposed:
    not in the MVP; later with the type hidden ("Cuti").
 2. **Pending requests.** Proposed: shown to managers by default, marked "Menunggu".
@@ -1385,7 +1406,7 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
 
 ## LEV-08 — HR leave administration
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want an overview of every employee's balance, so that I can answer questions and
@@ -1585,6 +1606,9 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
   - responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Opening balances.** Proposed: the import, with manual adjustments as the alternative for small
    companies.
 2. **HR-recorded leave.** Proposed: approved at once, without the approval flow, and the employee is

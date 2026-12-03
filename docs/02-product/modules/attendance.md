@@ -1816,7 +1816,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-12 — Attendance correction request
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to ask for a missing or wrong clock event to be fixed from my day detail, so
@@ -2072,6 +2072,9 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Correction window.** Proposed: 7 days back, configurable from 1 to 60.
 2. **Monthly limit.** Proposed: no limit by default, configurable per company.
 3. **Showing voided events.** Confirm that a changed time shows the original struck through next to
@@ -2086,7 +2089,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-13 — Leave and attendance integration
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee on approved leave, I want my attendance to show "Cuti", not "Tidak hadir", so that my
@@ -2266,6 +2269,9 @@ ATT-13:
   - the HR clock-out sheet warns about a pending correction.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. **Clock events on a full-day leave.** Proposed: the day stays "Cuti", with the flag
    `clocked_on_leave`, and the employee may ask to cancel the leave. The alternative is "Hadir" with an
    automatic refund.

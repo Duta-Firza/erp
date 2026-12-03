@@ -275,7 +275,7 @@ Request tables (`leave_requests`, `attendance_corrections`, …) keep their own 
 
 ## APR-01 — Approval engine
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a Company Admin or HR Admin, I want to set who approves each kind of request in my company, for
@@ -552,6 +552,9 @@ Example copy:
   - responsive checks.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. Who may edit flows? Proposed: Company Admins and HR Admins.
 2. When the requester's manager changes while a manager step is pending, does the step move to the new
    manager? Proposed: yes; steps reassigned by hand stay.
@@ -576,7 +579,7 @@ Example copy:
 
 ## APR-02 — Approvals inbox
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a manager, I want one inbox of the requests that wait for me, with the key facts on each card, so
@@ -744,6 +747,9 @@ pages), and a count badge on BottomTabBar items and sidebar links.
   - responsive and axe checks on every new route.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. Does APR-02 own one generic "Pengajuan" list across request types, with each module keeping its own
    detail pages and histories? Proposed: yes.
 2. Bulk approval on desktop only, at most 50 at a time, and no bulk reject? Proposed: yes.

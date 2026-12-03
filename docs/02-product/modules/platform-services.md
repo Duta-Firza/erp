@@ -367,7 +367,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-04 — Notifications
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 One service stores a notification for a person and delivers it in the app, by email (PLT-03) and by
 Web Push to the installed PWA ([ADR 0013](../../adr/0013-web-push-notifications.md)). Approvals
@@ -722,6 +722,9 @@ InstallGuideSheet.
   notification and an email.
 
 ### Open questions
+Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
+as the record of those decisions.
+
 1. Are the default channels in the table above right? Proposed: yes.
 2. Is the in-app entry always on (only email and push can be turned off)? Proposed: yes.
 3. How long are notifications kept? Proposed: 180 days, read or not.
