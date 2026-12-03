@@ -61,6 +61,10 @@ shape:
     work week changes. Attendance registers on it to create the default schedule and the policy row,
     and to keep the work week in sync. Every process that creates companies or changes the work week
     must import `AttendanceCoreModule`, and the CLI does.
+  - `EmploymentChanges` (ATT-07): a people hook that runs when an employment's join or end date
+    changes. Attendance registers on it to recompute the affected days.
+  - `DirectoryReader.cardsFor()` (ATT-09): the people directory's person cards, read by attendance for
+    team views.
 
 ## Alternatives considered
 

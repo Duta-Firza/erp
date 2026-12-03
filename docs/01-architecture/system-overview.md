@@ -36,8 +36,13 @@
   - Queues today: `system`, `email` (PLT-03), `iam` (session and token purges, password reset requests,
     invitation expiry), `people` (employment closing), `people-imports` (PPL-04: `people.import.validate`
     and `people.import.commit`, concurrency 1, 5 attempts with backoff from 1 s, plus
-    `people.import.cleanup` daily at 03:00 WIB), `storage` (`files.cleanup`) and `attendance` (ATT-04:
-    `attendance.location.anonymize` hourly, for the companies whose local hour is 02).
+    `people.import.cleanup` daily at 03:00 WIB), `storage` (`files.cleanup`), and three attendance queues:
+    - `attendance`: `attendance.location.anonymize` hourly, for the companies whose local hour is 02
+      (ATT-04), and `attendance.clockout.remind` every 15 minutes (ATT-11);
+    - `attendance-days` (ATT-07): `day.compute`, `day.range` and the hourly `day.tick`;
+    - `attendance-geocode` (ATT-05): `attendance.geocode`, rate-limited, with 5 attempts and backoff
+      from 2 minutes, plus `attendance.geocode.sweep` hourly, for the companies whose local hour
+      is 03.
   - The API produces jobs on `email`, `iam` and `people-imports`. Daily jobs are scheduled by the
     worker. The worker also uses Redis directly, for the invitation rate limit when an import sends
     invitations.

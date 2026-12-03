@@ -875,7 +875,7 @@ no separate page.
 ### Permissions
 | Action | Permission | Data scope |
 |---|---|---|
-| Suggest an address from a pin | `org.location.manage` | company |
+| Suggest an address from a pin | `org.work_location.manage` | company |
 | Fill event addresses | system job | company |
 
 ### API
@@ -932,6 +932,17 @@ Clock-event responses already carry `address` (ATT-04).
   events alike, and only for events with coordinates and `within_location` not true.
 - **Attribution** is a fixed line in the event detail whenever an address is shown. The API sends no
   attribution field.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #39 (migrations `0040`–`0041`).
+  - **Permission:** `POST /geocoding/reverse` uses `org.work_location.manage`, the actual name of the
+    work-location permission.
+  - **Response:** `{ address | null }`. `429` `RATE_LIMITED` comes with `Retry-After`.
+  - **The geocoding job** backs off from 2 minutes.
+  - **The sweep** runs hourly and acts on the companies whose local hour is 03. It writes its audit entry
+    only when a count is above zero. With the provider `none`, it re-queues nothing.
+  - **Test fixtures** for Geoapify and Nominatim are built from the providers' published response
+    formats. No test calls a live provider.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1080,6 +1091,12 @@ Clock-event responses already carry `address` (ATT-04).
 - **An offline clock-out** joins the clock-in that was open at its corrected time, within
   `maxShiftHours`. Otherwise it is `NOT_CLOCKED_IN`.
 - **Synced events** enqueue the ATT-07 day computation and the ATT-05 geocoding, like online events.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #38, plus #40, which closes a race between concurrent clock events that CI
+  found. No migration.
+  - **The alternation check** looks at the events just before and just after the corrected time. An
+    offline clock-in followed by its clock-out therefore syncs in order.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1233,6 +1250,20 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   registers on it, as it does on `CompanyLifecycle`, so that people does not import attendance
   ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
 
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #36 (migrations `0038`–`0039`).
+  - **Grants:** `erp_app` keeps `DELETE` on `attendance_days`, because it is derived data.
+  - **Recompute response:** `POST /attendance/days/recompute` answers `202` with
+    `{ from, to, employeeCount }`.
+  - **Errors:**
+    - a future start date returns `422` `ATTENDANCE_START_DATE_INVALID`;
+    - the recompute endpoint returns `DATE_RANGE_INVALID`, `DATE_RANGE_TOO_LONG` and
+      `EMPLOYEE_NOT_FOUND`.
+  - **Jobs after commit:** attendance jobs are enqueued only after the transaction commits, through
+    the new `DbContext.afterCommit()` ([ADR 0009](../../adr/0009-rls-session-contexts.md)).
+  - **Employment date changes** reach attendance through the new `EmploymentChanges` port
+    ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - late minutes count from the scheduled start;
@@ -1340,6 +1371,12 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   day off.
 - **Map:** the day detail's map uses the existing lazy LocationMap and shows the company's work
   locations for context.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #37.
+  - **Extra fields:** the month response also carries `attendanceStartDate`, `employment` and
+    `timezone`, and more summary counts.
+  - **Days outside the employment** return `404`.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1451,6 +1488,17 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 - **Audit deduplication** may use a Redis key per viewer, subject and date that expires after a day.
 - **Days without a row,** for example before `attendance_start_date`, show no status and are left out
   of the counts.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #41. #44 records the audit dedup key only after the audit entry commits,
+  for the team views and the events report.
+  - **Counts** are `present`, `late`, `pending`, `absent`, `incomplete` and `off`.
+  - **The map** returns `{ markers, withoutLocation, locations }`.
+  - **Access** depends on the data scope, so the team routes have no single permission decorator. The
+    service checks the scope and `attendance.record.read`.
+  - **The team** comes from the people module's exported `DirectoryReader` (`cardsFor()`).
+  - **The audit** of location views is deduplicated with a Redis key per viewer, person and date. The
+    key is set only after the audit entry commits.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1576,6 +1624,18 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 - **Export headers and status labels** are translated in the API, in the downloader's language
   (`users.locale`). Codes stay untranslated in the JSON views.
 
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #42. No migration, no new dependency.
+  - **Ordering:** pages are ordered by name, with a default of 50 rows and a maximum of 100.
+  - **The recap period** is up to 3 calendar months.
+  - **`EXPORT_TOO_LARGE`** carries `rowCount` and `maxRows`.
+  - **Formula escaping:** the `'` prefix applies to CSV only. XLSX cells are written as typed strings,
+    which spreadsheets never evaluate as formulas.
+  - **File names** follow the language, for example `absensi-rekap-DF-2026-12.xlsx` or
+    `attendance-recap-DF-2026-12.xlsx`.
+  - **`onLeaveDays`** stays 0 until ATT-13.
+  - **The CSV writer** moved to `src/common/export/csv-writer.ts`.
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - exports include coordinates in the events view until anonymization;
@@ -1651,7 +1711,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ### Notifications and jobs
 - `attendance.clockout.remind` on the `attendance` queue, every 15 minutes.
-- The email template `attendance-clock-out-reminder` in `id` and `en`.
+- The email template `attendance_clock_out_reminder` in `id` and `en`.
 
 ### Audit
 - `attendance_event` · `create` with `source: hr` and the reason (no coordinates).
@@ -1684,6 +1744,20 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   skipped for disabled accounts.
 - **The HR clock-out time** is a local time on the attendance day. A time earlier than the clock-in is
   read as the next day, for a clock-in late in the evening.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #43 (migration `0042`).
+  - **The email template** is `attendance_clock_out_reminder`, following the snake_case names of the
+    other templates. Its button opens the company's Home.
+  - **Email and language** are read from the IAM `UsersService`.
+  - **Disabled accounts** are skipped without being marked, so each run checks them again.
+  - **The HR clock-out time** must also be before the employee's next event and not in the future.
+    `DAILY_EVENT_LIMIT` applies (`409`).
+  - **Flags:** the `manual` flag is also added to the day's flags.
+  - **`incompleteDays`** covers the last 7 days up to today.
+  - **Full-stack check:**
+    - the reminder email arrived in Mailpit, and a second run sent nothing;
+    - an HR clock-out on the seeded incomplete day turned it into `present` with the `manual` flag.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:

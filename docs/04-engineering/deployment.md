@@ -43,6 +43,12 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
   at it. If the API can reach storage only on an internal hostname, a separate public endpoint for
   presigning is needed (decided in OPS-01).
 - Leave `COOKIE_SECURE` unset (it defaults to `true`, and `false` is refused in production).
+- Reverse geocoding (ATT-05, [ADR 0012](../adr/0012-reverse-geocoding-provider.md)):
+  - `GEOCODER_PROVIDER=geoapify` with `GEOCODER_API_KEY` in production;
+  - `GEOCODER_URL` only for a self-hosted Nominatim;
+  - `GEOCODER_RATE_PER_SECOND`, default 2.
+  
+  Without a provider (`none`, the development default), addresses stay empty.
 - Optional tuning: `SESSION_IDLE_DAYS`, `SESSION_MAX_DAYS`, `LOGIN_*`.
 - **Always run the worker.** It sends every email and runs the daily jobs: session purge, password
   reset requests, token purge, invitation expiry, employment closing and file cleanup.

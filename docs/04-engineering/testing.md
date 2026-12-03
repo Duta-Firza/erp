@@ -72,6 +72,14 @@ DF and DF18.
   - a consent and five days of clock events for Andi Pratama, Budi Santoso and Dewi Lestari.
   
   Siti Rahayu has no consent and no events, so the first clock-in can be tried with her.
+- **Attendance seed (ATT-05 to ATT-11):**
+  - DF's `attendance_start_date` is the earliest seeded event, and day rows are computed for every
+    company;
+  - Rina Wijaya (DF) has a clock-in on the last working day before today with no clock-out, so that day
+    is `incomplete`;
+  - the DF manager tree is Andi → Siti and Dewi, and Siti → Budi. "Andi sees Budi" needs `scope=all`;
+  - `df18.admin@example.test` is HR Admin of DF, for the reports and the HR clock-out;
+  - the team map is empty until someone clocks in today, because the seed holds past days only.
 
 ## CI gates (per submodule)
 

@@ -89,3 +89,7 @@ Policy rules:
     tenant rows therefore loops over the companies and calls `set_config('app.company_id', …)` for
     each one, inside a `DO` block. This is allowed in migrations only. The guard that forbids
     `set_config` scans the application code (`src`).
+- **2026-12-03 (ATT-07):** a job that reads rows written by its own request is enqueued only after the
+  request's transaction commits, through `DbContext.afterCommit()`. Jobs never see uncommitted data,
+  and a rolled-back request queues nothing. The existing retry for jobs that run before their request
+  commits stays as a safety net.

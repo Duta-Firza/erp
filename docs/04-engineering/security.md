@@ -96,6 +96,11 @@
   - Geoapify receives only coordinates rounded to about 11 m, with no name, ID, company or time;
   - events inside a work location are not sent;
   - the consent notice mentions the third-party lookup.
+- **Viewing other people's locations** (ATT-09, ATT-10) writes an `attendance_location` · `view`
+  audit entry, with the employee IDs and the date but no coordinates. It is deduplicated per viewer,
+  person and date for 24 hours.
+- **Attendance exports** need `attendance.report.export` and are audited with their filters and row
+  count. CSV cells that look like formulas get a `'` prefix. XLSX cells are typed strings.
 - Access to other people's personal data is permission-gated and audited.
 - **The directory** (PPL-03) shows public fields to every member of the company.
   - The phone is shown only when the person turns it on (`users.show_phone_in_directory`, off by

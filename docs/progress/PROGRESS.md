@@ -66,13 +66,13 @@ submodule, or `—` when the submodule is not involved.
 | ATT-02 | Work schedules | done | done | done | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | erp-api#33; erp-web#30 (fixed and flexible schedules, bulk assignment, work-week sync) |
 | ATT-03 | Attendance policy | done | done | done | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | erp-api#34; erp-web#30 (policy page) |
 | ATT-04 | Clock in / clock out | done | done | done | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | erp-api#35; erp-web#31 (Today card, consent, idempotent events, anonymization job) |
-| ATT-05 | Reverse geocoding | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-05--reverse-geocoding) | Spec approved 2026-12-03; Geoapify ([ADR 0012](../adr/0012-reverse-geocoding-provider.md)) |
-| ATT-06 | Offline clock queue | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | Spec approved 2026-12-03 |
-| ATT-07 | Daily attendance computation | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | Spec approved 2026-12-03 |
-| ATT-08 | My attendance | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | Spec approved 2026-12-03 |
-| ATT-09 | Team attendance | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | Spec approved 2026-12-03 |
-| ATT-10 | Attendance reports | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | Spec approved 2026-12-03 |
-| ATT-11 | Missing clock-out handling | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | Spec approved 2026-12-03 |
+| ATT-05 | Reverse geocoding | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-05--reverse-geocoding) | erp-api#39 (Geoapify adapter, geocode queue and cache, address from a pin); web pending |
+| ATT-06 | Offline clock queue | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | erp-api#38, #40 (offline source, corrected device time, alternation check); web pending |
+| ATT-07 | Daily attendance computation | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | erp-api#36 (attendance_days, triggers, hourly tick, recompute); web pending |
+| ATT-08 | My attendance | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | erp-api#37 (my month and day); web pending |
+| ATT-09 | Team attendance | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | erp-api#41, #44 (team view, map, member days, location-view audit); web pending |
+| ATT-10 | Attendance reports | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | erp-api#42 (recap, daily and events reports, XLSX/CSV export); web pending |
+| ATT-11 | Missing clock-out handling | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | erp-api#43 (clock-out reminder email, HR clock-out, incomplete notice); web pending |
 | OPS-02 | Production environment | deferred | — | — | — | Deferred 2026-12-03: the project stays in development, and all testing is local |
 | OPS-03 | Backups and restore | deferred | — | — | — | Deferred 2026-12-03: no production data yet |
 
