@@ -89,7 +89,7 @@ enforces them:
 | `group_read` | SELECT | Mixed platform tables |
 | `tenant_or_group_insert` | INSERT | Mixed platform tables |
 | `shared_read` | SELECT | Shared, non-sensitive rows of a mixed table (`company_id IS NULL`), for example the group logo and avatars in `files` |
-| `shared_update` | UPDATE | Shared rows, only by their owner (`owner_user_id = app.user_id`) or in the group context (soft delete of `files`) |
+| `shared_update` | UPDATE | Shared rows in the group context. `files` also lets the owner update their own shared rows (`owner_user_id = app.user_id`). The group calendar of `holidays` is written in the group context only |
 
 `tenant_isolation` may also be used on a mixed table for its company rows (`files`). Policies are
 permissive, so a row is visible when any policy allows it.

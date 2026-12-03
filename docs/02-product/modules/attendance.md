@@ -285,6 +285,26 @@ no separate page.
   service, so that ATT-04 and later ATT-07 and LEV-04 use the same logic.
 - **Recomputing past days** is a no-op until ATT-07 exists.
 
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #32 (migrations `0030`–`0031`).
+  - **RLS on `holidays`:**
+    - `tenant_isolation` covers company rows;
+    - `shared_read` lets every context read group rows;
+    - `shared_update` lets the group context update group rows;
+    - `tenant_or_group_insert` inserts group rows only in the group context.
+    
+    There is no `DELETE`. `holiday_exclusions` is a plain tenant table.
+  - **Validation:** a check constraint ties `type` to the calendar (`national` and `collective_leave`
+    have no company; `company` has one).
+  - **`GET /holidays`** also accepts `includeArchived`, and its entries carry `archivedAt`, so archived
+    company holidays can be restored.
+  - **Extra codes:**
+    - `422` `HOLIDAY_RANGE_INVALID` when the end is before the start;
+    - `409` `HOLIDAY_ALREADY_ARCHIVED` and `HOLIDAY_NOT_ARCHIVED`.
+  - **Audit:** changing only the reason of an exclusion is audited as `holiday_exclusion` · `update`.
+  - **The shared resolver** is `HolidayCalendar`: `isObservedHoliday`, `yearView`, `entriesBetween` and
+    `observedBetween`.
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - the Group Super Admin enters the official dates each year, and the dev seed has samples only;
@@ -424,6 +444,28 @@ no separate page.
   service, reused by ATT-04 and ATT-07.
 - **Archived schedules** cannot be assigned (`SCHEDULE_ARCHIVED`).
 
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #33 (migrations `0032`–`0033`, which create the `btree_gist` extension).
+  - **Backfill:** the migration gives every existing company the default schedule "Reguler" (code
+    `REGULER`), built from its work week.
+  - **The org core hook `CompanyLifecycle`:** it runs when a company is created and when its work week
+    changes, and attendance registers on it. It keeps the default schedule and the work week in sync
+    in one transaction ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
+  - **`days` in the API:** each day has one flat shape, `{ working, start, end, requiredMinutes,
+    latestStart }`, with `null` where a field does not apply to the type. The database keeps the
+    type-specific shape.
+  - **Bulk assignment** answers `200` with `{ assigned: [employeeId], failed: [{ employeeId, code }] }`.
+  - **`assignedEmployeeCount`** counts current and upcoming assignments. It leaves out people who fall
+    back to the default schedule without an assignment.
+  - **Errors:**
+    - `SCHEDULE_TIME_INVALID` carries one `errors[]` entry per day;
+    - `SCHEDULE_IN_USE` carries `assignedEmployeeCount`;
+    - new codes are `422` `SCHEDULE_CODE_TAKEN`, and `409` `SCHEDULE_ALREADY_ARCHIVED` and
+      `SCHEDULE_NOT_ARCHIVED`.
+  - **Lateness thresholds** are pure functions in `schedule-rules.ts`. They count late minutes from the
+    start, or from the latest start, as ATT-07 proposes. `ScheduleResolver.scheduleFor()` is the shared
+    resolver.
+
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
   - no overnight schedules in the MVP;
@@ -509,6 +551,14 @@ no separate page.
   batas" switch.
 - **New companies** get the policy row in the same transaction as the company (ORG-02), like
   `company_settings`.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #34 (migrations `0034`–`0035`).
+  - **Backfill** for existing companies. New companies get their row through the `CompanyLifecycle`
+    hook.
+  - **`GET`** also returns `updatedAt`, which is `null` while the defaults are in use.
+  - **Errors:** out-of-range values return `422` `VALIDATION_FAILED`.
+  - **Audit:** the first save is audited as `attendance_policy` · `create`.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -637,7 +687,8 @@ no separate page.
 
 ### Notifications and jobs
 - The daily `attendance.location.anonymize` job runs per company at 02:00 in the company timezone. It
-  applies `locationRetentionDays` and writes one audit entry per company and run, with the count.
+  applies `locationRetentionDays` and writes one audit entry per company and run that changed
+  something, with the count.
 - None for the employee. Reminders come with ATT-11 and PLT-04.
 
 ### Audit
@@ -686,6 +737,35 @@ no separate page.
     views have data;
   - Siti Rahayu has no event today, so the clock-in flow can be tried.
 - **Geolocation** uses `enableHighAccuracy: true`, `timeout: 15000` and `maximumAge: 0`.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #35 (migrations `0036`–`0037`).
+  - **Grants:**
+    - `attendance_consents` allows only `INSERT` and `SELECT`;
+    - `attendance_events` has no `DELETE`, and `UPDATE` only on the columns listed in the shared data
+      model.
+  - **Serialization:** the employee row is locked through `EmployeeReader.lockForUpdate`.
+  - **`DAILY_EVENT_LIMIT`** is a `409`.
+  - **Problem extension members:**
+    - `CONSENT_REQUIRED` carries `version`;
+    - `EMPLOYMENT_NOT_STARTED` carries `joinDate`;
+    - `NOTE_REQUIRED` carries `flags`.
+  - **Extra codes:** `422` `LOCATION_REQUIRED`, `CONSENT_VERSION_INVALID`, `DATE_RANGE_INVALID` and
+    `DATE_RANGE_TOO_LONG`.
+  - **Role-only members** get `403` `FORBIDDEN` on the two POST endpoints, because they lack
+    `attendance.event.create`. `GET /me/attendance/today` answers them with `NOT_AN_EMPLOYEE`.
+  - **The Today response:**
+    - `policy` also includes `locationRetentionDays`, for the consent text;
+    - while a clock-in is open, the card shows that clock-in's day, even after midnight;
+    - an expired clock-in (past `maxShiftHours`) brings the state back to `not_clocked_in`.
+  - **The anonymization job** runs on the new `attendance` queue every hour at minute 0. It writes its
+    audit entry only when it changed something, so a second run changes nothing.
+  - **Seed:**
+    - Andi Pratama, Budi Santoso and Dewi Lestari (DF) have a consent and an in/out pair on each of the
+      five working days before today. Budi's first clock-in is outside every location.
+    - Siti Rahayu has no consent and no events, so the first clock-in can be tried.
+    - DF's "Fleksibel" schedule (480 minutes, latest start 10:00, 15-minute grace) is assigned to Dewi
+      Lestari and Rina Wijaya.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:

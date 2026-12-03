@@ -58,6 +58,14 @@ Admin) and `df18.admin@example.test` (Company Admin of DF18, HR Admin of DF), pa
 `dev-seed-password`. Companies DF, DF18 and DFT use placeholder names. PPL-01 added 12 employees, who log in as
 `<first>.<last>@example.test` with the same password. `rina.wijaya@example.test` is employed in both
 DF and DF18.
+- **Attendance seed (ATT-01 to ATT-04):**
+  - sample group holidays named "… (contoh)" and a DF company holiday;
+  - the default "Reguler" schedule in every company;
+  - DF's "Fleksibel" schedule, for Dewi Lestari and Rina Wijaya;
+  - a default policy row per company;
+  - a consent and five days of clock events for Andi Pratama, Budi Santoso and Dewi Lestari.
+  
+  Siti Rahayu has no consent and no events, so the first clock-in can be tried with her.
 
 ## CI gates (per submodule)
 

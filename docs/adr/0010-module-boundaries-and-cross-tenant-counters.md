@@ -53,7 +53,14 @@ shape:
   - triggers are logic outside TypeScript, so each one needs an integration test and a comment that
     points to its rule.
 - **Follow-ups:** record any new counter or port in this ADR's list when it is added. The list today
-  is: `users.active_employment_count`, `EmploymentDirectory` and `EmployeeLookup`.
+  is:
+  - `users.active_employment_count`;
+  - `EmploymentDirectory`;
+  - `EmployeeLookup`;
+  - `CompanyLifecycle` (ATT-02): an org core hook that runs when a company is created and when its
+    work week changes. Attendance registers on it to create the default schedule and the policy row,
+    and to keep the work week in sync. Every process that creates companies or changes the work week
+    must import `AttendanceCoreModule`, and the CLI does.
 
 ## Alternatives considered
 

@@ -81,3 +81,11 @@ Policy rules:
     single-use account token (stored hashed in the group-scoped `user_tokens`) has proven who the user
     is. Activation (IAM-03) uses it to read the person's own invitation through `self_read`, then
     updates it in that company's tenant context. No other public endpoint may open a context.
+- **2026-12-03:** two notes from ATT-01 to ATT-03.
+  - **Group-only shared rows.** The group calendar in `holidays` has no owner. Its `shared_update`
+    and its group-row insert work only in the group context. The RLS guard test now requires every
+    `shared_update` policy to read `app.scope`. Owner updates, as in `files`, are an addition on top.
+  - **Backfills in migrations.** FORCE RLS also applies to the table owner. A migration that backfills
+    tenant rows therefore loops over the companies and calls `set_config('app.company_id', …)` for
+    each one, inside a `DO` block. This is allowed in migrations only. The guard that forbids
+    `set_config` scans the application code (`src`).

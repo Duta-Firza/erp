@@ -81,8 +81,17 @@
 - Location is captured **only at clock events**. There is no continuous tracking.
 - On first use of attendance, employees see a consent notice explaining what is collected (location
   at clock events, device info), why, who can see it, and how long it is kept.
-- Location data retention is configurable per company (`attendance_policies.retention_days`). A job
-  anonymizes coordinates older than the retention period, keeping only the daily status.
+- **Consent:** the notice is versioned (`attendance_consents`), and a new version asks again. Clock
+  events are refused until the employee accepts (`CONSENT_REQUIRED`).
+- **Retention:** location data is kept for a period set per company
+  (`attendance_policies.location_retention_days`, default 365 days).
+  - The hourly `attendance.location.anonymize` job clears the coordinates, distance, device and address
+    of older clock events.
+  - It keeps whether the event was within a work location, and the daily status.
+- **Clock events are append-only:**
+  - `erp_app` cannot delete them, and can update only the columns that anonymization and geocoding
+    change;
+  - audit entries for clock events never hold coordinates or addresses.
 - Access to other people's personal data is permission-gated and audited.
 - **The directory** (PPL-03) shows public fields to every member of the company.
   - The phone is shown only when the person turns it on (`users.show_phone_in_directory`, off by
