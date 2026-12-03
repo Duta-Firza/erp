@@ -29,6 +29,11 @@
   - The web app clears the fragment before showing the form, and sends the token in a request body,
     never in an API URL.
 - A password reset revokes every session of the account. A password change revokes every other session.
+- Users see their active sessions and can sign out any other device, or all of them (IAM-04).
+- A Group Super Admin can disable an account (IAM-04). That revokes every session and every unused
+  reset and activation token, and login then answers `403 ACCOUNT_DISABLED`. No one can disable their
+  own account or the last active Group Super Admin. Only accounts with status `active` count toward
+  that rule, here and when a super admin role is removed.
 - The password policy also refuses a password equal to the account's email.
 - CSRF: state-changing requests must carry an `Origin` equal to `APP_ORIGIN`, or
   `Sec-Fetch-Site: same-origin` when `Origin` is absent.
@@ -64,6 +69,13 @@
   - Object keys never contain file names. Downloads set `Content-Disposition` with the original name.
   - The bucket CORS rule allows `PUT` and `GET` from `APP_ORIGIN` only. `pnpm cli storage:setup` applies
     it, and it is idempotent.
+- **Import files** (PPL-04) need `people.employee.manage` to upload and download.
+  - An XLSX file must be a real workbook ZIP. Before it is parsed, a ZIP guard rejects ZIP64, encrypted
+    entries, more than 200 entries and more than 50 MB unpacked. It measures the unpacked size by
+    inflating, not by trusting the declared sizes ([ADR 0011](../adr/0011-spreadsheet-import-libraries.md)).
+  - A CSV file must be UTF-8 with no NUL bytes.
+  - Spreadsheet content is never logged.
+  - The error report prefixes formula-like cells with `'`, so a spreadsheet cannot run them.
 
 ## Personal data (UU PDP, UU 27/2022)
 - Location is captured **only at clock events**. There is no continuous tracking.
@@ -72,6 +84,12 @@
 - Location data retention is configurable per company (`attendance_policies.retention_days`). A job
   anonymizes coordinates older than the retention period, keeping only the daily status.
 - Access to other people's personal data is permission-gated and audited.
+- **The directory** (PPL-03) shows public fields to every member of the company.
+  - The phone is shown only when the person turns it on (`users.show_phone_in_directory`, off by
+    default).
+  - Employment fields are shown only to the person, their managers (up to 10 levels) and holders of
+    `people.employee.read`.
+  - Hidden fields are left out of the API response, not just hidden in the UI.
 - Exports containing personal data are logged.
 
 ## Dependencies and operations

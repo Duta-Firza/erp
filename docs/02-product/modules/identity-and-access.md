@@ -249,7 +249,8 @@ companies.
   | `org.company.update` | group | Update companies |
   | `org.company.archive` | group | Archive and unarchive companies |
   | `org.company.access_any` | group | Open any company's tenant context (audited) |
-  | `iam.user.read` | group | Search users across the group |
+  | `iam.user.read` | group | Search users across the group, view a user's detail and sessions (IAM-04) |
+  | `iam.user.manage` | group | Revoke a user's sessions, disable and enable accounts (IAM-04) |
   | `iam.role.read` | company | View roles and their permissions |
   | `iam.role_assignment.read` | company | View who holds which role in the company |
   | `iam.role_assignment.manage` | company | Assign and remove company roles |
@@ -260,10 +261,12 @@ companies.
   | `org.department.read`, `.manage` | company | Departments (ORG-05) |
   | `org.position.read`, `.manage` | company | Positions and job levels (ORG-06) |
   | `people.employee.read`, `.manage` | company | Employee records (PPL-01) |
+  | `people.directory.read` | company | The directory, public profiles and my team (PPL-03) |
 
   Role mapping for these (PPL-01):
   - `company_admin` has all of them;
-  - `hr_admin` has the `.read` codes, `org.position.manage` and `people.employee.manage`;
+  - `hr_admin` has the `.read` codes, `org.position.manage`, `people.employee.manage` and
+    `people.directory.read`;
   - the implicit `employee` role has `org.work_location.read`, `org.company_settings.read`,
     `org.department.read` (added for PPL-03) and `people.directory.read` (PPL-03).
 
@@ -569,12 +572,15 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
   query string. Email links use the fragment: `<APP_ORIGIN>/activate#token=…`.
 - `POST /api/v1/auth/activation` returns `{ user, company: { id, code } }` with the session cookie, so
   the web app lands in that company.
-- **Account status** (`accountStatus` on the employee list and detail, PPL-01), derived in this order:
-  1. `active`: the user has a password;
-  2. `invited`: the latest invitation in this company is `sent` and has not expired;
-  3. `expired`: the latest invitation in this company is `expired`;
-  4. `not_invited`: anything else, including a revoked invitation.
-- **Skip reasons** in the bulk response: `not_member`, `user_disabled`, `already_invited` (an unexpired
+- **Account status** (`accountStatus` on the employee list and detail, PPL-01), derived in this order
+  (IAM-04 added `disabled` first):
+  1. `disabled`: the account is disabled, shown as "Nonaktif";
+  2. `active`: the user has a password;
+  3. `invited`: the latest invitation in this company is `sent` and has not expired;
+  4. `expired`: the latest invitation in this company is `expired`;
+  5. `not_invited`: anything else, including a revoked invitation.
+- **Skip reasons** in the bulk response: `not_member`, `account_disabled` (renamed from `user_disabled`
+  in IAM-04), `already_invited` (an unexpired
   `sent` invitation exists; use resend) and `rate_limited`.
 - Activating sets `password_changed_at` and `last_login_at`, revokes the user's other unused
   `activation` tokens, and is audited as `user` · `activate` and `invitation` · `accept`.
@@ -715,6 +721,23 @@ Admin).
     "Nonaktif" on the employee.
   - Inviting a disabled account skips it with the reason `account_disabled`.
 - **Audit metadata** names the session ID or the count, never the token or its hash.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #27.
+  - The user-agent parser lives in `src/iam/sessions/user-agent.ts` and has no dependency. It returns
+    `{ label, browser, os, kind }` and also recognizes ChromeOS.
+    - The label is language-neutral (`"Chrome · Windows"`). For an unknown device it is `null`, and the
+      web shows "Perangkat tidak dikenal".
+  - Revoking other sessions writes one `session` · `revoke` entry per session.
+  - Disable and enable are idempotent.
+- **Group users:**
+  - `GET /group/users` items are now `GroupUser`, with `status` and `lastLoginAt`.
+  - The user detail reads only the companies the caller can open, one tenant transaction each. It
+    writes no daily tenant-access audit entry for these reads.
+- **The last-super-admin rule** counts only active accounts, both here and in the IAM-05 removal rule.
+  An advisory lock serializes the checks.
+- **IAM-03 changes:** the skip reason `user_disabled` is renamed `account_disabled`, and `accountStatus`
+  gains `disabled`.
 
 ### Open questions
 - Resolved 2026-12-03: no email for a sign-in from a new device in the MVP.

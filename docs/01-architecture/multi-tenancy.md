@@ -14,7 +14,7 @@ Decision: [ADR 0003](../adr/0003-shared-schema-multi-tenancy-with-rls.md).
 | Scope | Examples | Rule |
 |---|---|---|
 | Group-scoped | `users`, `sessions`, `companies`, group role assignments, national holidays, default templates, `permissions` | No `company_id`, no RLS. Access is guarded by group permissions in the API. |
-| Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, `company_role_assignments`, `invitations`, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction (or read through a self policy where one exists). |
+| Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, `company_role_assignments`, `invitations`, `employee_imports`, `employee_import_rows`, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction (or read through a self policy where one exists). |
 | Mixed (template + override) | holidays, leave type templates | Rows with `company_id IS NULL` are group defaults; rows with a company are overrides. RLS allows reading `company_id IS NULL OR company_id = current`. |
 | Mixed (platform records) | `audit_logs`, `files` | Rows with `company_id IS NULL` are group events (`audit_logs`) or shared images such as the group logo and avatars (`files`). Tenant policy for company rows, plus the group policy for group-admin reads (`audit_logs`) or the shared policies for shared images (`files`) ([ADR 0009](../adr/0009-rls-session-contexts.md)). |
 
@@ -110,11 +110,24 @@ A job payload that touches tenant data must carry `companyId`, and the job must 
 transaction. Jobs that span companies (for example nightly attendance computation) iterate companies and
 open one transaction per company.
 
+A request may queue a job before its own transaction commits. A job that reads rows its request wrote
+must therefore retry when they are not visible yet. The PPL-04 import jobs throw a "not ready" error and
+retry with backoff.
+
 ## Cross-company (group) reads
 
 Group dashboards need data across companies. They will use a dedicated read-only reporting path,
 decided in a later ADR when the first group report is built (Phase 4+). Until then, nothing reads tenant
-data across companies.
+data across companies in one query.
+
+**Per-person reads across companies** use one tenant transaction per company. "My companies" (PPL-02)
+and the group user detail (IAM-04) need one person's employment in each company:
+- First, they find the companies: the self context for the person's own employments, or the caller's
+  openable companies (`OpenableCompanies` in org core, the one source for that set).
+- Then they read each company in its own tenant context, after the same membership check the tenant
+  guard makes.
+
+Business tables still get no group policy.
 
 ## Web URLs
 

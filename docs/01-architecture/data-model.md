@@ -22,14 +22,14 @@ and the migrations in `erp-api`. When they diverge, update this file in the same
 ## Phase 1 — platform core
 
 Group-scoped tables:
-- `users`: email (unique, citext), password_hash, full_name, phone, avatar_file_id, locale, status, last_login_at, password_changed_at, active_employment_count (trigger-maintained, [ADR 0010](../adr/0010-module-boundaries-and-cross-tenant-counters.md))
-- `sessions`: user_id, token_hash, user_agent, ip, last_seen_at, expires_at, revoked_at
+- `users`: email (unique, citext), password_hash, full_name, phone, avatar_file_id, locale, status, last_login_at, password_changed_at, active_employment_count (trigger-maintained, [ADR 0010](../adr/0010-module-boundaries-and-cross-tenant-counters.md)), show_phone_in_directory (PPL-05, default false), default_company_id (PPL-02; cleared on `GET /me` once the user can no longer open it). `status` is `active` or `disabled` (IAM-04)
+- `sessions`: user_id, token_hash, user_agent (parsed into a device label at read time, IAM-04), ip, last_seen_at, expires_at, revoked_at, revoked_reason
 - `user_tokens`: user_id, purpose (`password_reset` or `activation`), token_hash (SHA-256, unique), expires_at, used_at, revoked_at, created_ip. Single use; tokens used, revoked or expired for 30 days are purged
 - `companies`: code (unique), legal_name, display_name, parent_company_id, logo_file_id, brand_color, default_timezone, address, tax_id (NPWP), status
 - `group_settings`: a single row with the group name, logo and defaults
 - `permissions` (code, module, scope, description, deprecated_at), `roles` (code, scope, is_system; system roles only in the MVP, so there is no company_id until custom roles arrive), `role_permissions`, `group_role_assignments` (user_id, role_id)
 - `audit_logs` (mixed, append-only): occurred_at, actor_type, actor_user_id, company_id nullable, entity_type, entity_id, action, changes jsonb, metadata jsonb, request_id, ip, user_agent
-- `files` (mixed, forced RLS: `tenant_isolation`, `shared_read`, `tenant_or_group_insert`, `shared_update`; no deletes): company_id nullable (null for the group logo and avatars), owner_user_id, purpose, storage_key, original_name, mime_type, size_bytes, created_by, deleted_at (soft delete), purged_at (object removed from storage)
+- `files` (mixed, forced RLS: `tenant_isolation`, `shared_read`, `tenant_or_group_insert`, `shared_update`; no deletes): company_id nullable (null for the group logo and avatars), owner_user_id, purpose (`group_logo`, `company_logo`, `avatar`, `attachment`, `import`), storage_key, original_name, mime_type, size_bytes, created_by, deleted_at (soft delete), purged_at (object removed from storage)
 
 Tenant-scoped tables:
 - `company_role_assignments`: user_id, role_id. Has a read-only self policy ([ADR 0009](../adr/0009-rls-session-contexts.md))
@@ -41,6 +41,8 @@ Tenant-scoped tables:
 - `positions`: title, code, department_id, job_level_id
 - `employees`: user_id, employee_no, employment_type, work_arrangement, department_id, manager_employee_id, work_location_id, join_date, end_date, status. `UNIQUE (company_id, user_id)` for active employment.
 - `employee_positions`: employee_id, position_id, is_primary, start_date, end_date
+- `employee_imports` (PPL-04): file_id, format, status (`validating`, `validated`, `importing`, `completed`, `failed`, `cancelled`), headers, counts (total, valid, invalid, linked, processed, created, skipped, invited), send_invitations, error_code, error_detail, created_by, confirmed_at, confirmed_by, completed_at. A partial unique index allows at most one `validating` or `importing` import per company. Deleted 30 days after creation
+- `employee_import_rows` (PPL-04): import_id, row_no, data jsonb (`{ cells, values }`), errors jsonb (`[{ field, code }]`), status (`valid`, `invalid`, `created`, `skipped`), linked_account, employee_id. Deleted with its import
 
 ## Phase 2 — attendance
 

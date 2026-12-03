@@ -19,6 +19,9 @@
   - Test files that need them also start Mailpit (`axllent/mailpit:v1.34.1`, assertions through its
     HTTP API) and Garage (`dxflrs/garage:v2.6.0`, single node with a default bucket).
   - Tests that need the worker start it with `startTestWorker(db)`, on a Redis database of its own.
+  - The PPL-04 import tests seed an isolated database with `db:seed` and run a real worker. Example
+    import files live in `erp-api/test/fixtures/employee-import/` (`contoh-impor.xlsx` and `.csv`), and
+    `test/support/zip.ts` builds ZIP archives, including ZIP bombs, for the ZIP guard tests.
 - **RLS guard:** the global guard test is `test/integration/rls-guard.int.spec.ts`. It also enforces the
   policy names.
 - **HTTP tests with a database** live in `test/integration/api/`.

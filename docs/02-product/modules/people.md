@@ -312,6 +312,17 @@ This feature adds the person's own overview of those companies and a default com
     then the picker;
   - the company switcher gets a "Perusahaan saya" link.
 
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #26.
+  - **Response shape:** `GET /me/companies` returns `{ data: [{ company, roles, isDefault, employment,
+    endedEmployments }] }`. `roles` matches `/me`, so it includes `employee`.
+  - **Default company:** `defaultCompanyId` is a top-level field on the `/me` response, not inside
+    `user`.
+  - **Openable companies:** the set of companies a user can open now lives in one service,
+    `OpenableCompanies` (org core). `/me`, My companies, the default-company check and file access all
+    use it.
+  - **Audit:** reading the summaries writes no daily tenant-access audit entry.
+
 ### Open questions
 - None.
 
@@ -419,6 +430,17 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
   - "Tim saya" is shown to members with an active employment and has an empty state for people with no
     reports.
 - **Photos:** cards and profiles use `avatarUrl` (PPL-05) and fall back to initials.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #28. erp-api #29 gives the implicit `employee` role `org.department.read`
+  for the department filter.
+  - **The visibility rule** is the pure function in `src/people/directory/visibility.ts`. The manager
+    chain is a recursive CTE limited to 10 levels.
+  - **Permission for my team:** `GET /me/team` is guarded by `people.directory.read`, not session-only.
+  - **Hidden fields:** a hidden phone is an absent key, and hidden employment fields come back as
+    `employment: null`.
+  - **Seed:** the DF seed already had a three-level chain (Andi → Siti → Budi, with Dewi under Andi), so
+    it did not change.
 
 ### Open questions
 - Resolved 2026-12-03: the phone is hidden in the directory until the person turns it on (PPL-05).
@@ -560,6 +582,25 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 - **Cleanup:** the daily job deletes imports and their rows older than 30 days and soft-deletes their
   files.
 
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #30 with the libraries from
+  [ADR 0011](../../adr/0011-spreadsheet-import-libraries.md).
+- **Queue:** `people-imports`.
+  - The commit job runs as the HR user who confirmed. That user is `created_by` and the audit actor,
+    with `metadata.importId` on each entry.
+  - The jobs retry when they run before the request that queued them has committed.
+- **Beyond the spec:**
+  - extra columns for the format, headers, per-status counts, the error code and detail, and the
+    confirmation;
+  - `linked_account` on rows;
+  - `GET /employee-imports` (a list);
+  - semicolon-separated CSV files;
+  - Excel serial dates, and numeric phones that lost their leading zero are repaired;
+  - the audit actions `validate`, `complete`, `fail` and `purge`.
+- **Example files:** `erp-api/test/fixtures/employee-import/contoh-impor.xlsx` and `.csv`.
+- **Template example row:** it is imported if HR leaves it in, so the "Petunjuk" sheet tells HR to
+  delete it.
+
 ### Open questions
 - Resolved 2026-12-03: the import only adds new employees and never updates existing ones in the MVP.
 
@@ -651,6 +692,17 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
   - IAM-04 adds `/account/sessions`, and PPL-02 adds `/account/companies`.
   
   On desktop all of them share one settings layout with a section menu.
+
+### Implementation notes (2026-12-03)
+- **API:** built in erp-api #25.
+  - **The user object:** the `/me` user is a new `MeUser` component, which is `UserSummary` plus `phone`
+    and `showPhoneInDirectory`. Login and activation still return `UserSummary`, now with a real
+    `avatarUrl`.
+  - **Photo errors:** an unusable `avatarFileId` returns `422 FILE_NOT_FOUND`, the code logos use.
+  - **Audit:** a patch that changes nothing writes no audit entry.
+  - **Shared rules:** the name and phone rules moved to `src/iam/users/person-data.ts`, and the people
+    module imports them.
+  - **Employee records** now carry `person.avatarUrl` on the list and detail.
 
 ### Open questions
 - None.
