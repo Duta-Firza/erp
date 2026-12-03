@@ -515,6 +515,9 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 | View the tree | `org.department.read` | company |
 | Create, update, move, archive, restore | `org.department.manage` | company |
 
+The implicit `employee` role can read the tree (`org.department.read`) since 2026-12-03, so the directory
+(PPL-03) can offer a department filter. Department names are already public to members there.
+
 ### API
 | Method | Path | Purpose |
 |---|---|---|

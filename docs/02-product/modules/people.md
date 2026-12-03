@@ -392,6 +392,9 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 ### Clarifications (2026-12-03)
 - **Who sees the directory:** every member sees the public fields, through `people.directory.read`,
   which is mapped to `employee`, `company_admin` and `hr_admin`.
+- **The department filter** lists the company's departments from `GET /departments`, so the implicit
+  `employee` role also gets `org.department.read` (decided 2026-12-03, during the build). Department
+  names and paths are already public to members in the directory.
 - **The phone** is shown only when `users.show_phone_in_directory` is on (PPL-05, built first).
 - **Work email** is the person's login email (`users.email`). There is no separate work email in the
   MVP.

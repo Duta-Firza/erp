@@ -264,7 +264,8 @@ companies.
   Role mapping for these (PPL-01):
   - `company_admin` has all of them;
   - `hr_admin` has the `.read` codes, `org.position.manage` and `people.employee.manage`;
-  - the implicit `employee` role has `org.work_location.read` and `org.company_settings.read`.
+  - the implicit `employee` role has `org.work_location.read`, `org.company_settings.read`,
+    `org.department.read` (added for PPL-03) and `people.directory.read` (PPL-03).
 
 - **System roles:**
 
