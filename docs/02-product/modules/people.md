@@ -600,6 +600,15 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 - **Example files:** `erp-api/test/fixtures/employee-import/contoh-impor.xlsx` and `.csv`.
 - **Template example row:** it is imported if HR leaves it in, so the "Petunjuk" sheet tells HR to
   delete it.
+- **Follow-ups in erp-api #31:**
+  - **Error report text:** the `kesalahan` column is readable text in the downloader's language
+    (`users.locale`), for example `Kode departemen: Tidak ada departemen dengan kode ini.`
+    - It comes from typed `id` and `en` dictionaries, and a test fails on a missing translation.
+    - The rows endpoint stays codes-only.
+  - **Stalled imports:** an import that is `validating` or `importing` with no progress for 30 minutes is
+    marked `failed` with `IMPORT_STALLED` when it is read or when a new import starts. The failure is
+    audited, with the system as actor.
+  - **Seed:** Siti Rahayu (DF) shows her phone in the directory, as a local example for PPL-03.
 
 ### Open questions
 - Resolved 2026-12-03: the import only adds new employees and never updates existing ones in the MVP.
