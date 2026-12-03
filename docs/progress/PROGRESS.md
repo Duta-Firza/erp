@@ -14,7 +14,7 @@ submodule, or `—` when the submodule is not involved.
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
 | 1 — Platform core | 21 | 20 | in progress |
-| 2 — Attendance | 13 | 0 | not started |
+| 2 — Attendance | 13 | 0 | in progress |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
 
@@ -62,10 +62,10 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| ATT-01 | Holiday calendar | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-01--holiday-calendar) | Draft; group calendar plus company holidays and observance |
-| ATT-02 | Work schedules | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | Draft; fixed and flexible, default schedule synced with the work week |
-| ATT-03 | Attendance policy | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | Draft |
-| ATT-04 | Clock in / clock out | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | Draft; consent, idempotent events, location retention job |
+| ATT-01 | Holiday calendar | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-01--holiday-calendar) | Spec approved 2026-12-03; group calendar plus company holidays and observance |
+| ATT-02 | Work schedules | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | Spec approved 2026-12-03; fixed and flexible, default schedule synced with the work week |
+| ATT-03 | Attendance policy | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | Spec approved 2026-12-03 |
+| ATT-04 | Clock in / clock out | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | Spec approved 2026-12-03; consent, idempotent events, location retention job |
 | ATT-05 | Reverse geocoding | todo | todo | — | — | Choose geocoding provider |
 | ATT-06 | Offline clock queue | todo | todo | todo | — | |
 | ATT-07 | Daily attendance computation | todo | todo | — | — | |

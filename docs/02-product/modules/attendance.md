@@ -126,8 +126,10 @@ Each `days` entry looks like this:
 | `anonymized_at` | `timestamptz` null | Set by the retention job |
 | `created_by`, `created_at` | | |
 
-`erp_app` has no `DELETE` on `attendance_events`. `UPDATE` is granted only on the address, anonymization
-and coordinate columns, so a clock event cannot be rewritten. Corrections come as new records (ATT-12).
+`erp_app` has no `DELETE` on `attendance_events`. `UPDATE` is granted only on the columns that
+anonymization and geocoding change, so a clock event cannot be rewritten. Those columns are
+`latitude`, `longitude`, `accuracy_m`, `distance_m`, `device`, `address`, `address_resolved_at` and
+`anonymized_at`. Corrections come as new records (ATT-12).
 
 Indexes:
 - `(company_id, employee_id, occurred_at)`;
@@ -139,7 +141,7 @@ Indexes:
 
 ## ATT-01 — Holiday calendar
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As the Group Super Admin, I want to keep one calendar of national holidays and collective leave
@@ -235,18 +237,32 @@ no separate page.
 - E2E: the super admin adds a range of collective leave; a Company Admin switches one date off and adds
   a company holiday; responsive checks.
 
+### Clarifications (2026-12-03)
+- **A range is all or nothing.** If any date in it is a duplicate, the request fails with
+  `HOLIDAY_DUPLICATE` and `meta.dates` lists the clashing dates.
+- **`year` defaults** to the current year in the company timezone (the group timezone for
+  `/group/holidays`).
+- **Group rows** are written in the group context. Updates and archiving of group rows use a group
+  update policy limited to `company_id IS NULL`; company contexts never write them.
+- **Navigation:**
+  - "Hari libur nasional" sits in the group navigation for holders of
+    `attendance.national_holiday.manage`;
+  - "Hari libur" sits under Administrasi, following the navigation rule of 2026-12-03.
+- **The calendar resolver** (`isObservedHoliday(companyId, date)` and the year view) is a shared
+  service, so that ATT-04 and later ATT-07 and LEV-04 use the same logic.
+- **Recomputing past days** is a no-op until ATT-07 exists.
+
 ### Open questions
-- Who enters the official national holidays and collective leave each year? Default: the Group Super
-  Admin, from the official decree. The code ships no list, and the dev seed has samples only.
-- Do we need holidays for one location or region only? Default: no in the MVP. Company holidays apply
-  to the whole company.
-- Is collective leave a day off by default? Default: yes, and each company can switch any date off.
+- None. The owner approved the defaults on 2026-12-03:
+  - the Group Super Admin enters the official dates each year, and the dev seed has samples only;
+  - there are no location or regional holidays in the MVP;
+  - collective leave is a day off by default, switchable per date per company.
 
 ---
 
 ## ATT-02 — Work schedules
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want to define the schedules we use (office hours, flexible hours, a field schedule),
@@ -332,7 +348,8 @@ no separate page.
 
 ### Audit
 - `work_schedule` · `create`, `update` (diff), `archive`, `restore`, `make_default`.
-- `employee_schedule` · `assign` (one entry per employee, with the bulk request ID in `metadata`), `end`.
+- `employee_schedule` · `assign` (one entry per employee, with the bulk request ID in `metadata`), `end`,
+  `cancel` (a future assignment replaced by a new one).
 - `company_settings` · `update` when the work week changes through the default schedule.
 
 ### Tests
@@ -349,17 +366,41 @@ no separate page.
 - E2E: HR creates a flexible schedule, assigns it to two employees from next Monday, and sees it on
   the employee detail; responsive checks.
 
+### Clarifications (2026-12-03)
+- **A new assignment replaces everything from its date on:**
+  - the assignment covering `effectiveFrom` ends the day before;
+  - assignments that start on or after it are deleted, because they never applied, and audited as
+    `employee_schedule` · `cancel`.
+  
+  The new assignment is open-ended.
+- **Bulk failures:**
+  - `SCHEDULE_BEFORE_JOIN` for a date before the join date;
+  - `EMPLOYMENT_ENDED` for an employment that ends before the date;
+  - `EMPLOYEE_NOT_FOUND` for an ID outside the company.
+  
+  Each failed employee is skipped, and the others are assigned.
+- **Ending an assignment** needs `effectiveTo` on or after its `effectiveFrom` (`422`
+  `SCHEDULE_END_INVALID`).
+- **Work week sync:**
+  - when the work week adds a day to a `fixed` default schedule, the new day copies the times of the
+    first working day;
+  - for a `flexible` default, it copies the first working day's required minutes and latest start.
+  
+  "Jadikan default" also sets the work week to the new default's working days.
+- **The schedule resolver** (`scheduleFor(employeeId, date)`) and the lateness thresholds are a shared
+  service, reused by ATT-04 and ATT-07.
+- **Archived schedules** cannot be assigned (`SCHEDULE_ARCHIVED`).
+
 ### Open questions
-- Should overnight schedules (for example 22:00–06:00 for security staff) be in the MVP? Default: no.
-  They come with shift rostering later.
-- What are the default schedule's hours? Default: 08:00–17:00, a 60-minute break and no grace period.
-  HR can change all of them.
+- None. The owner approved the defaults on 2026-12-03:
+  - no overnight schedules in the MVP;
+  - the default schedule runs 08:00–17:00 with a 60-minute break and no grace period.
 
 ---
 
 ## ATT-03 — Attendance policy
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a Company Admin or HR Admin, I want to set how strict attendance is about location, GPS accuracy
@@ -430,18 +471,23 @@ no separate page.
 - HTTP: the permission matrix; `LOCATION_MODE_NOT_AVAILABLE`.
 - E2E: an admin turns on "catatan wajib" and switches arrangements; responsive checks.
 
+### Clarifications (2026-12-03)
+- **`clockInEarlyMinutes: null`** means there is no limit. The settings form shows it as a "Tanpa
+  batas" switch.
+- **New companies** get the policy row in the same transaction as the company (ORG-02), like
+  `company_settings`.
+
 ### Open questions
-- How long are coordinates kept? Default: 365 days. The daily attendance status is kept without limit.
-- Is a clock-in that is too early refused or only flagged? Default: refused, with the time it opens.
-  Admins can turn the limit off.
-- Whose clock events are flagged outside a work location? Default: `office` only, not hybrid, remote
-  or field staff.
+- None. The owner approved the defaults on 2026-12-03:
+  - coordinates are kept for 365 days, and the daily status without limit;
+  - a clock-in that is too early is refused, and admins can turn the limit off;
+  - only `office` employees are flagged outside a work location.
 
 ---
 
 ## ATT-04 — Clock in / clock out
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to clock in and out with one tap from my phone's home screen, so that
@@ -591,11 +637,25 @@ no separate page.
   - denied permission;
   - responsive checks at 360, 768 and 1280 px.
 
+### Clarifications (2026-12-03)
+- **The daily event limit** counts events per attendance day.
+- **Concurrency:** clock events of one employee are serialized by locking the employee row
+  (`SELECT … FOR UPDATE`) inside the tenant transaction. Two taps with different keys therefore
+  produce one event and one `ALREADY_CLOCKED_IN`.
+- **`CLOCK_IN_TOO_EARLY`** applies only on days the employee is expected to work under a `fixed`
+  schedule. `opensAt` is an ISO timestamp.
+- **`/me/attendance/today` for a member without an active employment** returns `403`
+  `NOT_AN_EMPLOYEE`. The web app then hides the Today card instead of showing an error.
+- **The anonymization job** is an hourly repeatable job. Each run handles the companies whose local
+  hour is 02, and processes in batches. Running it twice changes nothing.
+- **Seed:**
+  - the dev seed gives DF employees a consent and a few clock events from past days, so that later
+    views have data;
+  - Siti Rahayu has no event today, so the clock-in flow can be tried.
+- **Geolocation** uses `enableHighAccuracy: true`, `timeout: 15000` and `maximumAge: 0`.
+
 ### Open questions
-- Which timezone is an employee's attendance timezone? Default: their assigned work location's
-  timezone, else the company timezone, for every clock event of the day. This refines ORG-04's note
-  that a matched location's timezone drives the local date. The matched location is still stored.
-- Does a person employed by two companies clock in separately in each? Default: yes, in the active
-  company.
-- Are several clock-in/clock-out pairs per day allowed? Default: yes, up to 20 events, using the first
-  in and the last out for the day.
+- None. The owner approved the defaults on 2026-12-03:
+  - the attendance timezone is the assigned work location's, else the company's; this refines ORG-04;
+  - a person in two companies clocks in separately in each, in the active company;
+  - several in/out pairs per day are allowed, up to 20 events.

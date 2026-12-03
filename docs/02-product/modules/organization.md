@@ -434,8 +434,10 @@ composite `(company_id, id)` key, so a row can only point at rows of its own com
 
 ### Business rules and edge cases
 - Address is free text. Address search and geocoding come with ATT-05.
-- A location's timezone drives the local date of clock-ins that match it (ATT-04). It defaults to the
-  company timezone.
+- A location's timezone defaults to the company timezone. The location assigned to an employee
+  (`employees.work_location_id`) sets their attendance timezone, which dates every clock event
+  (ATT-04, refined on 2026-12-03). The matched location of an event is stored but does not change its
+  date.
 - Overlapping circles are allowed. Attendance picks the nearest location.
 - Map tiles come from OpenStreetMap (display and picking only, per frontend-architecture.md). The map
   degrades gracefully when offline: the coordinate fields still work.

@@ -46,12 +46,28 @@ Tenant-scoped tables:
 
 ## Phase 2 — attendance
 
-- `holidays`: company_id nullable (NULL means a national holiday), date, name, type
-- `work_schedules`: name, type (fixed / flexible), days jsonb (per weekday: working?, start, end), grace_minutes, min_work_minutes
-- `employee_schedules`: employee_id, schedule_id, effective_from, effective_to
-- `attendance_policies`: one per company. Holds accuracy_threshold_m, location_mode (record / flag / enforce), clock-in window, allow_offline and retention_days.
-- `attendance_events`: employee_id, kind (in / out), occurred_at (device), received_at (server), latitude, longitude, accuracy_m, address, nearest_location_id, distance_m, within_location, source (online / offline / native), device_info, note, idempotency_key (unique per employee)
-- `attendance_days`: employee_id, local_date, schedule snapshot, first_in_at, last_out_at, worked_minutes, late_minutes, early_out_minutes, status. Recomputed from events, leave and holidays.
+The agreed columns, constraints and grants are in the
+[attendance spec](../02-product/modules/attendance.md#shared-data-model).
+- `holidays` (ATT-01): a mixed table. `company_id` is null for the group calendar. Columns: date, name,
+  type (`national`, `collective_leave`, `company`), archived_at.
+- `holiday_exclusions` (ATT-01): a company's exclusion of a group holiday, with a reason.
+- `work_schedules` (ATT-02): code, name, type (fixed / flexible), days jsonb per ISO weekday,
+  break_minutes, late_grace_minutes, early_out_grace_minutes, is_default, archived_at.
+- `employee_schedules` (ATT-02): employee_id, schedule_id, effective_from, effective_to. A `btree_gist`
+  exclusion constraint prevents overlaps.
+- `attendance_policies` (ATT-03): one per company, with the location, timing, offline and retention
+  settings.
+- `attendance_consents` (ATT-04): employee_id, version, accepted_at.
+- `attendance_events` (ATT-04): append-only. Columns:
+  - employee_id, kind (in / out);
+  - occurred_at (server time), device_time, local_date, timezone;
+  - latitude, longitude, accuracy_m;
+  - nearest_location_id, distance_m, within_location;
+  - flags, source, note, device, address;
+  - idempotency_key and request_hash, unique per employee;
+  - anonymized_at.
+- `attendance_days` (ATT-07): employee_id, local_date, schedule snapshot, first_in_at, last_out_at,
+  worked_minutes, late_minutes, early_out_minutes, status. Recomputed from events, leave and holidays.
 
 ## Phase 3 — leave, approvals, notifications
 
