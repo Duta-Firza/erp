@@ -721,6 +721,58 @@ InstallGuideSheet.
 - Full stack: a real push to a Chromium profile in a local run, and the ATT-11 reminder as an in-app
   notification and an email.
 
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #46 (migrations `0043` and `0044`).
+  - **RLS on `notifications`:**
+    - `self_read`;
+    - `self_update`, a new policy name: `erp_app` may update only `read_at`;
+    - `tenant_or_group_insert`;
+    - `group_purge`, a new policy name for `DELETE` in the group context;
+    - `group_read`, because PostgreSQL needs `SELECT` for the purge's `DELETE … WHERE`.
+
+    The RLS guard test knows both new names.
+  - **Types without an in-app entry,** such as `approval.reminder`, are stored with `in_app = false`.
+    They are kept for delivery and dedupe only, and are never listed or counted.
+  - **Push delivery:**
+    - the request goes out with `fetch` and does not follow redirects;
+    - the endpoint host must be in `WEB_PUSH_ALLOWED_HOSTS`;
+    - `notification.push` tries 5 times, with backoff from 1 minute that honours `Retry-After`;
+    - `404`, `410` and `403` delete the subscription;
+    - subscriptions of ended sessions are skipped and deleted;
+    - a person can have at most 10 devices, and 5 test pushes per hour (`429` `RATE_LIMITED`);
+    - `WEB_PUSH_SUBJECT` defaults to the `MAIL_FROM` address;
+    - `pnpm cli push:vapid-keys` prints a key pair. Without keys, push is off (`409` `PUSH_DISABLED`).
+  - **Other error codes:**
+    - `PUSH_ENDPOINT_NOT_ALLOWED` (`422`);
+    - `NOTIFICATION_TYPE_UNKNOWN` (`422`).
+  - **The purge** runs daily at 03:30 WIB on the `notifications` queue. It removes notifications older
+    than 180 days and is audited once per run.
+  - **ATT-11** now sends `attendance.clock_out_reminder` through `notify`:
+    - in-app, push and email, with a 4-hour TTL and a per-day `dedupeKey`;
+    - the email keeps the `attendance_clock_out_reminder` template;
+    - the push and the public in-app text name no place.
+  - **Seed:** two sample clock-out reminders in DF, for Rina Wijaya and Andi Pratama.
+- **Web:** built in erp-web #40 (the service worker) and #41.
+  - **The service worker** uses `injectManifest` with `src/sw.ts`.
+    - The push logic is in `src/sw/push.ts` as plain functions with unit tests.
+    - `tsconfig.sw.json` type-checks the worker against the `WebWorker` library.
+    - A payload the worker cannot read still shows a notification, because Safari stops delivering to
+      sites that receive a push without one.
+  - **The bell on tablet and desktop** sits in a new content header of the shell
+    (`AppShell.headerActions`). The header scrolls with the page, because many side panels stick to the
+    top of the viewport.
+  - **"Tandai semua dibaca"** is in the page header of `/notifications`, not in a top bar menu.
+  - **The app icon badge** is set only when the app runs standalone. It shows only on installed apps
+    anyway, and headless Chromium crashes on `setAppBadge`.
+  - **Notifications about another company** carry its code, so opening one switches the company.
+  - **Push on the device:**
+    - a daily check at start re-subscribes after a key rotation;
+    - signing out unsubscribes in the browser;
+    - the push prompt card is on Home and at the top of "Menunggu" in the approvals inbox.
+  - **E2E:** pushes are delivered through the DevTools protocol (`ServiceWorker.deliverPushMessage`).
+    Headless Chromium never grants the notification permission, so the notification itself is covered
+    by unit tests.
+
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
 as the record of those decisions.

@@ -65,6 +65,28 @@ shape:
     changes. Attendance registers on it to recompute the affected days.
   - `DirectoryReader.cardsFor()` (ATT-09): the people directory's person cards, read by attendance for
     team views.
+  - `EmploymentChanges.reportingChanged()` and `ended()` (APR-01): further people hooks. Approvals
+    registers on them to re-resolve steps when a manager changes, and to cancel the requests of a person
+    who leaves. Leave registers on the date changes to recount its days (LEV-05).
+  - `CompanyRoleChanges.rolesChanged()` and `UserAccountChanges.userDisabled()` (APR-01): IAM hooks.
+    Approvals registers on them to re-resolve role steps and to move steps away from disabled
+    approvers.
+  - `CompanyCapabilities` (APR-02): an IAM port that adds flags to the `/me` companies. Approvals
+    registers `canApprove` on it.
+  - `ApprovalEngine` and `ApprovalHandlerRegistry` (APR-01): the approvals port that request modules
+    call, and the registry where they register their handlers. Approvals never imports a request
+    module.
+  - `NotificationTypes` and `NotificationService` (PLT-04): the platform registry where each module
+    registers its notification types, and the service it calls to notify people.
+  - `WorkingCalendar` and `WorkCalendarChanges` (LEV-04, ATT-13): an attendance port that answers
+    which dates an employee works, and an attendance hook that fires in the same transaction when
+    holidays, schedule assignments or schedule days change. Leave reads the first and registers on the
+    second.
+  - `LeaveDays` (ATT-13): an attendance port for approved leave days. Leave implements it in
+    `LeaveAttendanceDays`. Without a registered source it returns nothing, so attendance never depends on
+    leave.
+  - `LeaveFacts` (LEV-01): a port inside leave. The ledger and requests fill in the usage counts and
+    locks that the types and settings show.
 
 ## Alternatives considered
 

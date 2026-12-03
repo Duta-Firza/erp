@@ -167,7 +167,9 @@ Rules of the contract:
   them after the commit (see APR-01). Request modules may send their own types through
   `NotificationService.notify`.
 - **Tests.** The engine's own tests use a test-only request type, `test_request`, registered by a test
-  handler.
+  handler. The request type check in the database and the `ApprovalRequestType` enum in the OpenAPI
+  spec include it, but no handler registers it outside the tests, so `GET /approval-request-types` never
+  lists it.
 
 ## Shared data model
 
@@ -447,7 +449,8 @@ Request tables (`leave_requests`, `attendance_corrections`, …) keep their own 
   else gets `404`.
 - **Error codes:**
   - `APPROVAL_ALREADY_DECIDED` (`409`): the instance or the step is no longer pending. The problem
-    body adds `status`, `decidedBy` (`{ fullName }`, when a person decided) and `decidedAt`;
+    body adds `approvalStatus` (not `status`, which problem+json keeps for the HTTP status), `decidedBy`
+    (`{ fullName }`, when a person decided) and `decidedAt`;
   - `APPROVAL_NOT_APPROVER` (`403`): the caller may see the instance but cannot decide that step;
   - `APPROVAL_NOT_REQUESTER` (`403`): someone other than the requester tried the generic withdraw;
   - `APPROVAL_PENDING_EXISTS` (`409`): from `submit`, see the contract;
@@ -550,6 +553,36 @@ Example copy:
     Siti then the HR Admins;
   - the step sheet on a phone;
   - responsive checks.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #47 (migrations `0045` and `0046`).
+  - **The engine** lives in `src/approvals/engine/`. `contract.ts` holds the contract block as written,
+    `step-resolution.ts` holds the step resolution as a pure function, and `ApprovalEngineService` does
+    the rest.
+  - **Decisions:** the first one wins. The engine locks the instance with `SELECT … FOR UPDATE` before
+    any handler runs.
+  - **Grants:** `erp_app` has no `DELETE` on instances and assignees, and no `UPDATE` or `DELETE` on
+    `approval_actions`.
+  - **Hooks** (ADR 0010 style):
+    - people: `EmploymentChanges.reportingChanged(companyId, change)` and
+      `ended(companyId, employeeId)`;
+    - IAM: `CompanyRoleChanges.rolesChanged(companyId, userId)` and
+      `UserAccountChanges.userDisabled(userId)`.
+  - **`APPROVAL_ALREADY_DECIDED`** carries `approvalStatus` rather than `status` (see the error codes
+    above).
+  - **Jobs** on the `approvals` queue:
+    - `approvals.remind`, hourly for local 08:00;
+    - `approvals.assignees.verify`, hourly for local 01:00;
+    - `approvals.user.disabled`, queued after the commit that disables an account.
+  - **Seed:** DF's `leave_request` flow is the direct manager, then the HR Admin.
+- **Web:** built in erp-web #42.
+  - **The approval detail** (`/$company/approvals/$instanceId`) is built here, because its endpoints
+    are APR-01. `ApprovalTimeline` is exported for the request modules' pages.
+  - **Reassignment** picks among active employees with the employee picker. Members who only hold a
+    company role cannot be picked in the UI, although the API accepts them.
+  - **"Coba alur"** shows below the steps on phones and tablets, and in a sticky side panel on desktop.
+  - **A decision someone made first** shows "Pengajuan ini sudah disetujui oleh … pada …" from the
+    problem's `approvalStatus`, `decidedBy` and `decidedAt`. Decisions are disabled offline.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -745,6 +778,26 @@ pages), and a count badge on BottomTabBar items and sidebar links.
   - Budi sees his request as "Menunggu persetujuan Andi Pratama" in "Pengajuan" and withdraws another;
   - Rina, in DF, sees a count next to DF18 in the switcher;
   - responsive and axe checks on every new route.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #48. It has no migrations.
+  - **Bulk approval** runs each item in its own tenant transaction. `@OwnTransactions()` keeps the
+    request out of the usual single tenant transaction.
+  - **Refusal details:** engine refusals carry a translated `detail`, and a module refusal keeps its own
+    problem `detail`.
+  - **`canApprove`** reaches `/me` through a new IAM port, `CompanyCapabilities` (ADR 0010 style).
+  - **Cards:** one `describe` call per request type and page, in the viewer's language and relation.
+  - **`GET /me/approvals/summary`** runs in the self context (`self_read` on `approval_assignees`). It
+    lists only companies the user can open.
+- **Web:** built in erp-web #43.
+  - **"Pengajuan"** shows only for members with an active employment, as the spec says, so a Group
+    Super Admin no longer sees it. The shell e2e tests sign in as Siti for that reason.
+  - **"Persetujuan"** shows when `/me` says `canApprove`. This replaces the earlier role heuristic.
+  - **Layout:**
+    - tablets get a list/detail split (`?instance=`);
+    - desktops get a table with a checkbox column and the detail in a side panel.
+  - **The company switcher** shows the waiting count next to each other company.
+  - **The "Ajukan" sheet** offers "Cuti" and "Koreksi absensi".
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed

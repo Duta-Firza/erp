@@ -6,7 +6,7 @@ Live status of every feature. Update it at the end of every session. Statuses:
 submodule, or `—` when the submodule is not involved.
 
 **Current phase:** Phase 3 — Leave and approvals (specs approved 2026-12-03, build in progress). Phase 2 attendance is done; OPS-01 to OPS-03 are deferred while the project is in local development
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 ## Summary
 
@@ -80,19 +80,19 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| APR-01 | Approval engine | in-progress | in-progress | in-progress | [spec](../02-product/modules/approvals.md#apr-01--approval-engine) | Spec approved 2026-12-03 |
-| APR-02 | Approvals inbox | in-progress | in-progress | in-progress | [spec](../02-product/modules/approvals.md#apr-02--approvals-inbox) | Spec approved 2026-12-03 |
-| LEV-01 | Leave types | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-01--leave-types) | Spec approved 2026-12-03; statutory defaults from UU 27/2026, to be verified with HR |
-| LEV-02 | Leave policies | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-02--leave-policies) | Spec approved 2026-12-03 |
-| LEV-03 | Leave balance ledger | in-progress | in-progress | — | [spec](../02-product/modules/leave.md#lev-03--leave-balance-ledger) | Spec approved 2026-12-03 |
-| LEV-04 | Leave request | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-04--leave-request) | Spec approved 2026-12-03 |
-| LEV-05 | Leave request lifecycle | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-05--leave-request-lifecycle) | Spec approved 2026-12-03 |
+| APR-01 | Approval engine | in-progress | done | done | [spec](../02-product/modules/approvals.md#apr-01--approval-engine) | Spec approved 2026-12-03; erp-api#47; erp-web#42 (flows, "Coba alur", approval detail) |
+| APR-02 | Approvals inbox | in-progress | done | done | [spec](../02-product/modules/approvals.md#apr-02--approvals-inbox) | Spec approved 2026-12-03; erp-api#48; erp-web#43 (inbox, bulk approval, "Pengajuan") |
+| LEV-01 | Leave types | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-01--leave-types) | Spec approved 2026-12-03; erp-api#49; erp-web#44; statutory defaults from UU 27/2026, to be verified with HR |
+| LEV-02 | Leave policies | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-02--leave-policies) | Spec approved 2026-12-03; erp-api#49; erp-web#44 |
+| LEV-03 | Leave balance ledger | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-03--leave-balance-ledger) | Spec approved 2026-12-03; erp-api#50; erp-web#44 (ledger list, reconciliation page) |
+| LEV-04 | Leave request | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-04--leave-request) | Spec approved 2026-12-03; erp-api#51; erp-web#44 |
+| LEV-05 | Leave request lifecycle | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-05--leave-request-lifecycle) | Spec approved 2026-12-03; erp-api#51; erp-web#44 |
 | LEV-06 | My leave | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-06--my-leave) | Spec approved 2026-12-03 |
 | LEV-07 | Team leave calendar | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-07--team-leave-calendar) | Spec approved 2026-12-03 |
 | LEV-08 | HR leave administration | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-08--hr-leave-administration) | Spec approved 2026-12-03 |
 | ATT-12 | Attendance correction request | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-12--attendance-correction-request) | Spec approved 2026-12-03 |
-| ATT-13 | Leave and attendance integration | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | Spec approved 2026-12-03 |
-| PLT-04 | Notifications | in-progress | in-progress | in-progress | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | Spec approved 2026-12-03; Web Push needs ADR 0013 |
+| ATT-13 | Leave and attendance integration | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | Spec approved 2026-12-03; erp-api#51 (calendar port and hook), #52 |
+| PLT-04 | Notifications | in-progress | done | done | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | Spec approved 2026-12-03; erp-api#46; erp-web#40 (service worker), #41; ADR 0013 |
 
 ## Phase 4 — Rollout and hardening
 

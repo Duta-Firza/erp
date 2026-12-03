@@ -49,9 +49,19 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
   - `GEOCODER_RATE_PER_SECOND`, default 2.
   
   Without a provider (`none`, the development default), addresses stay empty.
+- Web Push (PLT-04, [ADR 0013](../adr/0013-web-push-notifications.md)):
+  - `WEB_PUSH_VAPID_PUBLIC_KEY` and `WEB_PUSH_VAPID_PRIVATE_KEY` (a secret). Generate a pair with
+    `node dist/cli/main.js push:vapid-keys`. Keep the pair stable: a new pair makes every browser
+    subscribe again;
+  - `WEB_PUSH_SUBJECT`, which defaults to the `MAIL_FROM` address;
+  - `WEB_PUSH_ALLOWED_HOSTS`, the push service hosts the worker may call.
+
+  Without keys, push is off and the app hides it. Development runs without keys, and throwaway keys are
+  never committed.
 - Optional tuning: `SESSION_IDLE_DAYS`, `SESSION_MAX_DAYS`, `LOGIN_*`.
-- **Always run the worker.** It sends every email and runs the daily jobs: session purge, password
-  reset requests, token purge, invitation expiry, employment closing and file cleanup.
+- **Always run the worker.** It sends every email and push and runs the scheduled jobs: session purge,
+  password reset requests, token purge, invitation expiry, employment closing, file cleanup, the
+  attendance jobs, the notification purge, approval reminders, and leave accrual and reconciliation.
 - On every deploy, after migrations: `node dist/cli/main.js storage:setup` (idempotent; applies the
   bucket CORS rule for `APP_ORIGIN`).
 - First install, after migrations:

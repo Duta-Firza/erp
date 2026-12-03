@@ -43,9 +43,20 @@
     - `attendance-geocode` (ATT-05): `attendance.geocode`, rate-limited, with 5 attempts and backoff
       from 2 minutes, plus `attendance.geocode.sweep` hourly, for the companies whose local hour
       is 03.
+  - Phase 3 adds three queues:
+    - `notifications` (PLT-04): `notification.deliver`, `notification.push` (5 attempts, backoff from
+      1 minute that honours `Retry-After`) and `notifications.purge` daily at 03:30 WIB;
+    - `approvals` (APR-01): `approvals.remind` hourly for local 08:00, `approvals.assignees.verify`
+      hourly for local 01:00, and `approvals.user.disabled`;
+    - `leave` (LEV-03 to LEV-05): `leave.accrual.tick` hourly for local 00:00, `leave.expiry.warn`
+      hourly for local 08:00, `leave.reconcile` hourly for local 03:00 or on demand, and
+      `leave.requests.recount`.
   - The API produces jobs on `email`, `iam` and `people-imports`. Daily jobs are scheduled by the
     worker. The worker also uses Redis directly, for the invitation rate limit when an import sends
     invitations.
+- **Web Push** (PLT-04, [ADR 0013](../adr/0013-web-push-notifications.md)): the worker sends encrypted
+  pushes to the browsers' push services, only to hosts in `WEB_PUSH_ALLOWED_HOSTS`. Push is off
+  without VAPID keys, as in local development.
 - **Object storage** is S3-compatible (Garage locally, see
   [ADR 0008](../adr/0008-garage-object-storage.md)). The app uses the plain S3 API only, so it can move to
   Cloudflare R2 or GCS without code changes.

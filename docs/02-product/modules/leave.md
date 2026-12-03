@@ -125,7 +125,7 @@ through `CompanyLifecycle` for new ones. `GET` falls back to the defaults if the
 | Column | Type | Rules |
 |---|---|---|
 | `id`, `company_id` | `uuid` | |
-| `code` | `text` | 1–20 chars, `A–Z`, `0–9` and `_`. Unique per company |
+| `code` | `text` | 1–30 chars, `A–Z`, `0–9` and `_`. Unique per company. 30, not 20, because the template code `BEREAVEMENT_HOUSEHOLD` has 21 |
 | `name` | `text` | 2–80 chars. Company data, shown as entered in both languages |
 | `category` | `text` | `annual`, `sick`, `menstrual`, `maternity`, `miscarriage`, `paternity`, `special`, `long_rest`, `religious`, `unpaid`, `other`. Groups the type picker and reports |
 | `description` | `text` null | At most 500 chars. Shown under the type in the request form |
@@ -309,7 +309,7 @@ Runs older than 90 days are deleted.
 | `SPOUSE_MISCARRIAGE` | Pendampingan istri keguguran | paternity | yes | working days | none | 2 | no | 0 / 7 | optional | male | Pasal 124(2), 149(4); UU 4/2024 Pasal 6(2)(b) |
 | `MARRIAGE` | Menikah | special | yes | working days | none | 3 | no | 7 / 0 | optional | all | Pasal 149(2)(c),(4). Before: UU 13/2003 Pasal 93(4)(a) |
 | `CHILD_MARRIAGE` | Menikahkan anak | special | yes | working days | none | 2 | no | 7 / 0 | optional | all | Pasal 149(4). Before: UU 13/2003 Pasal 93(4)(b) |
-| `CHILD_RITE` | Khitanan atau baptis anak | special | yes | working days | none | 2 | no | 3 / 3 | optional | all | Pasal 149(4). Before: UU 13/2003 Pasal 93(4)(c),(d) |
+| `CHILD_RITE` | Khitanan atau baptis anak | special | yes | working days | none | 2 | no | 3 / 0 (LEV-02 refuses notice and backdating together) | optional | all | Pasal 149(4). Before: UU 13/2003 Pasal 93(4)(c),(d) |
 | `BEREAVEMENT` | Duka: suami/istri, orang tua, mertua, anak atau menantu | special | yes | working days | none | 2 | no | 0 / 7 | optional | all | Pasal 149(4). Before: UU 13/2003 Pasal 93(4)(f) |
 | `BEREAVEMENT_HOUSEHOLD` | Duka: anggota keluarga serumah | special | yes | working days | none | 1 | no | 0 / 7 | optional | all | Pasal 149(4). Before: UU 13/2003 Pasal 93(4)(g) |
 | `LONG_REST` | Istirahat panjang | long_rest | yes | calendar days | 30 days at every 5 years of service (milestone); carry-over without a limit, expiring after 12 months | 30 | no | 30 / 0 | none | permanent, contract, probation | Pasal 118(2)(c),(3),(4). Before: optional, UU 13/2003 Pasal 79(5) as amended; PP 35/2021 Pasal 35; MK 168/PUU-XXI/2023 |
@@ -389,6 +389,29 @@ legal basis in plain Indonesian, for example "Sesuai UU 27/2026 Pasal 149: menik
 - HTTP: the permission matrix; the error codes.
 - E2E: `df18.admin` reviews `ANNUAL` in DF, changes its carry-over, adds `PILGRIMAGE` back from a
   template after archiving it; responsive checks.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #49, together with LEV-02 (migrations `0047` and `0048`).
+  - **Codes** may have up to 30 characters, not 20, because the template code
+    `BEREAVEMENT_HOUSEHOLD` has 21.
+  - **The backfill** runs in the RLS migration:
+    - every existing company gets its settings row, with the migration date in its timezone as the start
+      date;
+    - every existing company gets one type and policy per template, audited as `leave_type · create`
+      with `templateCode` and the system as the actor;
+    - running it again creates nothing. A test runs the block twice and compares every value with the
+      templates in code.
+  - **New companies** get the same through `CompanyLifecycle` (`LeaveSetupService`), in their creation
+    transaction.
+  - **Usage counts and locks** (`pendingRequestCount`, `balanceHolderCount`, `basisLocked`,
+    `startDateLocked`) come from the `LeaveFacts` port. The ledger (LEV-03) and requests (LEV-04) fill it
+    in.
+- **Web:** built in erp-web #44.
+  - **The page title and nav label** are "Pengaturan cuti", so the sidebar never shows two "Cuti"
+    entries.
+  - **Type pages** are full pages at every width, with no list/detail split.
+  - **Hidden fields:** policy fields that do not apply are hidden, so a policy cannot become
+    inconsistent.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -562,6 +585,20 @@ Example help text: "Sisa cuti tahun ini yang melebihi batas akan hangus pada awa
 - HTTP: the permission matrix.
 - E2E: an HR Admin switches `SICK` to require a note from 3 days and sees the rule line change;
   responsive checks.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #49, with LEV-01.
+  - **`CHILD_RITE`** gets 3 days of notice and no backdating. The table said 3 / 3, but LEV-02 refuses
+    both on one type (`notice_and_backdate`), and every template must pass that validation.
+  - **Policy validation codes** (`VALIDATION_FAILED`):
+    - `entitlement_required`, `balance_required`, `milestone_required`;
+    - `period_limit_incomplete`, `notice_and_backdate`, `attachment_threshold_mode`.
+- **Web:** built in erp-web #44, with LEV-01.
+  - **Form sections:** the policy form has "Saldo", "Sisa cuti", "Pengajuan", "Lampiran" and "Yang
+    berhak".
+  - **Errors:** the API's policy errors show under their field.
+  - **Locks:** the general settings lock the leave year once balances exist, and the start date once
+    grants exist.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -746,6 +783,30 @@ as the record of those decisions.
   - tenant isolation for the ledger and the runs.
 - HTTP: the permission matrix; the CLI exit codes.
 - E2E: covered by LEV-06 and LEV-08.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #50 (migrations `0049` and `0050`).
+  - **Grants:** `erp_app` has only `SELECT` and `INSERT` on `leave_ledger`.
+  - **The accrual tick:**
+    - it handles 200 employees per transaction, under the employee lock;
+    - a pass repeats until nothing is written, so a missed year is caught up in one run;
+    - grants follow the policy's eligible employment types;
+    - it is audited once per company and run (`leave_ledger · accrue`).
+  - **Reconciliation issues** carry a `severity`, either `error` or `warning`.
+    - Grants whose leave year no longer matches the join date are warnings (`join_date_changed`).
+    - Every other mismatch is an error.
+    - Issues carry IDs only (`employeeId`, `leaveTypeId`), and the web resolves the names.
+  - **The CLI** `pnpm cli leave:reconcile [--company <code>]` exits with 1 when any error exists.
+  - **Request-side invariants** register with `registerCheck` in LEV-04 and LEV-05.
+  - **Seed:** DF employees get annual-leave opening balances (Andi 8, Siti 6, Budi 4, Dewi 9 and
+    Rina 10), then the tick runs.
+- **Web:** built in erp-web #44.
+  - **`LedgerList`** groups entries by month and shows a table on desktop. "Cuti saya" and the HR
+    employee page use it.
+  - **The reconciliation page** (`/$company/leave/manage/reconciliation`) is linked from "Pengaturan
+    cuti" until LEV-08 adds the "Kelola" area.
+  - **Company switch:** answers from `/me/attendance/*` and `/me/leave/*` are cleared, because they
+    depend on `X-Company-Id`.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -945,6 +1006,27 @@ Example texts:
   - sick leave of 2 days with a photo;
   - an overlap error;
   - responsive and axe checks.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #51, together with LEV-05 (migrations `0051` and `0052`).
+  - **Attendance pieces from ATT-13** are built here:
+    - `WorkingCalendar.days(companyId, employeeId, from, to)`;
+    - `WorkCalendarChanges.changed({ companyId, employeeIds | 'all', from, to })`, fired in the same
+      transaction by holiday changes, schedule assignments and edits of a schedule's days.
+  - **Overlaps:** a generated `slot int4range` and a `btree_gist` exclusion on
+    `(company_id, employee_id, date, slot) WHERE active` stop them. The answer is `409` `LEAVE_OVERLAP`
+    with `conflicts`.
+  - **Attachments:**
+    - `files_purpose` gains `request_attachment`;
+    - uploads need an active employment or `leave.request.manage`;
+    - `GET /files/{id}/url` refuses the purpose, so the file is reachable only through the request's
+      attachment endpoint.
+  - **Submissions** are idempotent with `Idempotency-Key` and a request hash. A replay answers `200`.
+- **Web:** built in erp-web #44.
+  - **The handover colleague** is picked from the directory (`people.directory.read`), because employees
+    lack `people.employee.read`.
+  - **Wide screens:** from 1024 px the form has two columns, with the summary sticky.
+  - **Retries:** one `Idempotency-Key` is used across retries of the same submission.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -1174,6 +1256,29 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
   - Budi asks to cancel an approved leave and Andi approves it in the inbox, after which the balance
     comes back;
   - responsive checks.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #51, with LEV-04.
+  - **Handlers:**
+    - `leave_request` re-checks the balance with the stored days, writes usage per leave year, queues
+      the attendance recompute after commit and sends `leave.handover.assigned`;
+    - `leave_cancellation` writes the net reversal per leave year.
+  - **Lock order:** the engine's instance lock first, then the employee row.
+  - **A refused approval** answers `409` `LEAVE_BALANCE_INSUFFICIENT`, with the detail in the
+    approver's language. The decision is rolled back.
+  - **`leave.requests.recount`** runs on the `leave` queue. It is queued after the commit of a calendar
+    change or an employment date change.
+  - **Notification types:** `leave.handover.assigned` and `leave.request.recounted`. Both are in-app,
+    with push and email off.
+  - **Seed (DF):**
+    - Dewi's pending 2 days;
+    - Budi's approved day (Siti, then HR);
+    - Siti's rejected request;
+    - Rina's withdrawn request;
+    - Andi's approved leave with a pending cancellation.
+- **Web:** built in erp-web #44, with LEV-04.
+  - **The leave detail** (`/$company/leave/requests/$requestId`) uses the shared `ApprovalTimeline`.
+  - **"Pengajuan"** opens leave rows on their leave page.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed

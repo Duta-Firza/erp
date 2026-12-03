@@ -15,7 +15,7 @@ Decision: [ADR 0004](../adr/0004-react-spa-pwa.md). Design rules: [03-design](..
 | i18n | i18next + react-i18next. `id` is the default and `en` is secondary. Keys are English and namespaced per module. |
 | Dates | date-fns with `Asia/*` timezones via `@date-fns/tz` |
 | Maps | Leaflet 1.9 with react-leaflet 5 and OpenStreetMap tiles (with attribution), lazy loaded. Used for display and pin picking. The service worker never caches tiles, and the form fields work offline. |
-| PWA | vite-plugin-pwa (Workbox): installable, offline app shell, background sync for clock events, web push |
+| PWA | vite-plugin-pwa with `injectManifest` and a typed worker in `src/sw.ts` (Workbox precaching and routing): installable, offline app shell, Web Push ([ADR 0013](../adr/0013-web-push-notifications.md)). The page replays offline clock events, not the worker. |
 | Tests | Vitest + Testing Library + MSW. Playwright for e2e, responsive and axe accessibility checks. |
 | Lint/format | Biome |
 
@@ -104,3 +104,23 @@ erp-web/src/
   ([responsive layout](../03-design/responsive-layout.md)).
 - **Opening the app at `/`** goes to the company last used on this device, then the default company
   (PPL-02), then the only company, then the picker.
+- **The service worker** (`src/sw.ts`, PLT-04):
+  - it precaches the build, serves the offline shell for navigations and never serves `/api`;
+  - it answers `SKIP_WAITING` for the update prompt;
+  - `push` shows the notification, tells open windows to refresh their counts and sets a plain badge;
+  - `notificationclick` marks the notification read, then focuses an app window and navigates it, or
+    opens one;
+  - `pushsubscriptionchange` stores the new subscription.
+
+  The logic is in `src/sw/push.ts` as plain functions with unit tests, and `tsconfig.sw.json`
+  type-checks the worker with the `WebWorker` library. The worker cannot load the generated client, so a
+  unit test keeps its API paths equal to the generated URLs. The app listens to the worker in
+  `ServiceWorkerMessages`, which also exposes `onPushReceived`.
+- **Push on the device:**
+  - the permission is asked only after a tap;
+  - a daily check at start subscribes again after a key rotation;
+  - signing out unsubscribes in the browser.
+- **Counts** (notifications, waiting approvals) refresh on focus, every 60 seconds while the page is
+  visible, after a decision and when a push arrives.
+- **Tenant cache.** `/me/attendance/*` and `/me/leave/*` depend on `X-Company-Id`, so they are cleared
+  on a company switch too.

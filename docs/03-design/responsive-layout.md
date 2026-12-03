@@ -91,6 +91,30 @@ Shared rules:
 - **The group area on mobile** shows four tabs plus "Lainnya" (`/group/more`). Navigation items can be
   `mobileOnly` or `desktopOnly`, which keeps every tab bar at five items or fewer.
 
+### Phase 3 navigation
+
+- **The bell** (PLT-04):
+  - phones: in the top app bar, between the company switcher and the avatar. It links to
+    `/notifications`;
+  - from 768 px: in a **content header** at the top right of the content (`AppShell.headerActions`).
+    It opens a panel with the latest 20 notifications. The content header scrolls with the page,
+    because many side panels stick to the top of the viewport.
+- **Notifications** live at `/notifications`, outside any company, and the notification settings at
+  `/account/notifications`, an AccountLayout section.
+- **"Persetujuan"** (APR-02) shows when `/me` says `canApprove` for the company. The tab and the sidebar
+  link carry the waiting count. The company switcher shows the waiting count next to each other
+  company.
+- **"Pengajuan"** (`/$company/requests`) shows for members with an active employment. It lists a
+  person's requests of every type, and its "Ajukan" button opens a sheet with "Cuti" and "Koreksi
+  absensi".
+- **Administration:** "Alur persetujuan" (`/$company/settings/approvals`) and "Pengaturan cuti"
+  (`/$company/settings/leave`) follow the administration rule above. The leave settings are named
+  "Pengaturan cuti", so the sidebar never shows two "Cuti" entries.
+- **Persetujuan layouts:**
+  - phones: cards with "Tolak" and "Setujui", and decisions in bottom sheets;
+  - tablets: a list/detail split (`?instance=`);
+  - desktop: a table with a checkbox column for bulk approval, and the detail in a side panel.
+
 ## Mobile navigation (bottom tab bar)
 
 At most five tabs, role-aware:

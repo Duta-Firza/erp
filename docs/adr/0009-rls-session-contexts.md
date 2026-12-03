@@ -93,3 +93,17 @@ Policy rules:
   request's transaction commits, through `DbContext.afterCommit()`. Jobs never see uncommitted data,
   and a rolled-back request queues nothing. The existing retry for jobs that run before their request
   commits stays as a safety net.
+- **2026-12-04:** three notes from Phase 3 (PLT-04, APR-02).
+  - **Per-person writes and purges.** `notifications` adds two policy names:
+    - `self_update`: `UPDATE` of the person's own rows in the self context, and `erp_app` may update
+      only `read_at`;
+    - `group_purge`: `DELETE` in the group context, used only by the purge job, with `group_read`
+      because PostgreSQL needs `SELECT` for a `DELETE … WHERE`.
+
+    `notifications` is the only table with them. The RLS guard test requires `self_update` to read
+    `app.user_id` and `group_purge` to read `app.scope`.
+  - **Self reads for counts.** `approval_assignees` has a `self_read` policy, so the cross-company
+    approval counts (`GET /me/approvals/summary`) run in the self context.
+  - **Endpoints with their own transactions.** Bulk approval runs each item in its own tenant
+    transaction. The `@OwnTransactions()` decorator keeps such a request out of the usual single tenant
+    transaction. Each transaction still opens the tenant context through `withTenant`.

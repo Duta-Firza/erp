@@ -2268,6 +2268,29 @@ ATT-13:
   - the reminder uses active events and the half-day midpoint;
   - the HR clock-out sheet warns about a pending correction.
 
+### Implementation notes (2026-12-04)
+- **API:** `WorkingCalendar` and `WorkCalendarChanges` came with LEV-04 in erp-api #51. The rest is
+  erp-api #52 (migration `0053`).
+  - **`LeaveDays`** lives in `src/attendance/leave/leave-days.ts`. Leave implements it in
+    `LeaveAttendanceDays`, registered in `onModuleInit`. Without a registered source it returns `[]`.
+  - **`attendance_days`** gains `leave_request_id` and `leave_portion`.
+    - Both are null or both are set.
+    - There is no foreign key to `leave_requests`, because attendance never depends on leave.
+    - The flags check is re-created with `clocked_on_leave`.
+  - **`AttendanceDayLeave`** also carries `leaveTypeColor`, so the web can colour leave days. This is an
+    addition to `{ requestId, leaveTypeName, portion }`.
+  - **Day-level `flags`** use a new `AttendanceDayFlag` enum, because `clocked_on_leave` is a day flag,
+    not an event flag. This applies to days, team people and daily report rows.
+  - **Where `leave` comes from:** for a stored row, the row's own leave columns, with the type name from
+    the approved days. If the request has no approved days left and the row has not been recomputed
+    yet, `leave` is `null` for that short window.
+  - **Older rows:** rows computed before this change pick up their leave on their next recomputation.
+    Run `POST /api/v1/attendance/days/recompute` for past periods with approved leave.
+  - **Two half days** from different requests on the same date count as a full day, named after the
+    morning request.
+  - **The daily export** gains a "Cuti" / "Leave" column after the status, for example
+    `Cuti tahunan (½ hari, pagi)`.
+
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
 as the record of those decisions.

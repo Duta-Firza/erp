@@ -9,7 +9,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 |---|---|---|---|---|
 | AppShell | Layout frame per breakpoint | Top bar + bottom tabs | Sidebar (rail on tablet) | done |
 | TopAppBar | Title, back, actions | Compact, with back arrow on detail pages | Hidden (identity is in the sidebar; the title is in PageHeader) | done |
-| BottomTabBar | Primary navigation | Fixed bottom, safe-area aware, badges; an item may set a shorter `tabLabel` (for example "Hari libur") | Hidden | done (badges later, with Approvals) |
+| BottomTabBar | Primary navigation | Fixed bottom, safe-area aware, badges; an item may set a shorter `tabLabel` (for example "Hari libur") | Hidden | done (badges: the waiting count on "Persetujuan", APR-02) |
 | Sidebar / IconRail | Primary navigation | Hidden | Grouped links, collapsible | done |
 | CompanySwitcher | Change active company | Bottom sheet list | Popover list | done: bottom sheet from the top app bar on mobile; popover from the rail or sidebar header |
 | PageHeader | Title, description, actions | Title and description; actions wrap below (an overflow menu comes with the first page that needs one) | Title + toolbar | done |
@@ -31,6 +31,22 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | DayDetailView | A day's status, schedule, events, minutes and a lazy map of the day's coordinates | Bottom sheet | Side panel | done (ATT-08) |
 | ClockEventRow / FlagBadges | One clock event: time, kind, place label or address (coordinates as the fallback), flag badges including Offline and "Dicatat oleh HR", and the note. GeocodingAttribution adds the provider line when an address shows | Same | Same | done (ATT-05, ATT-06, ATT-11) |
 | HrClockOutSheet | Record a missing clock-out: local time and a reason of at least 10 characters | Bottom sheet | Dialog | done (ATT-11) |
+| CountBadge | A small count on an icon or a link ("9+" above nine), named in words for screen readers ("Notifikasi, 3 belum dibaca") | Same | Same | done (PLT-04) |
+| LoadMore | Infinite scroll: loads the next page when it comes into view, with a "Muat lagi" button as the fallback | Same | Same | done (PLT-04) |
+| NotificationBell / NotificationList / NotificationItem | The unread count, and the list of notifications: icon by category, title, text, time, the company code for people in several companies, unread rows marked | The bell links to `/notifications`, a full page with "Semua"/"Belum dibaca" | The bell opens a panel (at most 400 px wide and 70dvh) with the latest 20 and "Lihat semua" | done (PLT-04) |
+| PushDeviceCard / PushPromptCard / InstallGuideSheet | Push on this device: on, off, blocked, unsupported, not configured, and iOS outside the Home Screen with the install guide; the prompt card on Home and in "Menunggu" ("Nanti saja" hides it for 30 days) | Cards; the guide is a bottom sheet | Cards; the guide is a dialog | done (PLT-04) |
+| ApprovalCard | One request waiting for a decision: the requester's photo, name and position, the type, the card's title, subtitle and period, "Langkah 1 dari 2", "Menunggu 2 hari", "Tolak" and "Setujui" (44 px) | Card list | Table row with a checkbox (bulk approval) | done (APR-02) |
+| DecisionSheet | Approve with an optional note, or reject with a required reason (5–500 characters, with a counter); explains a decision someone made first | Bottom sheet | Dialog | done (APR-01) |
+| ApprovalTimeline (ApprovalSteps, ApprovalHistory) | A request's steps with their approvers and statuses, and its history: submitted, approved with the note, rejected with the reason, skipped with why, reassigned, withdrawn, cancelled | Same | Same | done (APR-01), used by the leave and correction detail pages |
+| ReassignSheet | Move a step to up to five other members, with a reason | Bottom sheet | Dialog | done (APR-01) |
+| BulkApproveDialog / BulkResults | Approve up to 50 selected requests with one shared note, then the summary ("2 disetujui, 1 gagal") with each failure's reason | — (desktop only) | Dialog | done (APR-02) |
+| TypeChips | Filter chips by request type with counts ("Cuti (3)", "Semua (5)") | Scrollable row | Same | done (APR-02) |
+| LeaveColorDot | A leave type's colour, always next to its name | Same | Same | done (LEV-01) |
+| LeaveTypeForm | A leave type and its policy in sections (Jenis, Saldo, Sisa cuti, Pengajuan, Lampiran, Yang berhak); fields that do not apply are hidden | Full-screen page, "Simpan" sticky | Full page with the sections in a column | done (LEV-01, LEV-02) |
+| LedgerList | Balance entries grouped by month: entry icon, label, date, "+12"/"−3" and the running balance | Card list | Table | done (LEV-03) |
+| AttachmentField | Attach a file to a request: camera or files, the upload progress, replace and remove | Same | Same | done (LEV-04) |
+| TypePicker | Pick a leave type: grouped by category, with the colour, rule line, description and "Berhak mulai …" | Bottom sheet | Dialog | done (LEV-04) |
+| ColleaguePicker | Pick a colleague from the directory (the leave handover) | Bottom sheet | Dialog | done (LEV-04) |
 | FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
 | SelectionBar | Bulk actions for the selected rows of a list (for example "Undang") | Fixed above the tab bar like StickyActionBar: clear button, live "N dipilih" count, actions | Floats at the bottom of the content (sticky) while the list scrolls | done (IAM-03) |
