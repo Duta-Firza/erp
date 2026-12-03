@@ -66,10 +66,10 @@ submodule, or `—` when the submodule is not involved.
 | ATT-02 | Work schedules | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | Spec approved 2026-12-03; fixed and flexible, default schedule synced with the work week |
 | ATT-03 | Attendance policy | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | Spec approved 2026-12-03 |
 | ATT-04 | Clock in / clock out | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | Spec approved 2026-12-03; consent, idempotent events, location retention job |
-| ATT-05 | Reverse geocoding | todo | todo | — | — | Choose geocoding provider |
-| ATT-06 | Offline clock queue | todo | todo | todo | — | |
-| ATT-07 | Daily attendance computation | todo | todo | — | — | |
-| ATT-08 | My attendance | todo | todo | todo | — | |
+| ATT-05 | Reverse geocoding | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-05--reverse-geocoding) | Draft; provider to choose (proposed: Geoapify) |
+| ATT-06 | Offline clock queue | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | Draft |
+| ATT-07 | Daily attendance computation | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | Draft |
+| ATT-08 | My attendance | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | Draft |
 | ATT-09 | Team attendance | todo | todo | todo | — | |
 | ATT-10 | Attendance reports | todo | todo | todo | — | |
 | ATT-11 | Missing clock-out handling | todo | todo | todo | — | |

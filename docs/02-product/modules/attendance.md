@@ -135,7 +135,40 @@ Indexes:
 - `(company_id, employee_id, occurred_at)`;
 - `(company_id, local_date)`.
 
-`attendance_days` (ATT-07) is specified with ATT-07.
+**`geocode_cache`** (ATT-05, tenant)
+- Columns:
+  - `company_id`;
+  - `lat_key` and `lng_key`: `numeric(7,4)`, the coordinates rounded to 4 decimals, about 11 m;
+  - `address`, `provider`, `resolved_at`.
+- Unique on `(company_id, lat_key, lng_key)`.
+- Rows older than 90 days are deleted.
+- The cache is per company, so one company's places never show up in another's.
+
+**`attendance_days`** (ATT-07, tenant, derived)
+
+| Column | Type | Rules |
+|---|---|---|
+| `id`, `company_id`, `employee_id` | `uuid` | |
+| `local_date` | `date` | Unique on `(company_id, employee_id, local_date)` |
+| `timezone` | `text` | The attendance timezone of that day |
+| `expected` | `boolean` | Expected to work (see the terms above) |
+| `schedule_id` | `uuid` null | The schedule in force |
+| `schedule_snapshot` | `jsonb` null | The schedule type, the day's entry, the break and the grace periods, copied when the row is first computed |
+| `holiday_id` | `uuid` null | The observed holiday of that date |
+| `status` | `text` | `pending`, `open`, `present`, `incomplete`, `absent`, `holiday`, `day_off`, and `on_leave` (ATT-13) |
+| `first_in_at`, `last_out_at` | `timestamptz` null | |
+| `presence_minutes`, `worked_minutes` | `int` | Closed in/out pairs only |
+| `late_minutes`, `early_out_minutes`, `short_minutes` | `int` | 0 when not applicable |
+| `event_count` | `int` | |
+| `flags` | `text[]` | The union of the day's event flags |
+| `computed_at` | `timestamptz` | |
+
+- Index: `(company_id, local_date, status)`.
+- Rows are derived data. Recomputation replaces them, and removes rows for dates outside the
+  employment.
+- **Retention:** `attendance_days` keeps no coordinates and is kept without limit.
+
+`attendance_policies` gains `attendance_start_date` (ATT-07).
 
 ---
 
@@ -659,3 +692,514 @@ no separate page.
   - the attendance timezone is the assigned work location's, else the company's; this refines ORG-04;
   - a person in two companies clocks in separately in each, in the active company;
   - several in/out pairs per day are allowed, up to 20 events.
+
+---
+
+## ATT-05 — Reverse geocoding
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an HR Admin or a manager, I want a readable address on clock events outside a work location, so
+  that I understand where the person was without opening a map.
+- As an employee, I want my own clock events to show a place, so that my history makes sense.
+- As a Company Admin, I want a new work location's address suggested from its map pin, so that I type
+  less.
+
+### Acceptance criteria
+- [ ] Given a clock event with coordinates outside every work location, or in a company without work
+      locations, then the `attendance.geocode` job fills `address` and `address_resolved_at`. In
+      normal operation this happens within a minute of the event.
+- [ ] Given a clock event within a work location, then it is not geocoded. Views show the location's
+      name, and reports (ATT-10) use the location's address.
+- [ ] Given coordinates whose rounded key is in the company's `geocode_cache` (less than 90 days old),
+      then the cached address is used and the provider is not called.
+- [ ] Given a provider error or timeout, then the job retries five times with exponential backoff over
+      about an hour.
+  - After that, the address stays empty, and views show the coordinates (`-6,20880, 106,84560`).
+  - A daily sweep re-queues unresolved events from the last 7 days.
+- [ ] Given the provider is `none` (the default in development and tests), then no call is made and
+      addresses stay empty.
+- [ ] Given the anonymization job (ATT-04), then the address is removed together with the coordinates.
+- [ ] Given the work location form (ORG-04), when an admin taps "Isi alamat dari pin", then
+      `POST /geocoding/reverse` returns a suggested address, which the admin can edit before saving.
+  - Without a working provider, it returns `503` `GEOCODING_UNAVAILABLE`, and the form says the address
+    must be typed.
+- [ ] Given company A, then company B's cache rows are invisible (isolation suite).
+
+### Business rules and edge cases
+- **Only coordinates leave the system.** They are rounded to 4 decimals (about 11 m) before they are
+  sent. No name, employee ID, company or time is sent.
+- **Address format:** short, in Indonesian, from the most specific part to the broadest:
+  - the road and number;
+  - the village or kelurahan;
+  - the district;
+  - the city or regency.
+  
+  For example: "Jl. Jend. Sudirman No. 5, Karet Tengsin, Tanah Abang, Jakarta Pusat". Missing parts
+  are left out.
+- **The provider sits behind an adapter** (`ReverseGeocoder`), with these implementations:
+  - `geoapify`;
+  - `nominatim`, for a self-hosted instance only;
+  - `none`.
+  
+  It is configured with `GEOCODER_PROVIDER`, `GEOCODER_API_KEY`, `GEOCODER_URL` and
+  `GEOCODER_RATE_PER_SECOND` (default 2).
+- **Rate limit:** the queue keeps to the provider's rate across all workers (a BullMQ limiter).
+- **Not allowed:** the public OpenStreetMap Nominatim service. Its usage policy discourages this kind
+  of regular, commercial use.
+- **Expected volume:** events inside work locations are skipped. For example, 300 field and remote
+  staff clocking 4 times a day make 1,200 calls a day at most, before the cache. That fits a free plan
+  of 3,000 calls a day.
+- **Offline events** (ATT-06) are geocoded the same way when they arrive.
+- **Attribution:** views that show a geocoded address carry the provider's required attribution and
+  "© OpenStreetMap contributors" in the event detail.
+- **Consent text:** it gains one sentence: "Alamat lokasi absen di luar lokasi kerja dicari melalui
+  layanan peta pihak ketiga, tanpa nama atau identitas Anda."
+  - The consent version stays at 1, because no employee outside development has accepted it yet.
+  - If the provider is `none`, the sentence is left out.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Suggest an address from a pin | `org.location.manage` | company |
+| Fill event addresses | system job | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/geocoding/reverse` | `{ latitude, longitude }` → `{ address }`, at most 30 calls a minute per user (`429` `RATE_LIMITED`) |
+
+Clock-event responses already carry `address` (ATT-04).
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Clock-event rows (Today card, ATT-08, ATT-09, ATT-10) | Outside events show the address under the place label, or the coordinates when it is empty | Same | Same |
+| Work location form (ORG-04) | "Isi alamat dari pin" text button under the address field, with a spinner; the suggestion fills the field | Same | Same |
+
+### Notifications and jobs
+- **`attendance.geocode`** (queue `attendance-geocode`):
+  - one job per event, enqueued after the event commits;
+  - rate-limited, with 5 attempts and exponential backoff;
+  - it retries when its event is not visible yet.
+- **A daily sweep** at 03:00 in the company timezone:
+  - it re-queues unresolved events from the last 7 days;
+  - it deletes cache rows older than 90 days;
+  - it writes one audit entry per company with the counts.
+
+### Audit
+- Address fills are not audited one by one: they come from stored coordinates, and the audit log never
+  holds location data. Instead, the daily sweep writes `attendance_event` · `geocode` (system actor)
+  with the number of addresses filled and failed.
+- Suggestions from a pin are reads and are not audited.
+
+### Tests
+- Unit:
+  - the address format from recorded provider responses;
+  - coordinate rounding and the cache key.
+- Integration:
+  - the job fills the address;
+  - a cache hit makes no call;
+  - events within a location are skipped;
+  - retries, then the sweep;
+  - anonymization clears the address;
+  - cache purge;
+  - tenant isolation of the cache.
+- Provider adapters are tested against recorded responses, and CI never calls a live provider.
+- HTTP: the permission check; `503` with the provider `none`; the rate limit.
+- E2E: an outside event shows its address (mocked); the location form fills the address from the pin.
+
+### Open questions
+- **Which provider?** Default: Geoapify on its free plan, which allows commercial use with attribution
+  and lets us store results. It offers 3,000 calls a day at up to 5 per second. The owner creates the
+  key at OPS-01. Alternatives:
+  - LocationIQ: 5,000 calls a day free, but the free plan allows caching for 48 hours only;
+  - Google: 10,000 calls a month free, then USD 5 per 1,000, and its terms restrict storing results;
+  - self-hosted Nominatim: no fees, but a heavy server to run.
+- **Send coordinates rounded to about 11 m?** Default: yes. This is more private and helps the cache.
+- **Geocode events inside a work location too?** Default: no. The location name is enough.
+
+---
+
+## ATT-06 — Offline clock queue
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a field worker without signal, I want to clock in anyway and have it sent once I am back online,
+  so that my attendance is not lost.
+- As an HR Admin, I want offline clock events to be clearly marked, so that I can judge them.
+
+### Acceptance criteria
+- [ ] Given the device is offline (no network, or the request fails with a network error) and the
+      policy allows offline events, when the employee taps the clock button, then the app:
+  - takes the position (GPS works without a network);
+  - stores the event in IndexedDB with its idempotency key, kind, device time, clock offset, location
+    and note;
+  - shows it in today's list with a "Menunggu dikirim" badge.
+- [ ] Given queued events, then the Today state combines the server state with the queue, so the next
+      tap after an offline clock-in is "Absen Pulang".
+- [ ] Given the app comes back online, regains focus or starts, then it sends the queue in capture order,
+      one event at a time, with `source: "offline"`.
+  - Each accepted event leaves the queue.
+  - A toast confirms, for example "2 absen offline terkirim".
+  - While events are queued and the page is open, the app also retries every 60 seconds.
+- [ ] Given an offline event, then the server stores it:
+  - with `occurred_at = deviceTime + clockOffsetMs`;
+  - with `source = offline` and the `offline` flag;
+  - on the attendance day of that time.
+- [ ] Given a rejected offline event, then the app removes it from the queue and lists it with its
+      reason in a "Tidak terkirim" notice on the Today card until the employee dismisses it. Rejections
+      return:
+  - `422` `OFFLINE_NOT_ALLOWED` when the policy forbids offline events;
+  - `422` `OFFLINE_EVENT_TOO_OLD` when the event is older than `offlineMaxAgeHours`;
+  - `422` `DEVICE_TIME_INVALID` when the corrected time is more than 5 minutes in the future;
+  - `409` `OFFLINE_EVENT_CONFLICT` when it would break the in/out alternation with the events around
+    it;
+  - the ATT-04 codes, for example `CLOCK_IN_TOO_EARLY` and `DAILY_EVENT_LIMIT`.
+- [ ] Given a network error or a `5xx`, then the event stays queued and is retried with a backoff of at
+      least 30 seconds. Given `401`, it stays queued and is sent after the next sign-in by the same user.
+- [ ] Given a replay with the same key, then the server answers `200` and the app removes the event.
+- [ ] Given queued events older than `offlineMaxAgeHours`, then the app drops them and lists them under
+      "Tidak terkirim" instead of sending them.
+- [ ] Given the policy forbids offline events, then the clock button stays disabled while offline, with
+      a notice, as in ATT-04.
+- [ ] Given a sign-out with queued events, then the app warns "N absen belum terkirim. Jika Anda keluar,
+      absen ini dihapus dari perangkat ini." Confirming clears them.
+  - The queue is keyed by user and company, so another user on the same device never sees or sends
+    them.
+
+### Business rules and edge cases
+- **The queue:** an IndexedDB database `erp-offline` with the store `clock-events`, keyed by the
+  idempotency key. Each entry holds:
+  - `userId`, `companyId`, `kind`;
+  - `deviceTime`, `clockOffsetMs`;
+  - `location`, `note`;
+  - `attempts` and `lastError`.
+  
+  A small wrapper over the IndexedDB API keeps this free of new dependencies.
+- **Clock offset:** each Today response stores the difference between the server time and the device
+  time. Offline events carry the last stored offset, so a device clock that is off is corrected. With
+  no stored offset, the app sends 0.
+- **Replay happens in the page,** in these cases:
+  - on `online`;
+  - when the page becomes visible;
+  - at app start;
+  - every 60 seconds while events are queued.
+  
+  Background Sync in the service worker works only in Chromium and not in iOS Safari, so it is a later
+  enhancement. This refines [ADR 0004](../../adr/0004-react-spa-pwa.md)'s "background sync for offline
+  clock events".
+- **Validation uses the event's own time:**
+  - the events just before and just after it must keep the alternation;
+  - the schedule and holiday of its attendance day apply;
+  - the early clock-in limit applies;
+  - the daily event limit applies.
+- **`NOTE_REQUIRED` does not apply to offline events.** The app cannot tell offline whether a location
+  is flagged, and cannot ask for a note later. The `offline` flag marks the event for review instead.
+- **Location matching** and the attendance timezone are computed when the event arrives, against the
+  work locations active at that moment.
+- **One at a time:** events are sent strictly in order, because the server's alternation check depends
+  on it.
+- **Lost responses** are safe: the same key replays to `200`.
+- **ATT-07** recomputes the days that synced events land on. ATT-05 geocodes them.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Send offline clock events | `attendance.event.create` | self |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/attendance/events` | Gains `source: "online" \| "offline"` (default `online`) and `clockOffsetMs` (integer, at most 24 hours either way) |
+| GET | `/api/v1/me/attendance/today` | `policy` gains `allowOffline` and `offlineMaxAgeHours` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Today card, offline | Banner "Anda sedang offline. Absen akan dikirim saat online."; the clock button works; queued rows show a "Menunggu dikirim" badge | Same | Same |
+| Today card, syncing | Progress line "Mengirim 1 dari 2…", then a toast | Same | Same |
+| "Tidak terkirim" notice | Card listing each rejected event (time, kind, reason) with "Tutup"; later links to a correction request (ATT-12) | Same | Same |
+| Sign-out warning | Bottom sheet with the count, "Tetap keluar" and "Batal" | Dialog | Dialog |
+
+### Notifications and jobs
+- No server jobs. The page sends the queue.
+
+### Audit
+- `attendance_event` · `create`, as in ATT-04. The `metadata` gains `source: offline` and the delay in
+  minutes between the event and its arrival.
+
+### Tests
+- Unit, API:
+  - the corrected time;
+  - the age and future checks;
+  - the alternation check against the events around it.
+- Unit, web:
+  - the queue logic against an in-memory store behind the same interface;
+  - the combined today state;
+  - the retry backoff.
+- Integration:
+  - an offline clock-in inserted before an existing online clock-out;
+  - a conflict;
+  - a replay;
+  - an event that is too old;
+  - an event when offline is not allowed;
+  - tenant isolation.
+- E2E (Playwright `context.setOffline`):
+  - clock in offline, then come back online: the event is sent and carries the offline badge;
+  - a rejection shows in the notice;
+  - the sign-out warning;
+  - responsive checks.
+
+### Open questions
+- **Should Chromium also send the queue while the app is closed** (Background Sync)? Default: not in
+  the MVP. The queue is sent when the app is open.
+- **Is it acceptable that offline events need no note even when notes are required?** Default: yes.
+  They are flagged `offline` instead.
+
+---
+
+## ATT-07 — Daily attendance computation
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an HR Admin, I want each employee's day summarized with worked minutes, so that reports and payroll
+  inputs are right. The summary is present, late, early out, absent, holiday or day off.
+- As an employee or a manager, I want the same status everywhere, so that nobody argues about the
+  numbers.
+
+### Acceptance criteria
+- [ ] Given an employee with an active employment on a date on or after the company's
+      `attendance_start_date`, then they have one `attendance_days` row for that date, computed in
+      their attendance timezone.
+- [ ] Given the day's events, schedule, holiday and the time now, then the status is:
+
+  | Status | When |
+  |---|---|
+  | `open` | The day's last clock-in has no clock-out and is still within `maxShiftHours` |
+  | `present` | At least one closed in/out pair, and nothing open |
+  | `incomplete` | A clock-in that was never closed within `maxShiftHours` |
+  | `pending` | Expected to work, no clock-in yet, and the day has not closed |
+  | `absent` | Expected to work, no clock-in, and the day has closed (local midnight passed) |
+  | `holiday` | An observed holiday on a working day, with no clock-in |
+  | `day_off` | Not a working day in the schedule, with no clock-in |
+  | `on_leave` | Reserved for approved leave (ATT-13) |
+
+  Clock-ins on a holiday or a day off give `open`, `present` or `incomplete` with `expected = false`.
+- [ ] Given a `fixed` schedule on an expected day:
+  - a first clock-in after `start + late_grace_minutes` gives `late_minutes = first_in − start`;
+  - a last clock-out before `end − early_out_grace_minutes` gives `early_out_minutes = end − last_out`.
+- [ ] Given a `flexible` schedule on an expected day:
+  - with `latestStart` set, a first clock-in after `latestStart + late_grace_minutes` gives
+    `late_minutes = first_in − latestStart`;
+  - once the day is `present`, worked minutes below `requiredMinutes` give `short_minutes`.
+- [ ] Given closed pairs, then:
+  - `presence_minutes` is the sum of their lengths;
+  - `worked_minutes` is the presence minus the schedule break, deducted once when the presence is more
+    than 4 hours.
+  
+  Minutes are whole, rounded down.
+- [ ] Given a clock event (online or offline), then its day is recomputed right after the event
+      commits.
+- [ ] Given the hourly run for a company, then:
+  - today's rows exist for every active employee (`pending`, `holiday` or `day_off`);
+  - closed days move from `pending` to `absent`;
+  - `open` days past `maxShiftHours` become `incomplete`.
+- [ ] Given a change to a past date, then the affected rows are recomputed:
+  - a holiday added, archived or restored, or its observance changed (ATT-01): every employee of the
+    affected companies on that date;
+  - a schedule assignment that starts or ends in the past (ATT-02): that employee from the date to
+    today;
+  - an employment's join or end date edited (PPL-01): that employee over the changed range;
+  - `attendance_start_date` moved earlier: every employee from the new date, at most 93 days back.
+- [ ] Given `POST /attendance/days/recompute`, then the requested employees and range are recomputed
+      in the background, and the request is audited.
+- [ ] Given the same inputs, then a recomputation gives the same rows (idempotent).
+- [ ] Given company A, then company B's rows are invisible (isolation suite).
+
+### Business rules and edge cases
+- **Schedule snapshot:**
+  - a row stores the schedule it was first computed with;
+  - recomputing a past day keeps that snapshot, so editing a schedule never rewrites history (ATT-02);
+  - assignment changes are the exception: they resolve the schedule again for the affected days.
+- **The attendance day** of each event is the stored `local_date` (ATT-04), so a clock-out after
+  midnight counts for the day it closes.
+- **Before `attendance_start_date`,** only days with clock events get rows. They are never `pending` or
+  `absent`.
+- **Pairs:**
+  - an `open` or `incomplete` clock-in adds no minutes until it is closed or corrected (ATT-12);
+  - gaps between pairs are not presence.
+- **Lateness and early leave** apply only to expected days. Late minutes count from the scheduled start
+  once the grace period is passed.
+- **Overtime** is not computed in the MVP.
+- **Performance:** the hourly run works in batches of 500 employees per company. Each row is an upsert
+  on `(company_id, employee_id, local_date)`.
+- **Jobs may run before their request commits.** They retry when their data is not visible yet, as
+  other jobs do.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Set `attendance_start_date` | `attendance.policy.update` (ATT-03) | company |
+| Request a recomputation | `attendance.day.recompute` (new; `company_admin`, `hr_admin`) | company |
+
+Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/attendance/days/recompute` | `{ employeeIds? (≤ 200, all when absent), from, to (≤ 93 days) }` → `202` |
+| PATCH | `/api/v1/attendance-policy` | Gains `attendanceStartDate` (a date, not in the future) |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Kebijakan absensi (ATT-03), new section "Perhitungan" | "Mulai absensi" date field with help text; "Hitung ulang absensi" opens a sheet with a date range and an optional employee picker | Same | Same |
+
+### Notifications and jobs
+- Queue `attendance-days`:
+  - `day.compute`, for one employee and date;
+  - `day.range`, for employees over a range;
+  - `day.tick`, hourly per company.
+- No notifications. Reminders come with ATT-11.
+
+### Audit
+- Computed rows are derived data and are not audited one by one.
+- `attendance_day` · `recompute`: the request, with the range and the employee count.
+- `attendance_policy` · `update`: changes to `attendance_start_date`, with a diff.
+
+### Tests
+- Unit: the day computation as a pure function with a case table:
+  - late within and past the grace period;
+  - early out;
+  - flexible days, short days and the latest start;
+  - multiple pairs;
+  - a clock-out after midnight;
+  - work on a holiday;
+  - the 4-hour break rule;
+  - open and incomplete days;
+  - days before the start date;
+  - employment boundaries;
+  - the `Asia/Makassar` and `Asia/Jayapura` timezones.
+- Integration:
+  - an event produces its row;
+  - archiving a holiday recomputes the date;
+  - a past assignment recomputes the employee;
+  - the hourly run creates `pending` rows and closes `absent` ones;
+  - idempotency;
+  - tenant isolation.
+- HTTP: the permission matrix and the range limits of the recompute endpoint.
+- E2E: through ATT-08, plus the "Perhitungan" section.
+
+### Open questions
+- **Late minutes count from the scheduled start, not from the end of the grace period?** Default: from
+  the start.
+- **The break is deducted only when the presence is more than 4 hours?** Default: yes. This follows
+  the rule of a break after 4 hours of work (UU 13/2003, Article 79).
+- **What is the default `attendance_start_date`?** Default:
+  - existing companies: the day the migration runs;
+  - new companies: their creation date.
+  
+  Admins move it to their rollout date.
+- **Overtime?** Default: not in the MVP.
+
+---
+
+## ATT-08 — My attendance
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an employee, I want my attendance history as a calendar and as a list with a monthly summary, so
+  that I can check my record.
+- As an employee, I want to open a day and see my clock events, places and flags, so that I know what
+  was recorded.
+
+### Acceptance criteria
+- [ ] Given the "Absensi" tab (`/$company/attendance`), then it shows:
+  - a month switcher, defaulting to the current local month;
+  - the summary tiles;
+  - a "Kalender" / "Daftar" switch, remembered on the device.
+- [ ] Given the summary, then it shows, for the month up to today:
+  - **Hadir:** `present`, `open` and `incomplete` days;
+  - **Terlambat:** days and total minutes;
+  - **Pulang cepat:** days;
+  - **Tidak hadir:** `absent` days;
+  - **Tidak lengkap:** `incomplete` days;
+  - **Total jam kerja:** worked minutes, shown as "152 j 30 m";
+  - **Libur:** holidays falling on working days.
+- [ ] Given the calendar view, then:
+  - weeks start on Monday;
+  - each day shows a status dot (with a legend), today is outlined, and future holidays show their
+    name;
+  - tapping a day opens its detail.
+- [ ] Given the list view, then each day of the month, newest first, shows:
+  - the date and the status badge;
+  - the in and out times;
+  - the worked hours;
+  - "Terlambat 12 mnt" or "Pulang cepat 30 mnt" badges;
+  - icons for flags, including offline.
+- [ ] Given a day's detail, then it shows:
+  - the status and the schedule snapshot ("08:00–17:00"), or the holiday name;
+  - each event: time, kind, place label or address, flags and note;
+  - presence, worked, late and early-out minutes;
+  - a small map of the day's own coordinates, loaded lazily and only when coordinates remain.
+  
+  "Ajukan koreksi" stays hidden until ATT-12.
+- [ ] Given a member without an employment in the active company, then the tab shows an empty state,
+      "Anda belum terdaftar sebagai pegawai di perusahaan ini."
+- [ ] Given another employee's days, then they are never returned. These endpoints are self-only.
+- [ ] At 360 px the seven calendar columns fit without horizontal scroll, and the list renders as cards.
+
+### Business rules and edge cases
+- **Data and dates:** only the active company's data is shown. Dates are in the attendance timezone
+  stored on each day.
+- **Months without employment,** or before `attendance_start_date`, show an empty state. The month
+  switcher stops at the employment's first month.
+- **Days still in progress** show their live state (`open`, "Sedang bekerja"; `pending`, "Belum
+  absen"). Future days show only holidays and days off.
+- **Offline:** the tab shows the last loaded month with an offline notice.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Read own days, summary and events | authenticated employee | self |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me/attendance/days` | `?month=YYYY-MM` → `{ month, timezone, summary, days[] }`, with future holidays and days off included as days with no status |
+| GET | `/api/v1/me/attendance/days/{date}` | The day with its events, own coordinates included |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Absensi (`/$company/attendance`, bottom tab) | Month switcher, 2-column summary tiles, Kalender/Daftar SegmentedControl, the calendar grid or day cards | Summary tiles in one row; calendar and list | Calendar with the selected day's detail in a side panel; list as a table |
+| Day detail | Bottom sheet, with the map below the events | Side panel | Side panel |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- Reads only. Nothing to audit.
+
+### Tests
+- Unit, API: the month summary from a set of days, including days in progress and future days.
+- Unit, web:
+  - the calendar grid builder (Monday start, leading and trailing days);
+  - the duration format;
+  - the summary tiles.
+- Integration: self-only access, tenant isolation, month and date validation.
+- E2E:
+  - browse months;
+  - switch between the calendar and the list;
+  - open a day with an outside event and a note;
+  - the empty state for a role-only member;
+  - responsive checks at 360, 768 and 1280 px.
+
+### Open questions
+- **Does the calendar week start on Monday?** Default: yes.
+- **Can employees export their own attendance?** Default: no. Exports come with HR reports (ATT-10).
