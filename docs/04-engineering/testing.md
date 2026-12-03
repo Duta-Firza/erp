@@ -63,11 +63,13 @@ checks against a real API run locally.
   Geocoding is mocked, because development uses the provider `none`.
 - **Phase 3 mocks** in `e2e/support` cover notifications and push, approval flows (with a small
   resolution engine), the inbox and bulk approval, leave types, policies and settings, the ledger and
-  reconciliation, and leave requests.
+  reconciliation, leave requests, and leave on attendance days (`api.attendanceLeave`, with the
+  `dayLeaveFixture` and `withLeave` fixtures).
 - **Push in e2e** (PLT-04): a push is delivered to the service worker through the DevTools protocol
   (`ServiceWorker.deliverPushMessage`). Headless Chromium never grants the notification permission, so
   the notification itself is covered by unit tests. The push settings states are tested with
   `Notification` and `PushManager` mocked.
+- **Axe in the dark theme:** a dark-theme pass must reload the page after switching the theme.
 - **Shell tests sign in as Siti** (an employee and a manager in DF), because the Group Super Admin has
   no employment and so no "Pengajuan".
 

@@ -27,7 +27,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | SubNav | Sub-tabs inside a section (Absensi: Saya, Tim, Laporan) | Scrollable row of 44 px tabs under the top app bar | Tabs under the page header | done (ATT-08) |
 | DaySwitcher / MonthSwitcher | Previous/next day or month with the label in between | 44 px buttons | 36 px buttons | done (ATT-08, ATT-09) |
 | Calendar / DayList | A month of attendance days: a 7-column grid with Monday first, status dots, a legend, today outlined and future holiday names; or day cards newest first | Fits 360 px without scrolling | Calendar with the day detail in a side panel | done (ATT-08) |
-| MonthSummary | Summary tiles for a month (Hadir, Terlambat, Pulang cepat, Tidak hadir, Tidak lengkap, Total jam kerja, Libur) | Two columns | Four columns on tablet, one row on desktop | done (ATT-08) |
+| MonthSummary | Summary tiles for a month (Hadir, Terlambat, Pulang cepat, Tidak hadir, Tidak lengkap, Total jam kerja, Libur, and Cuti in steps of 0.5 from ATT-13) | Two columns | Four columns on tablet, one row on desktop | done (ATT-08) |
 | DayDetailView | A day's status, schedule, events, minutes and a lazy map of the day's coordinates | Bottom sheet | Side panel | done (ATT-08) |
 | ClockEventRow / FlagBadges | One clock event: time, kind, place label or address (coordinates as the fallback), flag badges including Offline and "Dicatat oleh HR", and the note. GeocodingAttribution adds the provider line when an address shows | Same | Same | done (ATT-05, ATT-06, ATT-11) |
 | HrClockOutSheet | Record a missing clock-out: local time and a reason of at least 10 characters | Bottom sheet | Dialog | done (ATT-11) |
@@ -47,6 +47,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | AttachmentField | Attach a file to a request: camera or files, the upload progress, replace and remove | Same | Same | done (LEV-04) |
 | TypePicker | Pick a leave type: grouped by category, with the colour, rule line, description and "Berhak mulai …" | Bottom sheet | Dialog | done (LEV-04) |
 | ColleaguePicker | Pick a colleague from the directory (the leave handover) | Bottom sheet | Dialog | done (LEV-04) |
+| HalfLeaveMarker / HalfLeaveBadge / DayLeaveLine | Leave on attendance days: a half-filled marker in the calendar and legend, the "½ cuti" badge, and a line with the leave type's colour dot, name and portion | Same | Same | done (ATT-13) |
 | FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
 | SelectionBar | Bulk actions for the selected rows of a list (for example "Undang") | Fixed above the tab bar like StickyActionBar: clear button, live "N dipilih" count, actions | Floats at the bottom of the content (sticky) while the list scrolls | done (IAM-03) |

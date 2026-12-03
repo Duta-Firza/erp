@@ -2290,6 +2290,22 @@ ATT-13:
     morning request.
   - **The daily export** gains a "Cuti" / "Leave" column after the status, for example
     `Cuti tahunan (½ hari, pagi)`.
+- **Web:** built in erp-web #45.
+  - **Today card:**
+    - the leave line sits under the date, and a full day of leave replaces the day-off notice;
+    - the card works out the half-day midpoint from the schedule, with the same formula as the API;
+    - an afternoon leave reads "Cuti setengah hari (siang). Jam kerja Anda selesai 12:30.";
+    - a flexible schedule reads "Waktu kerja wajib Anda 4 jam".
+
+    The spec gave neither text. The clock button stays available.
+  - **The daily report table** has its own "Cuti" column from 1280 px. From 1024 to 1279 px the leave
+    shows under the status, because the fixed-width table would be too tight.
+  - **The clocked-on-leave hint** reads "Ada absen pada hari cuti ini." on the team and HR views,
+    because the spec's text addresses the employee.
+  - **Leave colours:** `leaveTypeColor` is typed `string` in the API, so unknown values show gray
+    (`asLeaveColor`).
+  - **A date-dependent ATT-09 e2e test** ("opens Dewi's day") passed only on the 3rd of a month. It now
+    checks the day's events section.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed

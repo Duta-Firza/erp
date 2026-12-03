@@ -91,7 +91,7 @@ submodule, or `—` when the submodule is not involved.
 | LEV-07 | Team leave calendar | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-07--team-leave-calendar) | Spec approved 2026-12-03 |
 | LEV-08 | HR leave administration | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-08--hr-leave-administration) | Spec approved 2026-12-03 |
 | ATT-12 | Attendance correction request | in-progress | in-progress | in-progress | [spec](../02-product/modules/attendance.md#att-12--attendance-correction-request) | Spec approved 2026-12-03 |
-| ATT-13 | Leave and attendance integration | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | Spec approved 2026-12-03; erp-api#51 (calendar port and hook), #52 |
+| ATT-13 | Leave and attendance integration | in-progress | done | done | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | Spec approved 2026-12-03; erp-api#51 (calendar port and hook), #52; erp-web#45 |
 | PLT-04 | Notifications | in-progress | done | done | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | Spec approved 2026-12-03; erp-api#46; erp-web#40 (service worker), #41; ADR 0013 |
 
 ## Phase 4 — Rollout and hardening
