@@ -5,7 +5,7 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 1 — Platform core
+**Current phase:** Phase 2 — Attendance (OPS-01 to OPS-03 deferred while the project is in local development)
 **Last updated:** 2026-12-03
 
 ## Summary
@@ -13,8 +13,8 @@ submodule, or `—` when the submodule is not involved.
 | Phase | Features | Done | State |
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
-| 1 — Platform core | 21 | 20 | in progress |
-| 2 — Attendance | 13 | 0 | in progress |
+| 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
+| 2 — Attendance | 13 | 0 | in progress (OPS-02 and OPS-03 deferred) |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
 
@@ -56,7 +56,7 @@ submodule, or `—` when the submodule is not involved.
 | PLT-01 | Audit log | done | done | done | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | erp-api#5, #11, #12; erp-web#12 (company and group viewers) |
 | PLT-02 | File storage | done | done | done | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | erp-api#23; erp-web#22 (logo uploads); production storage still an OPS-01 decision |
 | PLT-03 | Transactional email | done | done | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | erp-api#19 (nodemailer worker, `email:test`); production SMTP provider still to choose (OPS-01) |
-| OPS-01 | Staging environment | todo | todo | todo | — | Needs VPS and domain |
+| OPS-01 | Staging environment | deferred | — | — | — | Deferred 2026-12-03: the project stays in local development; needs a VPS and a domain later |
 
 ## Phase 2 — Attendance
 
@@ -70,11 +70,11 @@ submodule, or `—` when the submodule is not involved.
 | ATT-06 | Offline clock queue | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | Spec approved 2026-12-03 |
 | ATT-07 | Daily attendance computation | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | Spec approved 2026-12-03 |
 | ATT-08 | My attendance | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | Spec approved 2026-12-03 |
-| ATT-09 | Team attendance | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | Draft |
-| ATT-10 | Attendance reports | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | Draft |
-| ATT-11 | Missing clock-out handling | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | Draft |
-| OPS-02 | Production environment | todo | todo | todo | — | |
-| OPS-03 | Backups and restore | todo | — | — | — | |
+| ATT-09 | Team attendance | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | Spec approved 2026-12-03 |
+| ATT-10 | Attendance reports | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | Spec approved 2026-12-03 |
+| ATT-11 | Missing clock-out handling | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | Spec approved 2026-12-03 |
+| OPS-02 | Production environment | deferred | — | — | — | Deferred 2026-12-03: the project stays in development, and all testing is local |
+| OPS-03 | Backups and restore | deferred | — | — | — | Deferred 2026-12-03: no production data yet |
 
 ## Phase 3 — Leave and approvals
 

@@ -117,8 +117,8 @@ Each `days` entry looks like this:
 | `nearest_location_id` | `uuid` null | Nearest active work location at the time |
 | `distance_m` | `int` null | Distance to it |
 | `within_location` | `boolean` null | `distance_m <= radius_m` |
-| `flags` | `text[]` | `outside_location`, `low_accuracy`, `no_location`; later `offline` (ATT-06) |
-| `source` | `text` | `online` now; `offline` (ATT-06) and `native` later |
+| `flags` | `text[]` | `outside_location`, `low_accuracy`, `no_location`; `offline` (ATT-06); `manual` (ATT-11) |
+| `source` | `text` | `online`; `offline` (ATT-06); `hr` (ATT-11); `native` later |
 | `note` | `text` null | At most 500 chars |
 | `device` | `jsonb` | `{ label, kind }` from the IAM-04 user-agent parser. No fingerprinting |
 | `address`, `address_resolved_at` | `text`, `timestamptz` null | Filled by ATT-05 |
@@ -161,6 +161,7 @@ Indexes:
 | `late_minutes`, `early_out_minutes`, `short_minutes` | `int` | 0 when not applicable |
 | `event_count` | `int` | |
 | `flags` | `text[]` | The union of the day's event flags |
+| `clock_out_reminded_at` | `timestamptz` null | Set when the missing clock-out reminder is sent (ATT-11) |
 | `computed_at` | `timestamptz` | |
 
 - Index: `(company_id, local_date, status)`.
@@ -1317,7 +1318,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-09 — Team attendance
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a manager, I want to see who in my team is in, late or not yet clocked in today, so that I can act
@@ -1409,17 +1410,25 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - an HR Admin uses company scope with a department filter;
   - responsive checks.
 
+### Clarifications (2026-12-03)
+- **The "Tim" sub-tab** shows when `GET /me/team` (PPL-03) returns at least one report, or the user
+  holds `attendance.record.read`. `/me` does not change.
+- **The team scope** reuses the PPL-03 recursive team query through the people lookup port
+  ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
+- **Audit deduplication** may use a Redis key per viewer, subject and date that expires after a day.
+- **Days without a row,** for example before `attendance_start_date`, show no status and are left out
+  of the counts.
+
 ### Open questions
-- Do managers see their reports' exact coordinates? Default: yes, for clock events only, and each view
-  is audited.
-- Should reading other people's location data be audited? Default: yes, at most once per viewer,
-  person and day.
+- None. The owner approved the defaults on 2026-12-03:
+  - managers see their reports' clock-event coordinates, and each view is audited;
+  - location views are audited at most once per viewer, person and day.
 
 ---
 
 ## ATT-10 — Attendance reports
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want an attendance recap per employee for a period, so that I can prepare payroll
@@ -1528,15 +1537,22 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - the daily view shows an incomplete day;
   - responsive checks.
 
+### Clarifications (2026-12-03)
+- **Recap "expected" days** count only up to today when the period reaches into the future.
+- **Download:** the web app downloads through `apiDownload`, as the PPL-04 error report does.
+- **Export headers and status labels** are translated in the API, in the downloader's language
+  (`users.locale`). Codes stay untranslated in the JSON views.
+
 ### Open questions
-- Do exports include coordinates? Default: yes, in the events view only, until anonymization.
-- What are the period limits? Default: recap 3 months, daily and events 31 days.
+- None. The owner approved the defaults on 2026-12-03:
+  - exports include coordinates in the events view until anonymization;
+  - the recap covers up to 3 months, and the daily and events views up to 31 days.
 
 ---
 
 ## ATT-11 — Missing clock-out handling
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want a reminder when I forgot to clock out, so that my day is recorded correctly.
@@ -1626,8 +1642,17 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - responsive checks.
 - The email arrives in Mailpit in a full-stack run.
 
+### Clarifications (2026-12-03)
+- **Data model:**
+  - `attendance_days` gains `clock_out_reminded_at`;
+  - `attendance_events.source` gains `hr`, and the flags gain `manual`.
+- **The Today response** gains `incompleteDays: [{ date }]`, covering the last 7 days, for the notice.
+- **Reminder emails** read the person's email and language through the IAM lookup port. They are
+  skipped for disabled accounts.
+- **The HR clock-out time** is a local time on the attendance day. A time earlier than the clock-in is
+  read as the next day, for a clock-in late in the evening.
+
 ### Open questions
-- Should HR Admins be able to record a missing clock-out before ATT-12? Default: yes, with a required
-  reason. It is audited and visible to the employee.
-- When is the reminder sent? Default: 60 minutes after the expected end, by email. Push comes with
-  PLT-04.
+- None. The owner approved the defaults on 2026-12-03:
+  - HR Admins can record a missing clock-out, with a required reason;
+  - the reminder goes by email 60 minutes after the expected end.
