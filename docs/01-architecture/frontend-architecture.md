@@ -52,6 +52,11 @@ erp-web/src/
     and every 60 seconds while events are queued.
   - Background Sync is not used, because iOS Safari lacks it (ATT-06,
     [ADR 0004](../adr/0004-react-spa-pwa.md) amendment).
+  - **The queue:** IndexedDB `erp-offline` / `clock-events`, keyed by user and company. Events are sent
+    one at a time, in order.
+  - **Retries:** failures are retried after 30 seconds, doubling up to 10 minutes.
+  - **Rejected events** are listed under "Tidak terkirim".
+  - **Signing out** with queued events asks first, then clears them.
 - **Geolocation** goes through `requestPosition` and `useCurrentPosition().locate()`, which returns a
   promise. They use high accuracy, a 15-second timeout and no cached position.
   - `useGeolocationPermission` reads the permission state for the help sheet.

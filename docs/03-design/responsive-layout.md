@@ -85,6 +85,11 @@ Shared rules:
   - desktop: a table with a side panel and tabs.
   
   The employee detail gains a "Jadwal kerja" tab (`?tab=schedule`).
+- **Absensi** (`/$company/attendance`, ATT-08 to ATT-10) is a layout with the sub-tabs Saya, Tim (for
+  managers and holders of `attendance.record.read`) and Laporan (for holders of
+  `attendance.report.read`). The bottom tab stays one "Absensi" tab.
+- **The group area on mobile** shows four tabs plus "Lainnya" (`/group/more`). Navigation items can be
+  `mobileOnly` or `desktopOnly`, which keeps every tab bar at five items or fewer.
 
 ## Mobile navigation (bottom tab bar)
 

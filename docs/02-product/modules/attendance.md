@@ -811,7 +811,7 @@ no separate page.
 
 ## ATT-05 — Reverse geocoding
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin or a manager, I want a readable address on clock events outside a work location, so
@@ -943,6 +943,13 @@ Clock-event responses already carry `address` (ATT-04).
     only when a count is above zero. With the provider `none`, it re-queues nothing.
   - **Test fixtures** for Geoapify and Nominatim are built from the providers' published response
     formats. No test calls a live provider.
+- **Web:** built in erp-web #36, together with ATT-09.
+  - **Consent:** the sentence about the third-party lookup sits in the consent sheet's "who can see
+    it" section. The version stays 1.
+  - **Attribution:** a fixed, untranslated line, "Powered by Geoapify · © OpenStreetMap contributors".
+  - **Addresses and coordinates** show only for events the API judged outside every work location
+    (`withinLocation === false`), so a queued offline event shows neither.
+  - **Work location form:** "Isi alamat dari pin" handles `503` and `429`.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -954,7 +961,7 @@ Clock-event responses already carry `address` (ATT-04).
 
 ## ATT-06 — Offline clock queue
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a field worker without signal, I want to clock in anyway and have it sent once I am back online,
@@ -1097,6 +1104,11 @@ Clock-event responses already carry `address` (ATT-04).
   found. No migration.
   - **The alternation check** looks at the events just before and just after the corrected time. An
     offline clock-in followed by its clock-out therefore syncs in order.
+- **Web:** built in erp-web #35.
+  - **Retry backoff:** failed sends are retried after 30 seconds, doubling up to 10 minutes.
+  - **Clock offset:** taken from each Today response.
+  - **Full-stack check:** at 360 px, Budi clocked in offline and saw "Menunggu dikirim". After
+    reconnecting, the event synced with the Offline badge.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1107,7 +1119,7 @@ Clock-event responses already carry `address` (ATT-04).
 
 ## ATT-07 — Daily attendance computation
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want each employee's day summarized with worked minutes, so that reports and payroll
@@ -1263,6 +1275,9 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
     the new `DbContext.afterCommit()` ([ADR 0009](../../adr/0009-rls-session-contexts.md)).
   - **Employment date changes** reach attendance through the new `EmploymentChanges` port
     ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
+- **Web:** built in erp-web #34, together with ATT-08.
+  - **Policy page:** the "Perhitungan" section has "Mulai absensi" and the "Hitung ulang absensi"
+    sheet (`RecomputeSheet`).
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1275,7 +1290,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-08 — My attendance
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want my attendance history as a calendar and as a list with a monthly summary, so
@@ -1377,6 +1392,13 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - **Extra fields:** the month response also carries `attendanceStartDate`, `employment` and
     `timezone`, and more summary counts.
   - **Days outside the employment** return `404`.
+- **Web:** built in erp-web #34.
+  - **Absensi layout:** "Absensi" is a layout with the sub-tabs Saya, Tim and Laporan (`SubNav`). The
+    "Saya" page takes `?month` and `?day`.
+  - **Summary tiles** use four columns on tablet.
+  - **Limits:** the month switcher stops at the current month, and the list shows days up to today.
+  - **Offline:** the last loaded month is kept in memory only.
+  - **Full-stack check:** Dewi's month summary, calendar and day detail at 360 and 1280 px.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1388,7 +1410,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-09 — Team attendance
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a manager, I want to see who in my team is in, late or not yet clocked in today, so that I can act
@@ -1490,8 +1512,10 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   of the counts.
 
 ### Implementation notes (2026-12-03)
-- **API:** built in erp-api #41. #44 records the audit dedup key only after the audit entry commits,
-  for the team views and the events report.
+- **API:** built in erp-api #41.
+  - #44 records the audit dedup key only after the audit entry commits, for the team views and the
+    events report.
+  - #45 adds `timezone` to the team and map responses.
   - **Counts** are `present`, `late`, `pending`, `absent`, `incomplete` and `off`.
   - **The map** returns `{ markers, withoutLocation, locations }`.
   - **Access** depends on the data scope, so the team routes have no single permission decorator. The
@@ -1499,6 +1523,15 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - **The team** comes from the people module's exported `DirectoryReader` (`cardsFor()`).
   - **The audit** of location views is deduplicated with a Redis key per viewer, person and date. The
     key is set only after the audit entry commits.
+- **Web:** built in erp-web #36, with fixes in #38 and #39 (the team view uses the response's
+  `timezone`, added by erp-api #45).
+  - **Member page:** the member's month is `/$company/attendance/team/$employeeId`. Its title is a
+    level-2 heading inside the Absensi layout, and tapping a person opens their day.
+  - **"Kembali ke tim"** restores the last team view, kept in memory.
+  - **Map pins** are out of the tab order, because overlapping pins failed axe `target-size`. The list
+    next to the map carries the same information.
+  - **Full-stack check:** Andi saw Budi, Dewi and Siti with "Semua tingkat", the map with two pins, and
+    Budi's offline event.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1509,7 +1542,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-10 — Attendance reports
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want an attendance recap per employee for a period, so that I can prepare payroll
@@ -1635,6 +1668,14 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
     `attendance-recap-DF-2026-12.xlsx`.
   - **`onLeaveDays`** stays 0 until ATT-13.
   - **The CSV writer** moved to `src/common/export/csv-writer.ts`.
+- **Web:** built in erp-web #37.
+  - **Breakpoints:** the 11-column recap table starts at 1280 px. Between 768 and 1279 px the recap
+    shows as two-column cards. The daily and events tables start at 1024 px.
+  - **Toolbar:** "Ekspor" sits in the report toolbar, as an icon only on phones. The period button
+    opens the filter sheet.
+  - **Defaults and links:** the default period is the current month. Names link to the person's month
+    for holders of `attendance.record.read`.
+  - **Full-stack check:** `df18.admin` exported `absensi-rekap-DF-2026-12.xlsx`, a valid file.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:
@@ -1645,7 +1686,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-11 — Missing clock-out handling
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want a reminder when I forgot to clock out, so that my day is recorded correctly.
@@ -1758,6 +1799,13 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - **Full-stack check:**
     - the reminder email arrived in Mailpit, and a second run sent nothing;
     - an HR clock-out on the seeded incomplete day turned it into `present` with the `manual` flag.
+- **Web:** built in erp-web #37, together with ATT-10.
+  - **Today notice:** the card shows one link per incomplete day.
+  - **Phones:** the day sheet closes while the HR clock-out sheet is open.
+  - **Full-stack check:**
+    - Rina saw the incomplete-day notice;
+    - `df18.admin` recorded her clock-out at 17:10;
+    - Rina then saw "Dicatat oleh HR" and "Hadir", and the notice was gone.
 
 ### Open questions
 - None. The owner approved the defaults on 2026-12-03:

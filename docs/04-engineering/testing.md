@@ -51,8 +51,16 @@ checks against a real API run locally.
   `clearPermissions`. Offline cases use `setOffline`.
 - **Personas:** a route in `routes.ts` may name a `persona`, for example `home-employee` for the Today
   card. It is checked at 360, 768 and 1280 px with axe.
-- **CI time:** the erp-web CI job timeout is 30 minutes. Runs took about 22 minutes after ATT-04, so the
-  e2e suite is being sharded across parallel jobs.
+- **CI shards:** erp-web CI runs `Checks`, then the e2e suite in four parallel shards (`E2E (1/4)` to
+  `E2E (4/4)`). A final job named `CI` sums them up, so the check name stays the same. A run takes about
+  7 minutes.
+- **Attendance mocks** in `e2e/support` cover:
+  - holidays, schedules, the policy and the clock;
+  - days, the team view and reports;
+  - the HR clock-out;
+  - geocoding.
+  
+  Geocoding is mocked, because development uses the provider `none`.
 
 ## Seed data
 

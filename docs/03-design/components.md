@@ -23,7 +23,14 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | UserStatusBadge | A group user's account status: Aktif or Nonaktif | Card badge row | Table column | done (IAM-04) |
 | SessionRow (DeviceIcon) | One active session: a device icon by kind (desktop, phone, tablet, unknown), "Browser · system" or "Perangkat tidak dikenal", IP and last activity, the sign-in time, "Perangkat ini" on the current one, and "Keluar" on the others | A row of a card list; "Keluar dari semua perangkat lain" is sticky above the tab bar | Same, inline | done (IAM-04) |
 | FormField set | Input, select, date, time, textarea, file | Large touch targets, native pickers where good | Standard sizes | partial: FormField (label, help text, error attached to the control, extra `describedBy`), Input (incl. native date/time), NativeSelect, Textarea, Label. Files: LogoField (below). |
-| DateRangePicker | Leave dates, report ranges | Full-screen sheet calendar | Popover calendar | planned |
+| DateRangePicker | Leave dates, report ranges | Full-screen sheet calendar | Popover calendar | planned (attendance reports use two native date fields in the filter sheet) |
+| SubNav | Sub-tabs inside a section (Absensi: Saya, Tim, Laporan) | Scrollable row of 44 px tabs under the top app bar | Tabs under the page header | done (ATT-08) |
+| DaySwitcher / MonthSwitcher | Previous/next day or month with the label in between | 44 px buttons | 36 px buttons | done (ATT-08, ATT-09) |
+| Calendar / DayList | A month of attendance days: a 7-column grid with Monday first, status dots, a legend, today outlined and future holiday names; or day cards newest first | Fits 360 px without scrolling | Calendar with the day detail in a side panel | done (ATT-08) |
+| MonthSummary | Summary tiles for a month (Hadir, Terlambat, Pulang cepat, Tidak hadir, Tidak lengkap, Total jam kerja, Libur) | Two columns | Four columns on tablet, one row on desktop | done (ATT-08) |
+| DayDetailView | A day's status, schedule, events, minutes and a lazy map of the day's coordinates | Bottom sheet | Side panel | done (ATT-08) |
+| ClockEventRow / FlagBadges | One clock event: time, kind, place label or address (coordinates as the fallback), flag badges including Offline and "Dicatat oleh HR", and the note. GeocodingAttribution adds the provider line when an address shows | Same | Same | done (ATT-05, ATT-06, ATT-11) |
+| HrClockOutSheet | Record a missing clock-out: local time and a reason of at least 10 characters | Bottom sheet | Dialog | done (ATT-11) |
 | FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
 | SelectionBar | Bulk actions for the selected rows of a list (for example "Undang") | Fixed above the tab bar like StickyActionBar: clear button, live "N dipilih" count, actions | Floats at the bottom of the content (sticky) while the list scrolls | done (IAM-03) |
@@ -31,7 +38,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | Skeleton | Loading placeholders | Same | Same | done |
 | Toast | Feedback (sonner) | Top, below the app bar | Bottom right | done |
 | ConfirmSheet | Destructive confirmation | Bottom sheet | Alert dialog | done |
-| LocationMap (MapPreview) | A map with a pin and radius circle, or the circles of several locations; tap to pick a point | Fluid width, 224 px tall, 44 px zoom buttons | 288 px tall, 36 px zoom buttons | done (ORG-04): Leaflet + react-leaflet with OpenStreetMap tiles and attribution, lazy loaded; an offline notice replaces the map, and tile errors are explained. The clock-in preview (ATT) reuses it |
+| LocationMap (MapPreview) | A map with a pin and radius circle, or the circles of several locations; tap to pick a point | Fluid width, 224 px tall, 44 px zoom buttons | 288 px tall, 36 px zoom buttons | done (ORG-04): Leaflet + react-leaflet with OpenStreetMap tiles and attribution, lazy loaded; an offline notice replaces the map, and tile errors are explained. The clock-in preview (ATT-04) and the team map (ATT-09) reuse it. `markers` (with a tone) show people; they stay out of the tab order, and a list next to the map always carries the same information |
 | WeekdayPicker | Choose working days (ISO 1–7) | Toggle chips on native checkboxes, 44 px, four per row | Seven in a row from 640 px | done (ORG-07) |
 | DepartmentTree | A collapsible tree as an indented list | Indents at most four levels, then shows the path; detail in a bottom sheet | Tree with a detail panel | done (ORG-05) |
 | Avatar / CompanyBadge | Person and company identity | Same | Same | done: Avatar (24/32/40/56/64 px) with initials fallback, an optional brand ring, and `onImageError` (presigned image URLs expire: refetch, then the new URL is tried); CompanyAvatar shows the logo or the code; CompanyMark is the logo, or the BrandDot when there is none. People's photos (`avatarUrl`, PPL-05) show in the shell's user menu, the More page, employee lists, details and pickers |
@@ -58,6 +65,10 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | AccountLayout | The account area's frame (`/account/...`: profile, password, devices, companies) | Each section is a full-screen page; the hub lists the sections, and each section has a way back to "Akun saya" | A section menu on the left (active item tinted like the sidebar) and the page on the right | done (PPL-05) |
 | ProfilePhoto | The person's own photo in "Akun saya" | Avatar 64 px, name and email, "Tambah foto"/"Ganti foto" and "Hapus foto" (asks first); saved as soon as it is uploaded, with the progress bar and errors of LogoField | Same | done (PPL-05) |
 | BrandMark | App mark next to the app or company name (decorative) | Top app bar | Sidebar header | done (placeholder artwork) |
+
+**Wide tables:** a table with more than about eight columns (the attendance recap) starts at the `xl`
+breakpoint (1280 px). Below that, it renders as two-column cards. `Table` takes
+`containerClassName`, so its header can stick to the page.
 
 **Selected rows** in a list/detail split are marked with an accent edge, not a tinted background,
 whenever the row carries badges: a tint lowers the badges' contrast below WCAG AA (ATT-02).

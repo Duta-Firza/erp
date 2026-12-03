@@ -5,7 +5,7 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 2 — Attendance (OPS-01 to OPS-03 deferred while the project is in local development)
+**Current phase:** Phase 3 — Leave and approvals (specs next). Phase 2 attendance is done; OPS-01 to OPS-03 are deferred while the project is in local development
 **Last updated:** 2026-12-03
 
 ## Summary
@@ -14,7 +14,7 @@ submodule, or `—` when the submodule is not involved.
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
 | 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
-| 2 — Attendance | 13 | 4 | in progress (OPS-02 and OPS-03 deferred) |
+| 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
 
@@ -66,13 +66,13 @@ submodule, or `—` when the submodule is not involved.
 | ATT-02 | Work schedules | done | done | done | [spec](../02-product/modules/attendance.md#att-02--work-schedules) | erp-api#33; erp-web#30 (fixed and flexible schedules, bulk assignment, work-week sync) |
 | ATT-03 | Attendance policy | done | done | done | [spec](../02-product/modules/attendance.md#att-03--attendance-policy) | erp-api#34; erp-web#30 (policy page) |
 | ATT-04 | Clock in / clock out | done | done | done | [spec](../02-product/modules/attendance.md#att-04--clock-in--clock-out) | erp-api#35; erp-web#31 (Today card, consent, idempotent events, anonymization job) |
-| ATT-05 | Reverse geocoding | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-05--reverse-geocoding) | erp-api#39 (Geoapify adapter, geocode queue and cache, address from a pin); web pending |
-| ATT-06 | Offline clock queue | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | erp-api#38, #40 (offline source, corrected device time, alternation check); web pending |
-| ATT-07 | Daily attendance computation | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | erp-api#36 (attendance_days, triggers, hourly tick, recompute); web pending |
-| ATT-08 | My attendance | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | erp-api#37 (my month and day); web pending |
-| ATT-09 | Team attendance | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | erp-api#41, #44 (team view, map, member days, location-view audit); web pending |
-| ATT-10 | Attendance reports | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | erp-api#42 (recap, daily and events reports, XLSX/CSV export); web pending |
-| ATT-11 | Missing clock-out handling | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | erp-api#43 (clock-out reminder email, HR clock-out, incomplete notice); web pending |
+| ATT-05 | Reverse geocoding | done | done | done | [spec](../02-product/modules/attendance.md#att-05--reverse-geocoding) | erp-api#39; erp-web#36 (Geoapify adapter, geocode queue and cache, address from a pin) |
+| ATT-06 | Offline clock queue | done | done | done | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | erp-api#38, #40; erp-web#35 (IndexedDB queue, corrected device time, alternation check) |
+| ATT-07 | Daily attendance computation | done | done | done | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | erp-api#36; erp-web#34 (attendance_days, triggers, hourly tick, recompute) |
+| ATT-08 | My attendance | done | done | done | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | erp-api#37; erp-web#34 (Absensi tab: month summary, calendar, list, day detail) |
+| ATT-09 | Team attendance | done | done | done | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | erp-api#41, #44, #45; erp-web#36, #38, #39 (team view, map, member days, location-view audit) |
+| ATT-10 | Attendance reports | done | done | done | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | erp-api#42; erp-web#37, #39 (recap, daily and events reports, XLSX/CSV export) |
+| ATT-11 | Missing clock-out handling | done | done | done | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | erp-api#43; erp-web#37 (reminder email, HR clock-out, incomplete-day notice) |
 | OPS-02 | Production environment | deferred | — | — | — | Deferred 2026-12-03: the project stays in development, and all testing is local |
 | OPS-03 | Backups and restore | deferred | — | — | — | Deferred 2026-12-03: no production data yet |
 
