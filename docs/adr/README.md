@@ -18,5 +18,6 @@ update the old one's status line.
 | [0010](0010-module-boundaries-and-cross-tenant-counters.md) | Module boundaries: lookup ports, display joins and cross-tenant counters | Accepted |
 | [0011](0011-spreadsheet-import-libraries.md) | Spreadsheet and CSV libraries for employee import | Accepted |
 | [0012](0012-reverse-geocoding-provider.md) | Geoapify for reverse geocoding | Accepted |
+| [0013](0013-web-push-notifications.md) | Web Push for notifications: the `web-push` library and an `injectManifest` service worker | Proposed |
 
 New ADRs copy [0000-template.md](0000-template.md) and take the next number.

@@ -209,8 +209,8 @@ Indexes:
 ### Business rules and edge cases
 - **Holiday types:** `national` and `collective_leave` live in the group calendar, and `company` in a
   company calendar.
-- **Collective leave:** observing it as a day off is the default. Whether it deducts annual leave is a
-  leave-policy question (LEV-02, Phase 3).
+- **Collective leave:** observing it as a day off is the default. It never deducts annual leave
+  (UU 27/2026 Pasal 118(6); see [leave.md](leave.md)).
 - **Applying a holiday:** an observed holiday on a working day makes the day not expected to work
   (ATT-07). Leave counting skips it (LEV-04). A holiday on a non-working day changes nothing.
 - **Clock-ins on a holiday** are allowed and recorded, as on any day off (ATT-04).
@@ -1811,3 +1811,467 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 - None. The owner approved the defaults on 2026-12-03:
   - HR Admins can record a missing clock-out, with a required reason;
   - the reminder goes by email 60 minutes after the expected end.
+
+---
+
+## ATT-12 — Attendance correction request
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an employee, I want to ask for a missing or wrong clock event to be fixed from my day detail, so
+  that my attendance is right without chasing HR.
+- As a manager, I want to see the day before and after the correction in my inbox, so that I can judge
+  it quickly.
+- As an HR Admin, I want every correction to keep the original events and show who asked and who
+  approved, so that the record stays trustworthy.
+- As an HR Admin, I want to apply a correction directly when an employee cannot, so that urgent cases
+  are handled.
+
+### Data model
+**`attendance_corrections`** (tenant)
+
+| Column | Type | Rules |
+|---|---|---|
+| `id`, `company_id`, `employee_id` | `uuid` | |
+| `local_date` | `date` | The attendance day to correct |
+| `timezone` | `text` | The day's attendance timezone (`attendance_days.timezone`, else the current one) |
+| `changes` | `jsonb` | 1–6 items: `{ "action": "add", "kind": "in" \| "out", "time": "HH:mm", "nextDay": false }` or `{ "action": "void", "eventId": "<uuid>" }` |
+| `reason` | `text` | 10–500 chars |
+| `attachment_file_id` | `uuid` null | A `request_attachment` file (PLT-02), as in LEV-04 |
+| `status` | `text` | `pending`, `approved`, `rejected`, `cancelled` |
+| `origin` | `text` | `self` (through approval) or `hr` (applied directly) |
+| `approval_instance_id` | `uuid` null | Composite foreign key into `approval_instances`. Null for `origin = hr` |
+| `decided_at`, `decision_note`, `applied_at`, `cancelled_at` | | `decision_note` keeps the rejection reason or the HR note |
+| `idempotency_key`, `request_hash` | `text`, `bytea` | Unique on `(company_id, employee_id, idempotency_key)` |
+| timestamps, actors | | |
+
+- A partial unique index on `(company_id, employee_id, local_date) WHERE status = 'pending'`.
+- Indexes: `(company_id, status, local_date)`, `(company_id, employee_id, local_date)`.
+- `erp_app` has no `DELETE`.
+
+**`attendance_event_voids`** (tenant, append-only): `id`, `company_id`, `employee_id`, `event_id`
+(unique per company: an event is voided at most once), `correction_id`, `reason`, `created_by`,
+`created_at`. `erp_app` has only `SELECT` and `INSERT`.
+
+**Changes to existing tables:**
+- `attendance_events` gains `correction_id` (`uuid` null). `source` gains `correction`, and the flags
+  gain `correction`. The `UPDATE` grant on `attendance_events` is unchanged.
+- The view **`attendance_events_active`** (`security_invoker`, so RLS applies) is
+  `attendance_events` without the voided ones. Every reader of clock events uses it, as listed in the
+  business rules.
+- `attendance_policies` gains `correction_window_days` (default 7, range 1–60) and
+  `correction_monthly_limit` (default `null` for no limit, range 1–31).
+
+### Acceptance criteria
+- [ ] Given the ATT-08 day detail of a date inside the correction window, then "Ajukan koreksi" shows.
+      It was hidden until now. It also opens from:
+  - the ATT-11 incomplete-day notice on the Today card, for that date;
+  - the ATT-06 "Tidak terkirim" notice, with the rejected event prefilled;
+  - APR-02's "Ajukan" sheet ("Koreksi absensi"), which opens `/$company/attendance/corrections/new`
+    and asks for the date first.
+  
+  When a correction for that day is pending, the day shows "Koreksi menunggu persetujuan" with a link
+  instead.
+- [ ] Given the form, then it lists the day's active events, each with "Ubah jam" (void and add) and
+      "Hapus" (void), plus "Tambah absen masuk" and "Tambah absen pulang" with a time. It also asks for
+      a reason and an optional attachment.
+  - `POST /attendance/corrections/preview` shows the day before and after, for example "Tidak lengkap
+    → Hadir · 8 j 0 m", or the rule each change breaks.
+- [ ] Given "Kirim koreksi" with an `Idempotency-Key`, then in one tenant transaction, under the
+      employee lock:
+  1. the rules below are checked;
+  2. the correction is inserted as `pending`;
+  3. `ApprovalEngine.submit({ requestType: 'attendance_correction', requestId, requesterEmployeeId })`
+     is called;
+  4. `approval_instance_id` is stored.
+  
+  The API answers `201`. If every step was skipped, the correction comes back `approved` and already
+  applied. Replays and reused keys behave as in ATT-04.
+- [ ] Given a rule that fails, then:
+
+  | Code | Status | When |
+  |---|---|---|
+  | `CORRECTION_DATE_OUT_OF_WINDOW` | 422 | The date is in the future, older than `correction_window_days`, before `attendance_start_date` or outside the employment (`earliestDate`) |
+  | `CORRECTION_PENDING_EXISTS` | 409 | A correction for that day is already pending (`correctionId`) |
+  | `CORRECTION_LIMIT_REACHED` | 422 | The month's corrections reached `correction_monthly_limit` (`limit`) |
+  | `CORRECTION_NO_CHANGES` | 422 | No item, or the items cancel each other out |
+  | `CORRECTION_EVENT_INVALID` | 422 | A void names an event that is not an active event of this employee and day |
+  | `CORRECTION_SEQUENCE_INVALID` | 422 | The resulting day breaks a sequence rule; one `errors[]` entry per problem (`alternation`, `shift_too_long`, `in_future`, `overlaps_adjacent_day`, `daily_limit`) |
+  | `NOT_AN_EMPLOYEE` | 403 | As in ATT-04 |
+- [ ] Given `onApproved(ctx, correctionId)`, then, in the decision's transaction:
+  1. the employee row is locked, after the engine's instance lock. The correction is read by its own
+     ID;
+  2. a correction already `approved` is left as it is. One that is not `pending` makes the handler
+     throw `409` `CORRECTION_NOT_PENDING`;
+  3. the resulting day is validated again against the current active events. If they changed so that
+     it breaks a rule, the handler throws `409` `CORRECTION_CONFLICT` and the decision rolls back.
+     The approver reads "Absensi hari ini sudah berubah sejak koreksi diajukan. Tolak koreksi ini dan
+     minta pegawai mengajukan ulang.";
+  4. each void inserts an `attendance_event_voids` row;
+  5. each addition inserts an event:
+     - `source = correction`, the `correction` flag, and `correction_id`;
+     - no location;
+     - `occurred_at` from the date, the time and the day's timezone (the next date when `nextDay`);
+     - `local_date` = the corrected day;
+     - `created_by` = the requester's user;
+     - the idempotency key `correction:{id}:{n}`;
+  6. the correction becomes `approved` with `applied_at`;
+  7. ATT-07 recomputes the day after the commit.
+- [ ] Given `onRejected` or `onCancelled`, then the correction becomes `rejected` (keeping the reason) or
+      `cancelled`. Nothing changes in the events. Both are idempotent. The requester withdraws with
+      `POST /attendance/corrections/{id}/withdraw`, which checks that the caller is the requester and
+      calls `ApprovalEngine.cancel`.
+- [ ] Given a corrected day, then:
+  - the employee's day detail (ATT-08), the member day (ATT-09) and the reports (ATT-10) show voided
+    events struck through, with "Dibatalkan lewat koreksi";
+  - added events show a "Koreksi" badge and "Disetujui oleh Andi Pratama";
+  - the day carries the `correction` flag.
+- [ ] Given "Koreksi" in Absensi (`/$company/attendance/corrections`, a sub-tab for holders of
+      `attendance.record.read`), then HR lists every correction, filtered by status, a period of up to
+      3 months, department and search. Each opens the detail page.
+- [ ] Given the detail (`/$company/attendance/corrections/$correctionId`), then it shows:
+  - the employee and the date;
+  - the day before and after;
+  - the reason and the attachment;
+  - APR-02's ApprovalTimeline.
+  
+  Only the requester, the instance's current and past approvers, and holders of
+  `attendance.record.read` may read it. Everyone else gets `404`.
+- [ ] Given an HR Admin with `attendance.event.manage` on a member day (ATT-09) or a daily row (ATT-10),
+      when they choose "Koreksi absensi", then the same form opens with a required "Catatan HR" (at
+      least 10 characters). Saving:
+  - applies the correction at once, with `origin = hr`, `approved` and no approval instance;
+  - audits it;
+  - sends the employee `attendance.correction.applied`.
+  
+  ATT-11's "Catat absen pulang" stays as it is.
+- [ ] Given the recap (ATT-10), then each employee row gains `correctedDays`: the days of the period
+      with an approved correction.
+- [ ] Given company A, then company B's corrections and voids are invisible (isolation suite), and
+      `erp_app` cannot change or delete a void.
+- [ ] At 360 px the form is full screen with a sticky "Kirim koreksi", the time pickers are bottom
+      sheets, and nothing scrolls horizontally.
+
+### Business rules and edge cases
+- **New records, never edits.** A wrong event is voided, and a right one is added. The original stays in
+  `attendance_events` and is listed, struck through, wherever events are shown to people. "Ubah jam"
+  is a void and an addition of the same kind.
+- **Active events only.** These readers use `attendance_events_active`:
+  - the open clock-in and the alternation checks of ATT-04 and ATT-06;
+  - the daily event limit (20 active events);
+  - the ATT-07 computation;
+  - the clock-out reminder of ATT-11;
+  - the team map of ATT-09.
+  
+  Day details and the events report read all events and mark voided ones. The events report gains
+  "Termasuk yang dibatalkan", off by default.
+- **The correction window:**
+  - the date is from `today − correction_window_days` to today, in the employee's attendance timezone;
+  - it is on or after `attendance_start_date`, inside the employment;
+  - it is checked at submission only. A correction that waits in the inbox past the window stays
+    valid.
+- **The monthly limit** counts the employee's pending and approved corrections whose date falls in the
+  same calendar month. HR corrections do not count.
+- **The resulting day** (active events minus voids plus additions, ordered by time) must:
+  - alternate in, out, in, out, starting with `in`;
+  - end with `out`, except today while the last clock-in is within `maxShiftHours` (the person is
+    still at work);
+  - keep every pair within `maxShiftHours`;
+  - have no time in the future;
+  - have clock-ins on the corrected date. A clock-out may fall on the next date only with `nextDay`;
+  - stay after the previous day's last active event and before the next day's first one;
+  - hold at most 20 active events.
+- **Correction events** carry no coordinates, location or address. They are not geocoded and are left
+  out of the map. Their place label is "Koreksi".
+- **Any event can be voided**, whatever its source: online, offline, HR, or an earlier correction. A
+  void is final. A later correction can add the event back.
+- **Leave days** (ATT-13) can be corrected. The day's status follows ATT-13.
+- **A pending correction and an HR clock-out** on the same day: the ATT-11 sheet warns "Ada koreksi
+  yang menunggu persetujuan untuk hari ini". The correction may then conflict at approval.
+- **The requester leaves:** APR-01 cancels pending instances with `requester_left`, and `onCancelled`
+  marks the correction `cancelled`.
+- **Cards** (`describe`, in `ctx.locale`):
+  - title: "Koreksi absensi";
+  - subtitle: the changes, for example "+ Pulang 17:00 · Masuk 08:47 → 08:00";
+  - period: the corrected date;
+  - link: `attendance/corrections/{id}`;
+  - facts:
+    - "Saat ini: Tidak lengkap";
+    - "Setelah koreksi: Hadir, 8 j 0 m";
+    - "Alasan";
+    - "Lampiran";
+    - "Koreksi bulan ini: 2".
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Preview, request and withdraw own corrections | `attendance.correction.create` (new; `employee`) | self |
+| Read own corrections | authenticated employee | self |
+| List and read every correction | `attendance.record.read` (ATT-09) | company |
+| Apply a correction directly | `attendance.event.manage` (ATT-11) | company |
+| Approve or reject | the approval engine's assignees (APR-01) | assigned |
+| Set the window and the monthly limit | `attendance.policy.update` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/attendance/corrections/preview` | `{ date, changes }` → `{ before: { events, status, workedMinutes, lateMinutes }, after: { … }, errors[] }` |
+| POST | `/api/v1/attendance/corrections` | Header `Idempotency-Key`. `{ date, changes, reason, attachmentFileId? }` → `201` the correction |
+| GET | `/api/v1/attendance/corrections/{id}` | The detail with the before and after, the approval summary and `can` |
+| POST | `/api/v1/attendance/corrections/{id}/withdraw` | → the correction |
+| GET | `/api/v1/attendance/corrections/{id}/attachment` | → `{ url, expiresAt, fileName, mimeType }` |
+| GET | `/api/v1/me/attendance/corrections` | `?status=&month=&limit=&cursor=` → own corrections |
+| GET | `/api/v1/attendance/corrections` | `?status=&from=&to=&departmentId=&q=&limit=&cursor=` → every correction (HR) |
+| POST | `/api/v1/attendance/employees/{id}/days/{date}/corrections` | Header `Idempotency-Key`. `{ changes, hrNote }` → `201` an applied correction |
+| GET | `/api/v1/me/attendance/days/{date}` | Gains `correction: { id, status } \| null` and `canRequestCorrection` |
+| PATCH | `/api/v1/attendance-policy` | Gains `correctionWindowDays` and `correctionMonthlyLimit` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Ajukan koreksi (`/$company/attendance/corrections/new?date=`) | Full-screen form: the date (a picker when missing); the day's events as rows with "Ubah jam" and "Hapus"; "Tambah absen masuk" and "Tambah absen pulang" opening a time sheet (with "Hari berikutnya" for a clock-out); a before/after card; "Alasan"; the attachment field; sticky "Kirim koreksi" | One centered column | Two columns: the events on the left, the before/after card sticky on the right |
+| Detail koreksi (`/$company/attendance/corrections/$correctionId`) | Full-screen page: employee, date, StatusBadge, the before/after timeline, reason, attachment, ApprovalTimeline; "Batalkan pengajuan" while pending | Page | Page, or a side panel from the HR list |
+| Absensi · Koreksi (`/$company/attendance/corrections`, sub-tab for HR) | Status chips, a period chip and a filter sheet; cards (person, date, change summary, status) | Two-column cards | Table: person, date, changes, status, waiting for, submitted |
+| Kebijakan absensi (ATT-03), new section "Koreksi" | "Batas hari koreksi" (days) and "Batas koreksi per bulan" with a "Tanpa batas" switch | Same | Same |
+
+### Notifications and jobs
+- The engine sends `approval.requested`, `approval.decided` and `approval.cancelled`.
+- `attendance.correction.applied` (category `attendance`; in-app yes, email off, push off), to the
+  employee when HR applies a correction. Public text: "HR mengoreksi absensi Anda pada 1 Des 2026."
+- No jobs. The day is recomputed on the `attendance-days` queue after the commit.
+
+### Audit
+- `attendance_correction` · `create`, `approve`, `reject`, `withdraw`, `apply` (HR), with the changes in
+  `metadata`.
+- `attendance_event` · `create` with `source: correction` and the correction ID.
+- `attendance_event_void` · `create`, with the event ID, its kind and the correction ID.
+- No coordinates appear in any of them.
+
+### Tests
+- Unit:
+  - the resulting-day validation, table-driven: a missing in, a missing out, a changed time, a void of a
+    double clock-in, after midnight, today with an open clock-in, the adjacent days, the event limit;
+  - the window and the monthly limit;
+  - the change summary text.
+- Integration:
+  - submit, approve, apply: voids and events written, the day recomputed from `incomplete` to `present`;
+  - an approval after the day changed fails with `CORRECTION_CONFLICT` and rolls back;
+  - voided events are ignored by the open clock-in, the alternation check, the daily limit and the
+    computation;
+  - `erp_app` cannot update or delete voids;
+  - an HR correction is applied without an instance;
+  - handlers are idempotent;
+  - tenant isolation for both tables.
+- HTTP: the permission matrix; every error code.
+- E2E:
+  - Rina asks to add the missing clock-out of her incomplete day, Andi approves it, and Rina sees
+    "Hadir" with the "Koreksi" badge;
+  - a changed clock-in time shows struck through;
+  - the HR list;
+  - responsive checks.
+
+### Open questions
+1. **Correction window.** Proposed: 7 days back, configurable from 1 to 60.
+2. **Monthly limit.** Proposed: no limit by default, configurable per company.
+3. **Showing voided events.** Confirm that a changed time shows the original struck through next to
+   the new event, rather than hiding it. Proposed: show it, to people and in reports.
+4. **HR corrections.** Proposed: HR with `attendance.event.manage` applies corrections directly,
+   without approval, and ATT-11's clock-out action stays.
+5. **Conflicts at approval.** Proposed: refuse the approval when the day changed since submission, so
+   the approver rejects and the employee submits again.
+6. **Attachment.** Proposed: optional for every correction.
+
+---
+
+## ATT-13 — Leave and attendance integration
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an employee on approved leave, I want my attendance to show "Cuti", not "Tidak hadir", so that my
+  record is right.
+- As an HR Admin, I want the recap's leave days to match approved leave, including half days, so that
+  payroll inputs agree.
+- As a manager, I want the team view to show who is on leave today, so that I do not chase them.
+
+### Data model
+- `attendance_days` gains:
+  - `leave_request_id` (`uuid` null);
+  - `leave_portion` (`text` null): `full`, `first_half` or `second_half`.
+  
+  The status `on_leave` comes into use, and the flags gain `clocked_on_leave`.
+- **Interfaces between the modules**
+  ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)). Leave depends on
+  attendance, so attendance never imports leave:
+  - **`LeaveDays`** (a port declared by attendance and implemented by leave, read-only):
+    `approvedDays({ employeeIds, from, to })` →
+    `[{ employeeId, date, portion, leaveRequestId, leaveTypeName, leaveTypeColor }]`. It returns the
+    active days of approved requests only.
+  - **`WorkingCalendar`** (an attendance service, exported): `days(employeeId, from, to)` →
+    `[{ date, inEmployment, scheduleWorking, holiday, expected }]`. It is ATT-07's "expected to work"
+    without leave: the ATT-02 schedule resolver, the ATT-01 calendar and the employment dates in one
+    place. LEV-04 counts leave days with it.
+  - **`WorkCalendarChanges`** (a hook declared by attendance; leave registers):
+    `changed({ companyId, employeeIds \| 'all', from, to })`. It runs in the same transaction as:
+    - a holiday added, archived, restored, moved or its observance changed (ATT-01);
+    - a schedule assignment that starts or ends, or an edit of a schedule's days (ATT-02).
+    
+    Listeners enqueue their work after the commit.
+  - **`AttendanceDays.recompute(employeeId, dates)`** (an attendance service, exported): queues
+    `day.range` after the commit. Leave calls it after approvals, cancellations, recounts and freed
+    days.
+
+### Acceptance criteria
+- [ ] Given an active day of an approved leave for a full day, then the date's row has:
+  - `status = on_leave` and `expected = false`;
+  - `leave_request_id` and `leave_portion = full`;
+  - zero late, early-out and short minutes.
+  
+  This holds on any date, including a weekend or a holiday covered by a calendar-day leave such as
+  maternity.
+- [ ] Given clock events on a full-day leave, then they are still stored and summed into the presence
+      and worked minutes. The status stays `on_leave`, and the day gains the flag
+      `clocked_on_leave`. The day detail says "Anda absen pada hari cuti. Ajukan pembatalan cuti jika
+      Anda bekerja."
+- [ ] Given a half-day leave, then:
+  - `expected` stays as the schedule says, and `leave_portion` is set;
+  - the status comes from the events as usual (`pending`, `open`, `present`, `incomplete`, `absent`);
+  - the expected time is halved:
+    - **fixed schedules:** the midpoint is `start + (end − start) / 2`, rounded down to the minute. A
+      morning leave (`first_half`) moves the lateness threshold to the midpoint plus the grace. An
+      afternoon leave (`second_half`) moves the early-out threshold to the midpoint minus the grace;
+    - **flexible schedules:** the required minutes are halved, and a morning leave has no lateness
+      check.
+- [ ] Given a leave approved, cancelled, recounted or with days freed (LEV-05, LEV-08), then the
+      affected dates that have rows, or that are today or earlier and on or after
+      `attendance_start_date`, are recomputed after the commit. Future dates get their status when
+      their row is created.
+- [ ] Given the hourly run, then today's row of an employee on a full-day leave is `on_leave`, not
+      `pending`, and it never becomes `absent`.
+- [ ] Given `GET /me/attendance/today`, then the response gains
+      `leave: { requestId, leaveTypeName, portion } | null`. `expectedToWork` is false on a full-day
+      leave. The Today card shows:
+  - "Hari ini Anda cuti (Cuti tahunan). Absen tetap dicatat." on a full day;
+  - "Cuti setengah hari (pagi). Jam kerja Anda mulai 12:30." on a half day.
+  
+  The clock button stays available, as on holidays.
+- [ ] Given My attendance (ATT-08), then:
+  - the summary gains a "Cuti" tile (days, in steps of 0.5);
+  - the calendar has an `on_leave` dot and a half-day marker;
+  - future approved leave days show, built from `LeaveDays` for days without rows;
+  - the day detail names the type and portion and links to "Lihat pengajuan cuti".
+- [ ] Given the team view (ATT-09), then:
+  - the counts gain `onLeave` ("Cuti");
+  - people on a full-day leave are listed as "Cuti" with the type name, and are not counted as "Belum
+    absen" or "Tidak hadir";
+  - people on a half-day leave keep their status, with a "½ cuti" badge.
+- [ ] Given the reports (ATT-10), then:
+  - the recap's `onLeaveDays` counts full days plus 0.5 per half day;
+  - `expectedDays` and `absentDays` count a half-leave day as 0.5;
+  - these three become decimal numbers in steps of 0.5, a contract change from today's integers;
+  - the daily view shows `on_leave` with the type and portion;
+  - the export adds the type to the daily view and keeps the "Cuti" column of the recap.
+- [ ] Given the clock-out reminder (ATT-11), then on an afternoon leave the expected end is the midpoint.
+      On a full-day leave it follows the day-off rule (the first clock-in plus 9 hours).
+- [ ] Given the same inputs, then the computation gives the same rows (idempotent), and company B's
+      leave never reaches company A's days (isolation suite).
+
+### Business rules and edge cases
+- **Precedence** in the day computation: a full-day leave sets `on_leave` first. Otherwise the ATT-07
+  rules apply as before, with the half-day window when `leave_portion` is a half.
+- **Only approved leave counts.** Pending leave never changes attendance. Rejected, cancelled and freed
+  days stop counting at the next recomputation.
+- **Dates match directly.** Leave dates are local calendar dates. They are compared with the attendance
+  day's `local_date` without any timezone conversion.
+- **Holidays inside a working-day leave** are not leave days (LEV-04). They stay `holiday`.
+- **Before `attendance_start_date`,** rows exist only for days with clock events (ATT-07). A leave there
+  creates none.
+- **Corrections** (ATT-12) on leave days are allowed. The status follows the rules above.
+- **Payroll** reads `onLeaveDays` per type from leave (LEV-08), not from attendance. Attendance only
+  records that the day was leave.
+
+### Permissions
+- None new. The views keep their ATT-08 to ATT-10 permissions.
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me/attendance/today` | Gains `leave` |
+| GET | `/api/v1/me/attendance/days`, `/{date}` | Days gain `leave: { requestId, leaveTypeName, portion } \| null`; the summary gains `onLeaveDays` |
+| GET | `/api/v1/attendance/team` | Counts gain `onLeave`; people gain `leave` |
+| GET | `/api/v1/attendance/employees/{id}/days`, `/{date}` | As for `/me` |
+| GET | `/api/v1/attendance/reports/recap`, `/daily` | `onLeaveDays`, `expectedDays` and `absentDays` become decimals; daily rows gain `leave` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Today card (ATT-04) | A leave line under the date, with the type and portion | Same | Same |
+| My attendance (ATT-08) | "Cuti" tile; `on_leave` dot and half marker in the legend; leave block in the day sheet | Same | Same |
+| Team attendance (ATT-09) | "Cuti" count tile; "Cuti" badge with the type; "½ cuti" badge | Same | Same |
+| Reports (ATT-10) | "Cuti" in the recap cards; the leave type in daily cards | Same | Recap column "Cuti"; daily column for the leave |
+
+### Notifications and jobs
+- None new. Recomputations use the existing `attendance-days` queue (`day.range`).
+
+### Audit
+- Computed rows are derived data and are not audited. The leave actions that cause them are audited in
+  leave (LEV-05, LEV-08).
+
+### Tests
+- Unit: the day computation with leave, as a case table:
+  - a full day on a working day, on a weekend (calendar-day leave) and on a holiday;
+  - a full day with clock events;
+  - a morning and an afternoon leave on fixed and flexible schedules, present, late, early and absent;
+  - the recap counts in halves.
+- Integration:
+  - approving a leave turns a past `absent` day into `on_leave`, and cancelling it turns it back;
+  - the hourly run creates today's `on_leave` row;
+  - a holiday added inside an approved leave fires `WorkCalendarChanges` and the leave recount;
+  - `LeaveDays` returns approved active days only;
+  - tenant isolation.
+- E2E:
+  - Budi's approved leave shows as "Cuti" in his calendar and in Andi's team view;
+  - a half day shows "½ cuti";
+  - the recap shows 1.5 days of leave;
+  - responsive checks.
+
+### Changes to ATT-01 to ATT-11 (with ATT-12 and ATT-13)
+The leave and correction features change these earlier behaviours. They are built with ATT-12 and
+ATT-13:
+- **ATT-01 and ATT-02:**
+  - holiday changes, schedule assignments and edits of a schedule's days fire `WorkCalendarChanges`;
+  - leave recounts its days through that hook (LEV-05).
+- **ATT-04 and ATT-06:**
+  - the open clock-in, alternation and daily-limit checks use active (non-voided) events only;
+  - the Today response gains `leave`;
+  - the "Tidak terkirim" notice links to the correction form.
+- **ATT-07:**
+  - reads `LeaveDays`, applies half-day windows, and ignores voided events;
+  - `attendance_days` gains `leave_request_id` and `leave_portion`;
+  - "not on leave" in the module terms means full-day leave.
+- **ATT-08:**
+  - "Ajukan koreksi" becomes visible;
+  - a "Cuti" summary tile;
+  - voided events are struck through.
+- **ATT-09:** an `onLeave` count; the map uses active events.
+- **ATT-10:**
+  - `onLeaveDays`, `expectedDays` and `absentDays` become decimals in steps of 0.5, which changes the API
+    contract;
+  - the recap gains `correctedDays`;
+  - the events report gains a voided filter and the `correction` source.
+- **ATT-11:**
+  - the incomplete notice links to the correction form;
+  - the reminder uses active events and the half-day midpoint;
+  - the HR clock-out sheet warns about a pending correction.
+
+### Open questions
+1. **Clock events on a full-day leave.** Proposed: the day stays "Cuti", with the flag
+   `clocked_on_leave`, and the employee may ask to cancel the leave. The alternative is "Hadir" with an
+   automatic refund.
+2. **Half-day window.** Proposed: the midpoint of the scheduled day for fixed schedules, and half the
+   required minutes for flexible ones.
+3. **Recap counts in halves.** Proposed: `onLeaveDays`, `expectedDays` and `absentDays` become
+   decimals in steps of 0.5.
+4. **Calendar-day leave over weekends.** Proposed: maternity and similar leave show "Cuti" on every
+   date, weekends and holidays included.

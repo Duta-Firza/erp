@@ -362,3 +362,378 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ### Open questions
 - None. Production storage (Garage on the VPS or Cloudflare R2) is an OPS-01 decision (ADR 0008).
+
+---
+
+## PLT-04 — Notifications
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+One service stores a notification for a person and delivers it in the app, by email (PLT-03) and by
+Web Push to the installed PWA ([ADR 0013](../../adr/0013-web-push-notifications.md)). Approvals
+(APR-01) are its first big sender. The missing clock-out reminder (ATT-11) moves onto it.
+
+### User stories
+- As an approver, I want to know at once when a request waits for me, on my phone even when the app is
+  closed, so that employees do not wait.
+- As an employee, I want to know when my request is decided, so that I can plan.
+- As a person who works for two companies, I want one list of notifications from all of them, so that
+  I miss nothing and land in the right company when I open one.
+- As a user, I want to choose which notifications reach me by email or push, so that I am not flooded.
+- As a developer, I want one call that stores and delivers a notification in the recipient's language
+  and channels, so that features do not each build their own delivery.
+
+### Acceptance criteria
+- [ ] Given a module that calls `NotificationService.notify(…)` inside its transaction, then one
+      `notifications` row is stored in that transaction, and email and push delivery is queued only
+      after the commit. A rollback stores and sends nothing.
+- [ ] Given an unregistered type or a payload that fails the type's schema, then `notify` throws
+      before anything is stored. Given a disabled account, then nothing is stored or sent.
+- [ ] Given a signed-in user, then the bell in the shell shows the number of unread notifications from
+      the group level and from every company they can open ("9+" above nine), with the label
+      "Notifikasi, 3 belum dibaca".
+- [ ] Given the notification list, then it is newest first. Each item has:
+  - an icon for its category, a title, a text of at most two lines;
+  - the company code, when the user can open more than one company;
+  - a relative time and an unread mark.
+  
+  "Belum dibaca" filters the list.
+- [ ] Given a notification, when the user opens it, then it is marked read and the app goes to its
+      link. A link about another company carries that company's code, so the app switches company on
+      the way (for example a DF18 approval opened while in DF).
+- [ ] Given "Tandai semua dibaca", then every unread notification up to the newest one shown is marked
+      read. One that arrived in the meantime stays unread.
+- [ ] Given a company the user can no longer open, then its notifications are hidden from the list and
+      the count.
+- [ ] Given "Akun saya → Notifikasi" (`/account/notifications`), then every type the user can receive
+      is listed by category with the switches "Email" and "Push", starting from the defaults below.
+      In-app is always on and shown as "Selalu tampil di aplikasi". A change is saved at once, applies
+      in every company, and is audited.
+- [ ] Given email on for a type, then the email goes through the PLT-03 queue in the user's language,
+      with a title, a short text and a button to the absolute link (built from `APP_ORIGIN`), and none
+      of the details listed under "Privacy".
+- [ ] Given a browser that supports Web Push and a server with VAPID keys, when the user taps
+      "Aktifkan" on the card "Notifikasi push di perangkat ini", then:
+  - the browser asks for permission (only after this tap);
+  - the device subscribes with the server's public key;
+  - the subscription is stored for the current session.
+  
+  "Kirim notifikasi uji" then sends one to this device.
+- [ ] Given iOS or iPadOS when the app is not installed to the Home Screen, then the card explains how
+      to install it (iOS 16.4 or later) instead of offering "Aktifkan". Given permission denied, then
+      the card explains how to allow notifications in the browser settings.
+- [ ] Given "Nonaktifkan di perangkat ini", then the browser unsubscribes and the server deletes the
+      subscription.
+- [ ] Given push on for a type, then each active subscription of the user receives one encrypted push,
+      and the service worker shows it with its title, text, the app icon and a tag, even when the app
+      is closed. A newer push with the same tag (for example the same request) replaces the older one.
+- [ ] Given a click on a push notification, then an open app window is focused and goes to the link,
+      or the app opens at the link, and the notification is marked read.
+- [ ] Given the push service answers `404` or `410`, or `403` because the key no longer matches, then
+      the subscription is deleted. `429`, `5xx` and network errors are retried with backoff, honoring
+      `Retry-After`, up to 5 attempts.
+- [ ] Given a session that ended (sign-out, revocation, expiry, password reset), then its subscriptions
+      receive nothing more and are deleted.
+- [ ] Given a subscription endpoint that is not HTTPS or not on a known push service, then the API
+      returns `422` `PUSH_ENDPOINT_NOT_ALLOWED`.
+- [ ] Given notifications older than 180 days, then the daily purge deletes them.
+- [ ] Given the missing clock-out reminder (ATT-11), then it is sent as `attendance.clock_out_reminder`
+      (in the app, by push and by email by default), and its email keeps the current template.
+- [ ] At 360 px the list is a full-screen page and the settings fit without horizontal scroll. From
+      768 px the bell opens a panel.
+
+### Business rules and edge cases
+- **The contract** (shared with APR-01 and the leave and attendance modules):
+
+  ```ts
+  type NotificationChannel = 'in_app' | 'email' | 'push';
+
+  interface NotifyInput {
+    userId: string;
+    companyId?: string | null; // the company the notification is about; null for account-level ones
+    type: NotificationType; // a registered type, for example 'approval.requested'
+    payload: unknown; // checked against the type's zod schema
+    channels?: NotificationChannel[]; // narrows the type's channels; never forces one the user turned off
+    dedupeKey?: string; // a second notification with the same user, type and key is ignored
+  }
+
+  interface NotificationService {
+    /** The new notification's ID, or null when skipped (disabled account, duplicate key). */
+    notify(input: NotifyInput): Promise<string | null>;
+    notifyMany(inputs: readonly NotifyInput[]): Promise<(string | null)[]>;
+  }
+  ```
+
+  - Call it inside the caller's transaction: a tenant request, a per-company job, or the group context.
+    In a tenant context, `companyId` must be the current company (RLS checks it).
+  - Delivery by email and push is queued with `DbContext.afterCommit()`.
+- **Notification types** are defined in code by the module that sends them. Each has:
+  - a name `<module>.<event>` and a category (`approvals`, `requests`, `attendance`, `leave`,
+    `account`);
+  - whether it has an in-app entry, and its default email and push settings;
+  - a zod payload schema;
+  - the push time-to-live (24 hours by default, 4 hours for reminders);
+  - an optional dedicated email template;
+  - the audience whose settings list it (for example Group Super Admins only);
+  - a renderer, `render(locale, payload, variant)` → `{ title, body, path }`. The `full` variant is
+    for the app. The `public` variant is for push and email (see "Privacy").
+- **Defaults in Phase 3:**
+
+  | Type | Category | Sent by | In-app | Push | Email |
+  |---|---|---|---|---|---|
+  | `approval.requested` | Persetujuan | APR-01 | yes | on | on |
+  | `approval.reminder` | Persetujuan | APR-01 | no (the inbox badge already shows it) | on | on |
+  | `approval.cancelled` | Persetujuan | APR-01 | yes | off | off |
+  | `approval.unassigned` | Persetujuan | APR-01, to Group Super Admins | yes | on | on |
+  | `approval.decided` | Pengajuan | APR-01 | yes | on | on |
+  | `attendance.clock_out_reminder` | Absensi | ATT-11 | yes | on | on |
+  | Leave types | Cuti | LEV specs | set there | set there | set there |
+
+- **Which channels are used:**
+  - **in-app:** stored whenever the type has an in-app entry, whatever the settings;
+  - **email:** when the type allows it, the caller's `channels` allow it, and the user's setting (or
+    the default) is on;
+  - **push:** the same, plus the server has VAPID keys and the user has at least one active
+    subscription.
+- **Rendering:**
+  - In-app text is rendered when the list is read, in the user's current language. A new type
+    therefore needs strings in erp-api only.
+  - Push and email are rendered when they are sent, in the recipient's language.
+  - Payloads hold IDs, names, local dates and codes, not finished sentences.
+  - Example (`id`, public variant): title "Persetujuan baru", text "Andi Pratama mengajukan cuti untuk
+    10–12 Des 2026."
+- **Links:** the payload's path is relative to the company (`approvals/<id>`). The API returns the full
+  web path with the company code (`/df/approvals/<id>`). Account-level notifications use plain paths
+  (`/account/…`). If the user lost access to the company, the app shows its no-access page.
+- **Privacy:**
+  - Push and email never carry reasons (of requests or rejections), leave type names (they can
+    reveal health information), attachments, locations, coordinates, phone numbers, email addresses or
+    balances. The app may show more, because it is behind the sign-in.
+  - Push payloads are encrypted end to end (RFC 8291). Push services see the endpoint, the time and
+    the size, not the content.
+  - The push payload is JSON of at most 2 KB: `{ v: 1, id, title, body, url, tag }`.
+- **Tenant rules:**
+  - Notifications belong to a **person**, not to a company. One person has one list across companies.
+  - `company_id` says which company a notification is about. It comes from the sender's tenant
+    context, so a company can only create notifications about itself.
+  - They are read in the **self context**, so a user reads only their own rows, and no company admin
+    can read anyone's notifications.
+  - The list and the count leave out the companies the user can no longer open (`OpenableCompanies`).
+- **Unread count and badges:**
+  - The web app reads `unread-count` when it regains focus, every 60 seconds while visible, and when
+    the service worker reports a push.
+  - Where the Badging API exists (installed apps on Chromium and on iOS 16.4+), the app icon shows the
+    unread count while the app runs. The service worker sets a plain badge when a push arrives.
+- **Retention:** notifications are deleted 180 days after they are created, read or not.
+- **Push subscriptions:**
+  - There is one per browser profile on a device. It is stored by endpoint: when someone else signs in
+    on the same browser and turns push on, the row moves to them.
+  - It belongs to the session that registered it. Delivery skips and deletes subscriptions whose
+    session is no longer active. Signing out also unsubscribes in the browser. A shared or lost device
+    therefore stops receiving notifications.
+  - A user has at most 10. Adding an eleventh removes the oldest.
+  - At start (at most once a day per device), the app compares the browser's subscription with the
+    server's public key and stored endpoint, and subscribes again when they differ.
+    `pushsubscriptionchange`, where the browser has it, re-subscribes from the service worker.
+  - **Endpoint allowlist** (against server-side request forgery): HTTPS only, no IP address, and a
+    host under `fcm.googleapis.com`, `push.services.mozilla.com`, `push.apple.com` or
+    `notify.windows.com`. `WEB_PUSH_ALLOWED_HOSTS` can extend the list.
+  - The keys `p256dh` and `auth` are never logged.
+- **Web Push configuration** ([ADR 0013](../../adr/0013-web-push-notifications.md)):
+  - `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY` (a secret) and `WEB_PUSH_SUBJECT` (a
+    `mailto:` or `https:` contact, never localhost);
+  - `pnpm cli push:vapid-keys` prints a new key pair;
+  - without keys, push is off: `GET /push/config` answers `enabled: false`, and the settings say
+    "Notifikasi push belum tersedia.";
+  - rotating the keys makes every device subscribe again at its next start.
+- **iOS and iPadOS:**
+  - Web Push works only in a web app added to the Home Screen, on version 16.4 or later.
+  - Permission is asked only after a tap.
+  - Every push shows a notification. Silent pushes are not used, because Safari stops delivering to
+    sites that send them.
+- **The service worker** moves to vite-plugin-pwa's `injectManifest` strategy (`src/sw.ts`). It keeps
+  the precache, the offline app shell and the update prompt, and adds:
+  - `push`: show the notification, set the badge, and tell open windows to refresh their counts;
+  - `notificationclick`: focus a window of the app and send it to the link, or open one;
+  - `pushsubscriptionchange`: subscribe again and send the new subscription to the API.
+- **Delivery:**
+  - `notification.deliver` (one job per notification) reads the person's settings, language, email
+    and account status, queues the email on PLT-03's `email` queue, and adds one `notification.push`
+    job per active subscription.
+  - `notification.push` sends one push with its time-to-live, `Urgency: normal` and a `Topic` from the
+    tag, so a push service that still holds an older push for the same request replaces it.
+  - Job data holds the notification ID, user, type, company and payload. Completed jobs are removed.
+    Failed jobs keep only the type, the user and the error, as in PLT-03.
+- **No batching:** each notification is its own email and push. The daily approval reminder is the
+  only digest (see the open questions).
+- **ATT-11 moves to this service.** The reminder job calls `notify` with `attendance.clock_out_reminder`
+  and a `dedupeKey` for the day. `clock_out_reminded_at` stays. The email template
+  `attendance_clock_out_reminder` becomes this type's email template. The attendance spec gets a note
+  when this is built.
+- **Error codes:**
+  - `PUSH_DISABLED` (`409`): the server has no VAPID keys;
+  - `PUSH_ENDPOINT_NOT_ALLOWED` (`422`);
+  - `NOTIFICATION_TYPE_UNKNOWN` (`422`): in the settings;
+  - test pushes are limited to 5 per hour per user (`429` `RATE_LIMITED`).
+- **Web route:** `/notifications` is a new top-level route. `NOTIFICATIONS` is longer than the 10
+  characters a company code may have, so it cannot clash, but it is added to ORG-02's reserved list
+  for completeness.
+
+### Data model
+
+**`notifications`** (per person, with an optional company)
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | `uuid` PK | UUIDv7, generated in the app (see RLS) |
+| `user_id` | `uuid` | References `users(id)`. The recipient |
+| `company_id` | `uuid` null | References `companies(id)`. The company the notification is about |
+| `type` | `text` | A registered type |
+| `payload` | `jsonb` | Checked against the type's schema; at most 4 KB |
+| `dedupe_key` | `text` null | A partial unique index on `(user_id, type, dedupe_key) WHERE dedupe_key IS NOT NULL` |
+| `created_at` | `timestamptz` | |
+| `read_at` | `timestamptz` null | |
+
+- Indexes: `(user_id, created_at DESC, id DESC)` for the list, `(user_id) WHERE read_at IS NULL` for the
+  count, `(created_at)` for the purge, and `(company_id)`.
+- **RLS is forced.** The table has `company_id`, so the guard test requires it, and the rows hold
+  tenant-derived text. The policies:
+  - `self_read` (SELECT): `user_id = app.user_id`;
+  - `self_update` (UPDATE, **new name**): the same condition in `USING` and `WITH CHECK`. `erp_app` may
+    update only `read_at` (a column grant);
+  - `tenant_or_group_insert` (INSERT): `company_id IS NULL`, or the current company, or the group
+    context;
+  - `group_purge` (DELETE, **new name**): `app.scope = 'group'`, used only by the purge job.
+- There is no tenant read policy. A company context can create notifications about itself, but never
+  read them.
+- Senders insert without `RETURNING`, because their context cannot read the new row. The ID comes from
+  the app's UUIDv7 helper.
+- **Why the self context:** a notification is one person's message, read in one list across companies,
+  like their own employments and role assignments, which already use `self_read`. A tenant policy
+  would let any code in a company context read other people's notifications, and a table without RLS
+  would break the rule that every table with `company_id` has forced RLS.
+- The two new policy names need an amendment to
+  [ADR 0009](../../adr/0009-rls-session-contexts.md) and to the RLS guard test's list. The guard test
+  should require `self_update` to read `app.user_id`, and `group_purge` to read `app.scope`.
+
+**`notification_preferences`** (group-scoped, no RLS): `user_id`, `type`, `email` (`boolean`), `push`
+(`boolean`), `updated_at`. Primary key `(user_id, type)`. A row exists only for a type the person
+changed. Unknown types (a type removed from the code) are ignored.
+
+**`push_subscriptions`** (group-scoped, no RLS, like `sessions`)
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | `uuid` PK | |
+| `user_id` | `uuid` | References `users(id)`. Indexed |
+| `session_id` | `uuid` | References `sessions(id)` `ON DELETE CASCADE` |
+| `endpoint` | `text` UNIQUE | HTTPS, at most 1,000 chars, an allowed host |
+| `p256dh`, `auth` | `text` | The subscription's keys (base64url). Never logged |
+| `vapid_key_id` | `text` | A short hash of the public key used, to spot devices after a key rotation |
+| `device` | `jsonb` | `{ label, kind }` from the IAM-04 user-agent parser |
+| `created_at` | `timestamptz` | |
+| `last_success_at`, `last_failure_at` | `timestamptz` null | |
+| `failure_count` | `int` | Consecutive failures |
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Read, mark as read, settings, own push subscriptions, test push | authenticated (session-only routes) | self |
+| Send notifications | internal service only | — |
+| `push:vapid-keys` | server access (CLI) | — |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/notifications` | `?unread=true&limit=&cursor=` → `{ data: [{ id, type, category, title, body, url, company: { id, code, displayName } \| null, createdAt, readAt }], nextCursor }` |
+| GET | `/api/v1/notifications/unread-count` | `{ count }` |
+| POST | `/api/v1/notifications/{id}/read` | → `204` (also for a notification already read) |
+| POST | `/api/v1/notifications/read-all` | `{ upTo }`, the `createdAt` of the newest notification shown → `{ updated }` |
+| GET | `/api/v1/me/notification-preferences` | `[{ type, category, inApp, email: { value, default }, push: { value, default } }]` for the types the user can receive |
+| PUT | `/api/v1/me/notification-preferences` | `{ items: [{ type, email?, push? }] }` → `204` |
+| GET | `/api/v1/push/config` | `{ enabled, vapidPublicKey }` |
+| PUT | `/api/v1/me/push-subscriptions` | `{ endpoint, keys: { p256dh, auth } }` → `{ id }`. Stored for the current session |
+| GET | `/api/v1/me/push-subscriptions` | `[{ id, device, createdAt, lastSuccessAt, current }]` |
+| DELETE | `/api/v1/me/push-subscriptions/{id}` | → `204` |
+| POST | `/api/v1/me/push-subscriptions/{id}/test` | Sends a test push → `202` |
+
+None of these takes `X-Company-Id`. They are added to the session-only route list.
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Bell (shell) | In the TopAppBar between the company switcher and the avatar; 44 px; a count badge | At the top right of the content header | Same |
+| Notifikasi (`/notifications`) | Full-screen page: "Semua"/"Belum dibaca" SegmentedControl, NotificationItems, "Tandai semua dibaca" in the top bar menu, infinite scroll; empty state "Belum ada notifikasi." | A panel from the bell (at most 400 px wide and 70dvh) with the latest 20 and "Lihat semua" | Same as tablet |
+| Notifikasi settings (`/account/notifications`, AccountLayout) | The card "Notifikasi push di perangkat ini" (state and action), then the types grouped by category, each row with "Email" and "Push" switches (44 px) and "Selalu tampil di aplikasi"; then "Perangkat dengan notifikasi push" with "Hapus" | Same | Section menu and page |
+| Push prompt card | On Home and on the approvals inbox when push is supported and the permission is undecided: "Aktifkan notifikasi agar Anda tahu saat ada pengajuan baru." with "Aktifkan" and "Nanti saja" (hidden for 30 days on this device) | Same | Same |
+| Install guide (iOS) | Bottom sheet: tap "Bagikan", choose "Tambahkan ke Layar Utama", open the app from the Home Screen, then tap "Aktifkan" | Dialog | Dialog |
+
+New shared components: NotificationBell, NotificationList and NotificationItem, PushPermissionCard,
+InstallGuideSheet.
+
+### Notifications and jobs
+- Queue `notifications`:
+  - `notification.deliver`;
+  - `notification.push`: 5 attempts, backoff from 1 minute, `Retry-After` honored;
+  - `notifications.purge`: daily at 03:30 WIB, in the group context.
+- Email: a new PLT-03 template `notification` (title, text and a button, in `id` and `en`). A type may
+  name its own template instead, as ATT-11 does.
+
+### Audit
+- `notification_preference` · `update`, with the diff.
+- `push_subscription` · `create` and `delete`. Deletions by the system record `actor_type = system`
+  and `metadata.reason`: `gone`, `session_ended`, `key_changed` or `limit`.
+- `notification` · `purge`: one entry per run, with the count and `actor_type = system`.
+- Not audited:
+  - storing a notification, because the action that caused it is audited, as with emails;
+  - marking as read, because it is the person's own reading state, like a session's `last_seen_at`;
+  - test pushes.
+
+### Tests
+- Unit:
+  - the channel rule (type, caller, settings, VAPID, subscriptions);
+  - each type's renderer in `id` and `en`, and that the `public` variant leaves out the private fields;
+  - the endpoint allowlist: `http`, IP addresses, private and unknown hosts;
+  - the payload size limit;
+  - the service worker's handlers as plain functions: the notification options from a payload, and
+    the choice of window on click.
+- Integration:
+  - `notify` stores in the caller's transaction, and a rollback leaves nothing and queues nothing;
+  - RLS: `self_read` shows only the user's rows; a tenant context can insert for its own company but
+    cannot read; another company is refused; only `read_at` can change; only the group context can
+    delete;
+  - the count leaves out companies the user can no longer open;
+  - delivery against a fake push service: `TTL`, `Urgency`, `Topic`, the VAPID `Authorization` and
+    `Content-Encoding: aes128gcm`, and a payload that decrypts;
+  - `410` deletes the subscription, `429` retries, an ended session receives nothing;
+  - disabled users are skipped, and the settings are honored;
+  - the email reaches Mailpit in the recipient's language;
+  - the purge.
+- HTTP: the session-only routes; validation; `NOTIFICATION_TYPE_UNKNOWN`; `PUSH_ENDPOINT_NOT_ALLOWED`;
+  the test-push limit.
+- E2E (typed mock API):
+  - the bell count, the list and "Tandai semua dibaca";
+  - Rina, in DF, opens a DF18 notification and lands in DF18;
+  - the settings switches;
+  - the push card in each state (not supported, iOS not installed, undecided, denied, on), with
+    `Notification` and `PushManager` mocked;
+  - responsive and axe checks.
+- Full stack: a real push to a Chromium profile in a local run, and the ATT-11 reminder as an in-app
+  notification and an email.
+
+### Open questions
+1. Are the default channels in the table above right? Proposed: yes.
+2. Is the in-app entry always on (only email and push can be turned off)? Proposed: yes.
+3. How long are notifications kept? Proposed: 180 days, read or not.
+4. Does a push subscription end with the session that created it? Proposed: yes, so a shared or lost
+   device stops receiving notifications.
+5. Do push and email show only names, request types and dates, never reasons or leave types? Proposed:
+   yes.
+6. Is marking as read left out of the audit log? Proposed: yes.
+7. Does every approval request also send an email when the person has push on? Proposed: yes; each
+   person can turn email off. The alternative is to email only people without a push device.
+8. Batching and quiet hours: none in the MVP, apart from the daily approval reminder? Proposed: yes.
+9. Which contact goes in `WEB_PUSH_SUBJECT`? Proposed: the `MAIL_FROM` address until the owner names a
+   mailbox during OPS-01.
+10. Is Safari's Declarative Web Push (iOS 18.4+) needed now? Proposed: no; the service worker handles
+    every browser.

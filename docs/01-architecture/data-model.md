@@ -71,13 +71,29 @@ The agreed columns, constraints and grants are in the
 
 ## Phase 3 — leave, approvals, notifications
 
-- `leave_types`: company_id nullable (template), code, name, paid, requires_attachment, counts_working_days_only, allow_half_day
-- `leave_policies`: leave_type_id, entitlement_days, eligibility_months, accrual_method, carry_over_max, carry_over_expiry_months, min_notice_days, max_consecutive_days, allow_negative
-- `leave_ledger`: employee_id, leave_type_id, period, entry_type (grant / accrual / usage / adjustment / carry_over / expiry / reversal), days (signed), reference (request_id), note
-- `leave_requests`: employee_id, leave_type_id, start_date, end_date, half_day_part, days_count, reason, attachment_file_id, handover_employee_id, status, approval_instance_id
-- `approval_flows`: request_type, name, steps jsonb (approver resolver: direct_manager / manager_level_n / role / position / user), active
-- `approval_instances`: request_type, request_id, requester_employee_id, status, current_step
-- `approval_actions`: instance_id, step, approver_user_id, action (approve / reject / cancel / skip), comment, acted_at
-- `attendance_corrections`: employee_id, local_date, requested in/out times, reason, status, approval_instance_id
-- `notifications`: user_id, company_id nullable, type, payload jsonb, read_at
-- `push_subscriptions`: user_id, endpoint, keys, user_agent
+The agreed columns, constraints and grants are in the specs. This list is an index.
+- **Approvals** ([approvals.md](../02-product/modules/approvals.md#shared-data-model)):
+  - `approval_flows`: one per company and request type; ordered steps with resolvers;
+    `skip_repeated_approver`;
+  - `approval_instances`: a snapshot of the steps, status, current step, `needs_assignment`;
+  - `approval_assignees`: who may decide each step; `self_read` for cross-company counts;
+  - `approval_actions`: append-only history (`submit`, `approve`, `reject`, `skip`, `reassign`,
+    `cancel`).
+- **Notifications** ([platform-services.md](../02-product/modules/platform-services.md), PLT-04):
+  - `notifications`: per user, with an optional `company_id`, read in the self context;
+  - `notification_preferences`;
+  - `push_subscriptions`, tied to a session.
+- **Leave** ([leave.md](../02-product/modules/leave.md)):
+  - `leave_types`: per company, seeded from templates in code;
+  - `leave_policies` and `leave_settings`;
+  - `leave_ledger`: append-only, balances are sums;
+  - `leave_requests` and `leave_request_days`: an exclusion constraint prevents overlaps;
+  - `leave_cancellations` and `leave_bulk_grants`;
+  - the balance-import tables;
+  - `leave_reconciliation_runs`.
+- **Attendance corrections and leave on days** ([attendance.md](../02-product/modules/attendance.md),
+  ATT-12 and ATT-13):
+  - `attendance_corrections`: a list of proposed changes;
+  - `attendance_event_voids`: append-only, one void per event, with the `attendance_events_active` view;
+  - `leave_request_id` and `leave_portion` on `attendance_days`.
+

@@ -15,7 +15,7 @@ Decision: [ADR 0003](../adr/0003-shared-schema-multi-tenancy-with-rls.md).
 |---|---|---|
 | Group-scoped | `users`, `sessions`, `companies`, group role assignments, national holidays, default templates, `permissions` | No `company_id`, no RLS. Access is guarded by group permissions in the API. |
 | Tenant-scoped | `employees`, `departments`, `positions`, `work_locations`, attendance, leave, approvals, `company_role_assignments`, `invitations`, `employee_imports`, `employee_import_rows`, company settings | `company_id NOT NULL` plus RLS. Accessed only inside a tenant transaction (or read through a self policy where one exists). |
-| Mixed (template + override) | holidays, leave type templates | Rows with `company_id IS NULL` are group defaults; rows with a company are overrides. RLS allows reading `company_id IS NULL OR company_id = current`. |
+| Mixed (template + override) | holidays | Rows with `company_id IS NULL` are group defaults; rows with a company are overrides. RLS allows reading `company_id IS NULL OR company_id = current`. Leave type templates live in code and are copied per company (LEV-01), so `leave_types` is a plain tenant table. |
 | Mixed (platform records) | `audit_logs`, `files` | Rows with `company_id IS NULL` are group events (`audit_logs`) or shared images such as the group logo and avatars (`files`). Tenant policy for company rows, plus the group policy for group-admin reads (`audit_logs`) or the shared policies for shared images (`files`) ([ADR 0009](../adr/0009-rls-session-contexts.md)). |
 
 ## Request flow

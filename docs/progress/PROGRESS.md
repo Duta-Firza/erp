@@ -80,19 +80,19 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| APR-01 | Approval engine | todo | todo | — | — | |
-| APR-02 | Approvals inbox | todo | todo | todo | — | |
-| LEV-01 | Leave types | todo | todo | todo | — | Verify statutory defaults with HR |
-| LEV-02 | Leave policies | todo | todo | todo | — | |
-| LEV-03 | Leave balance ledger | todo | todo | — | — | |
-| LEV-04 | Leave request | todo | todo | todo | — | |
-| LEV-05 | Leave request lifecycle | todo | todo | todo | — | |
-| LEV-06 | My leave | todo | todo | todo | — | |
-| LEV-07 | Team leave calendar | todo | todo | todo | — | |
-| LEV-08 | HR leave administration | todo | todo | todo | — | |
-| ATT-12 | Attendance correction request | todo | todo | todo | — | |
-| ATT-13 | Leave and attendance integration | todo | todo | — | — | |
-| PLT-04 | Notifications | todo | todo | todo | — | |
+| APR-01 | Approval engine | spec | todo | todo | [spec](../02-product/modules/approvals.md#apr-01--approval-engine) | Draft |
+| APR-02 | Approvals inbox | spec | todo | todo | [spec](../02-product/modules/approvals.md#apr-02--approvals-inbox) | Draft |
+| LEV-01 | Leave types | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-01--leave-types) | Draft; statutory defaults from UU 27/2026, to be verified with HR |
+| LEV-02 | Leave policies | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-02--leave-policies) | Draft |
+| LEV-03 | Leave balance ledger | spec | todo | — | [spec](../02-product/modules/leave.md#lev-03--leave-balance-ledger) | Draft |
+| LEV-04 | Leave request | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-04--leave-request) | Draft |
+| LEV-05 | Leave request lifecycle | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-05--leave-request-lifecycle) | Draft |
+| LEV-06 | My leave | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-06--my-leave) | Draft |
+| LEV-07 | Team leave calendar | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-07--team-leave-calendar) | Draft |
+| LEV-08 | HR leave administration | spec | todo | todo | [spec](../02-product/modules/leave.md#lev-08--hr-leave-administration) | Draft |
+| ATT-12 | Attendance correction request | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-12--attendance-correction-request) | Draft |
+| ATT-13 | Leave and attendance integration | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | Draft |
+| PLT-04 | Notifications | spec | todo | todo | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | Draft; Web Push needs ADR 0013 (Proposed) |
 
 ## Phase 4 — Rollout and hardening
 
