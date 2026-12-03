@@ -777,7 +777,7 @@ no separate page.
 
 ## ATT-05 — Reverse geocoding
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin or a manager, I want a readable address on clock events outside a work location, so
@@ -837,7 +837,6 @@ no separate page.
 - **Consent text:** it gains one sentence: "Alamat lokasi absen di luar lokasi kerja dicari melalui
   layanan peta pihak ketiga, tanpa nama atau identitas Anda."
   - The consent version stays at 1, because no employee outside development has accepted it yet.
-  - If the provider is `none`, the sentence is left out.
 
 ### Permissions
 | Action | Permission | Data scope |
@@ -890,21 +889,27 @@ Clock-event responses already carry `address` (ATT-04).
 - HTTP: the permission check; `503` with the provider `none`; the rate limit.
 - E2E: an outside event shows its address (mocked); the location form fills the address from the pin.
 
+### Clarifications (2026-12-03)
+- **The provider is Geoapify** ([ADR 0012](../../adr/0012-reverse-geocoding-provider.md)). Development
+  and CI use `none` unless `GEOCODER_API_KEY` is set.
+- **The consent sentence is always shown,** whatever the provider, because production always uses one.
+  The consent version stays at 1.
+- **When the job runs:** it is enqueued by the clock-event service after commit, for online and offline
+  events alike, and only for events with coordinates and `within_location` not true.
+- **Attribution** is a fixed line in the event detail whenever an address is shown. The API sends no
+  attribution field.
+
 ### Open questions
-- **Which provider?** Default: Geoapify on its free plan, which allows commercial use with attribution
-  and lets us store results. It offers 3,000 calls a day at up to 5 per second. The owner creates the
-  key at OPS-01. Alternatives:
-  - LocationIQ: 5,000 calls a day free, but the free plan allows caching for 48 hours only;
-  - Google: 10,000 calls a month free, then USD 5 per 1,000, and its terms restrict storing results;
-  - self-hosted Nominatim: no fees, but a heavy server to run.
-- **Send coordinates rounded to about 11 m?** Default: yes. This is more private and helps the cache.
-- **Geocode events inside a work location too?** Default: no. The location name is enough.
+- None. The owner approved the defaults on 2026-12-03:
+  - Geoapify as the provider;
+  - coordinates rounded to about 11 m before sending;
+  - no geocoding for events inside a work location.
 
 ---
 
 ## ATT-06 — Offline clock queue
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a field worker without signal, I want to clock in anyway and have it sent once I am back online,
@@ -1033,17 +1038,25 @@ Clock-event responses already carry `address` (ATT-04).
   - the sign-out warning;
   - responsive checks.
 
+### Clarifications (2026-12-03)
+- **Online events** may also send `clockOffsetMs`, which is ignored. For them, `occurred_at` stays the
+  server time.
+- **The alternation check** for an offline event looks at the employee's events just before and just
+  after its corrected time, inside the same per-employee lock as ATT-04.
+- **An offline clock-out** joins the clock-in that was open at its corrected time, within
+  `maxShiftHours`. Otherwise it is `NOT_CLOCKED_IN`.
+- **Synced events** enqueue the ATT-07 day computation and the ATT-05 geocoding, like online events.
+
 ### Open questions
-- **Should Chromium also send the queue while the app is closed** (Background Sync)? Default: not in
-  the MVP. The queue is sent when the app is open.
-- **Is it acceptable that offline events need no note even when notes are required?** Default: yes.
-  They are flagged `offline` instead.
+- None. The owner approved the defaults on 2026-12-03:
+  - the queue is sent while the app is open (no Background Sync in the MVP);
+  - offline events need no note and are flagged `offline` instead.
 
 ---
 
 ## ATT-07 — Daily attendance computation
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want each employee's day summarized with worked minutes, so that reports and payroll
@@ -1174,23 +1187,30 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 - HTTP: the permission matrix and the range limits of the recompute endpoint.
 - E2E: through ATT-08, plus the "Perhitungan" section.
 
-### Open questions
-- **Late minutes count from the scheduled start, not from the end of the grace period?** Default: from
+### Clarifications (2026-12-03)
+- **`attendance_start_date`:**
+  - existing companies get the migration date in their timezone;
+  - new companies get their local creation date, through the `CompanyLifecycle` hook.
+- **Late minutes** use the ATT-02 threshold functions (`schedule-rules.ts`), which already count from
   the start.
-- **The break is deducted only when the presence is more than 4 hours?** Default: yes. This follows
-  the rule of a break after 4 hours of work (UU 13/2003, Article 79).
-- **What is the default `attendance_start_date`?** Default:
-  - existing companies: the day the migration runs;
-  - new companies: their creation date.
-  
-  Admins move it to their rollout date.
-- **Overtime?** Default: not in the MVP.
+- **Seed:** DF's `attendance_start_date` is the date of the earliest seeded clock event. The seeded days
+  of Andi, Budi and Dewi are then `present`, and DF employees without events show `absent` days.
+- **Triggers from other modules** (an employment's join or end date edited) go through a port. Attendance
+  registers on it, as it does on `CompanyLifecycle`, so that people does not import attendance
+  ([ADR 0010](../../adr/0010-module-boundaries-and-cross-tenant-counters.md)).
+
+### Open questions
+- None. The owner approved the defaults on 2026-12-03:
+  - late minutes count from the scheduled start;
+  - the break is deducted when the presence is more than 4 hours;
+  - the default `attendance_start_date` is the migration date or the company's creation date;
+  - no overtime in the MVP.
 
 ---
 
 ## ATT-08 — My attendance
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want my attendance history as a calendar and as a list with a monthly summary, so
@@ -1280,6 +1300,15 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - the empty state for a role-only member;
   - responsive checks at 360, 768 and 1280 px.
 
+### Clarifications (2026-12-03)
+- **Future and missing days:** `GET /me/attendance/days` builds future days, and days with no row,
+  from the schedule and holiday resolvers. They carry no status, only `expected`, the holiday and the
+  day off.
+- **Map:** the day detail's map uses the existing lazy LocationMap and shows the company's work
+  locations for context.
+
 ### Open questions
-- **Does the calendar week start on Monday?** Default: yes.
-- **Can employees export their own attendance?** Default: no. Exports come with HR reports (ATT-10).
+- None. The owner approved the defaults on 2026-12-03:
+  - the calendar week starts on Monday;
+  - employees cannot export their own attendance.
+

@@ -35,3 +35,12 @@ stronger device APIs) may be needed later. There is a single developer.
 |---|---|
 | Next.js | The owner knows it well, but SSR is unnecessary behind a login and it is harder to wrap with Capacitor. |
 | Web + separate Expo app from day one | Stronger device features, but doubles the UI work for one developer. |
+
+## Amendments
+
+- **2026-12-03 (ATT-06):** the page sends offline clock events itself, not service-worker Background
+  Sync.
+  - **When:** when the device comes online, when the page becomes visible, at app start, and every
+    60 seconds while events are queued.
+  - **Why:** Background Sync works only in Chromium-based browsers, not in iOS Safari.
+  - Sending from the service worker while the app is closed is a later enhancement.

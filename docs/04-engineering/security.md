@@ -92,6 +92,10 @@
   - `erp_app` cannot delete them, and can update only the columns that anonymization and geocoding
     change;
   - audit entries for clock events never hold coordinates or addresses.
+- **Reverse geocoding** (ATT-05, [ADR 0012](../adr/0012-reverse-geocoding-provider.md)):
+  - Geoapify receives only coordinates rounded to about 11 m, with no name, ID, company or time;
+  - events inside a work location are not sent;
+  - the consent notice mentions the third-party lookup.
 - Access to other people's personal data is permission-gated and audited.
 - **The directory** (PPL-03) shows public fields to every member of the company.
   - The phone is shown only when the person turns it on (`users.show_phone_in_directory`, off by
