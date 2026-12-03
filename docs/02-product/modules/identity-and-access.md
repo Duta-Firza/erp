@@ -614,7 +614,7 @@ Role mapping: `company_admin` and `hr_admin` get `iam.invitation.manage`.
 
 ## IAM-04 — Sessions and devices
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a user, I want to see where I am signed in, so that I notice a device I don't recognize.
@@ -738,6 +738,15 @@ Admin).
   An advisory lock serializes the checks.
 - **IAM-03 changes:** the skip reason `user_disabled` is renamed `account_disabled`, and `accountStatus`
   gains `disabled`.
+- **Web:** built in erp-web #25.
+  - **Layout below 1024 px:** `/group/users` opens a full page instead of a list/detail split, as the
+    audit log does.
+  - **The "Nonaktifkan akun" button** is a neutral outline, because a red outline failed AA contrast in
+    dark mode.
+  - **Full-stack run:**
+    - one browser signed out the other;
+    - a disabled user lost their session, could not sign in and showed "Nonaktif" to HR;
+    - enabling the user let them sign in again.
 
 ### Open questions
 - Resolved 2026-12-03: no email for a sign-in from a new device in the MVP.

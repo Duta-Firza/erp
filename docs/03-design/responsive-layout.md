@@ -62,6 +62,20 @@ Shared rules:
 - The user menu sits in the mobile top app bar and at the bottom of the rail or sidebar.
 - Sidebar groups: Menu utama, Pengaturan perusahaan, Administrasi, Kelola grup, Akun.
 - Company routes live under `/$company`. The group area lives under `/group`, with its own navigation.
+- The account area lives under `/account` (PPL-05), outside any company: "Akun saya" is the hub, and
+  its sections (password, devices and sessions, my companies) share AccountLayout, with a section
+  menu on desktop and full-screen pages with a way back to the hub below 1024 px. It is reached from
+  the user menu and the More page.
+- "Direktori" and "Tim saya" (PPL-03) sit in the sidebar's main group on tablet and desktop and in
+  More on mobile; the bottom tab bar is unchanged. "Tim saya" shows only with an active employment.
+- **Administration entries** (Pegawai and the company pages: profile, settings, work locations,
+  departments, positions, access, audit) are listed, in the sidebar and in More's "Administrasi",
+  only for an admin of the active company (`company_admin` or `hr_admin` there, or any group role)
+  or a holder of that page's manage or update permission (lead decision, 2026-12-03). The implicit
+  `employee` role alone never lists them, although it reads some of their data. The exception is
+  "Lokasi kerja" (ORG-04): other members who may read it see it read-only with the company
+  information, after "Direktori" and "Tim saya". Navigation is display only: a page opened by URL
+  still renders, read-only, when the API allows it.
 
 ## Mobile navigation (bottom tab bar)
 

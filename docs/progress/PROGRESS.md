@@ -13,7 +13,7 @@ submodule, or `—` when the submodule is not involved.
 | Phase | Features | Done | State |
 |---|---|---|---|
 | 0 — Foundation | 9 | 9 | done |
-| 1 — Platform core | 21 | 15 | in progress |
+| 1 — Platform core | 21 | 20 | in progress |
 | 2 — Attendance | 13 | 0 | not started |
 | 3 — Leave & approvals | 13 | 0 | not started |
 | 4 — Rollout & hardening | 4 | 0 | not started |
@@ -39,7 +39,7 @@ submodule, or `—` when the submodule is not involved.
 | IAM-01 | Login and sessions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-01--login-and-sessions) | erp-api#6; erp-web#6 (login, session guard, sign-out) |
 | IAM-02 | Password reset and change | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-02--password-reset-and-change) | erp-api#20, #24; erp-web#19 (forgot, reset, change password) |
 | IAM-03 | Invitations | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-03--invitations) | erp-api#22; erp-web#21 (bulk invite, account status, `/activate`) |
-| IAM-04 | Sessions and devices | in-progress | in-progress | todo | [spec](../02-product/modules/identity-and-access.md#iam-04--sessions-and-devices) | Approved 2026-12-03; includes the group user list and account disable |
+| IAM-04 | Sessions and devices | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-04--sessions-and-devices) | erp-api#27; erp-web#25 (`/account/sessions`, group users, disable and enable) |
 | IAM-05 | Roles and permissions | done | done | done | [spec](../02-product/modules/identity-and-access.md#iam-05--roles-and-permissions) | erp-api#7, #10; erp-web#7, #8, #11 (`can()`, group admins, company access) |
 | ORG-01 | Group profile and bootstrap | done | done | done | [spec](../02-product/modules/organization.md#org-01--group-profile-and-bootstrap) | erp-api#8 (CLI bootstrap, seed); erp-web#7 (group area, settings, branding) |
 | ORG-02 | Company management | done | done | done | [spec](../02-product/modules/organization.md#org-02--company-management) | erp-api#9; erp-web#9. Real company names still needed (seed uses placeholders) |
@@ -49,10 +49,10 @@ submodule, or `—` when the submodule is not involved.
 | ORG-06 | Positions and job levels | done | done | done | [spec](../02-product/modules/organization.md#org-06--positions-and-job-levels) | erp-api#17; erp-web#17 |
 | ORG-07 | Company settings | done | done | done | [spec](../02-product/modules/organization.md#org-07--company-settings) | erp-api#14; erp-web#14 |
 | PPL-01 | Employee records | done | done | done | [spec](../02-product/modules/people.md#ppl-01--employee-records) | erp-api#18, #21; erp-web#18, #20 (employees, my employment, email lookup); seed has 14 employees |
-| PPL-02 | Multi-company person | in-progress | in-progress | todo | [spec](../02-product/modules/people.md#ppl-02--multi-company-person) | Approved 2026-12-03 |
-| PPL-03 | Employee directory and profile | in-progress | in-progress | todo | [spec](../02-product/modules/people.md#ppl-03--employee-directory-and-profile) | Approved 2026-12-03 |
-| PPL-04 | Bulk employee import | in-progress | in-progress | todo | [spec](../02-product/modules/people.md#ppl-04--bulk-employee-import) | Approved 2026-12-03; spreadsheet library ADR 0011 at build time |
-| PPL-05 | My profile and account settings | in-progress | in-progress | todo | [spec](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings) | Approved 2026-12-03 |
+| PPL-02 | Multi-company person | done | done | done | [spec](../02-product/modules/people.md#ppl-02--multi-company-person) | erp-api#26; erp-web#24 (`/account/companies`, default company opens first) |
+| PPL-03 | Employee directory and profile | done | done | done | [spec](../02-product/modules/people.md#ppl-03--employee-directory-and-profile) | erp-api#28, #29; erp-web#26, #27 (directory, profiles, my team, admin navigation rule) |
+| PPL-04 | Bulk employee import | done | done | done | [spec](../02-product/modules/people.md#ppl-04--bulk-employee-import) | erp-api#30, #31; erp-web#28 (XLSX/CSV import with preview and error report; [ADR 0011](../adr/0011-spreadsheet-import-libraries.md)) |
+| PPL-05 | My profile and account settings | done | done | done | [spec](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings) | erp-api#25; erp-web#23 (`/account` with photo, phone, language and theme) |
 | PLT-01 | Audit log | done | done | done | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | erp-api#5, #11, #12; erp-web#12 (company and group viewers) |
 | PLT-02 | File storage | done | done | done | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | erp-api#23; erp-web#22 (logo uploads); production storage still an OPS-01 decision |
 | PLT-03 | Transactional email | done | done | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | erp-api#19 (nodemailer worker, `email:test`); production SMTP provider still to choose (OPS-01) |

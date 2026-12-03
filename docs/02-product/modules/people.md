@@ -221,7 +221,7 @@ Role mapping: `company_admin` and `hr_admin` receive both permissions. ORG-04 to
 
 ## PPL-02 — Multi-company person
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 PPL-01 and ORG-03 already give one login with employments in several companies and a company switcher.
 This feature adds the person's own overview of those companies and a default company.
@@ -322,6 +322,8 @@ This feature adds the person's own overview of those companies and a default com
     `OpenableCompanies` (org core). `/me`, My companies, the default-company check and file access all
     use it.
   - **Audit:** reading the summaries writes no daily tenant-access audit entry.
+- **Web:** built in erp-web #24. Besides setting the main company, the overflow menu can also remove it
+  (`companyId: null`).
 
 ### Open questions
 - None.
@@ -330,7 +332,7 @@ This feature adds the person's own overview of those companies and a default com
 
 ## PPL-03 — Employee directory and profile
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to find a colleague by name, position or department, so that I know who to
@@ -441,6 +443,14 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
     `employment: null`.
   - **Seed:** the DF seed already had a three-level chain (Andi → Siti → Budi, with Dewi under Andi), so
     it did not change.
+- **Web:** built in erp-web #26, with the navigation rule in erp-web #27.
+  - **Filters:** the department and location filters show only when their options can be read.
+  - **Approvals tab:** it no longer shows for every employee, because the implicit `employee` role no
+    longer counts for it.
+  - **Company switching:** `/me/employment` and `/me/team` are cleared on a switch.
+  - **Administration menu:** its entries need an admin role or a manage permission.
+    - Employees see "Lokasi kerja" read-only, after "Direktori" and "Tim saya".
+    - The rule is in [responsive-layout](../../03-design/responsive-layout.md).
 
 ### Open questions
 - Resolved 2026-12-03: the phone is hidden in the directory until the person turns it on (PPL-05).
@@ -450,7 +460,7 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 
 ## PPL-04 — Bulk employee import
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin starting with the ERP, I want to import all our employees from a spreadsheet, so that I
@@ -609,6 +619,12 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
     marked `failed` with `IMPORT_STALLED` when it is read or when a new import starts. The failure is
     audited, with the system as actor.
   - **Seed:** Siti Rahayu (DF) shows her phone in the directory, as a local example for PPL-03.
+- **Web:** built in erp-web #28.
+  - **Entry point:** a new overflow menu on the employee list.
+  - **File type:** it comes from the file extension when the browser reports something else.
+  - **Downloads:** a new `apiDownload` helper handles them, so binary templates are not read as text.
+  - **Full-stack run** with the real worker: the sample file with one bad row validated and imported
+    (3 created, 2 skipped, 3 invitations sent), and the error report downloaded.
 
 ### Open questions
 - Resolved 2026-12-03: the import only adds new employees and never updates existing ones in the MVP.
@@ -617,7 +633,7 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
 
 ## PPL-05 — My profile and account settings
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a user, I want to set my photo, phone and language, so that my profile is right in every company.
@@ -712,6 +728,11 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
   - **Shared rules:** the name and phone rules moved to `src/iam/users/person-data.ts`, and the people
     module imports them.
   - **Employee records** now carry `person.avatarUrl` on the list and detail.
+- **Web:** built in erp-web #23.
+  - **Photo:** it is saved as soon as it is uploaded. Save covers only the other fields.
+  - **Theme and language** moved from More to "Akun saya".
+  - **Page names:** the company profile page is now titled "Profil perusahaan", so that two pages are
+    not both called "Perusahaan saya".
 
 ### Open questions
 - None.

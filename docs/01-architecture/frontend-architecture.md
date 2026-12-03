@@ -27,6 +27,7 @@ erp-web/src/
 ├── routes/           # TanStack Router file routes
 │   ├── login, forgot-password, reset-password, activate   # public pages, top-level files
 │   ├── _app/         # signed-in shell; account/… pages live here, outside any company
+│   │   └── account/  # /account, password, sessions, companies: one AccountLayout
 │   ├── $company/     # company-scoped routes: /df18/attendance …
 │   └── group/        # group admin routes
 ├── modules/          # feature code per module: attendance/, leave/, people/ …
@@ -70,3 +71,17 @@ erp-web/src/
 - **Presigned image URLs expire** after 5 minutes. Components pass
   `onImageError={refetchOnImageError(query)}`, which refetches the owning query when its data is at
   least 30 seconds old.
+- **The account area** (`/account`, `/account/password`, `/account/sessions`, `/account/companies`)
+  shares `AccountLayout`: a section menu on desktop, and full-screen sections with a way back below
+  1024 px.
+- **Language.** Signed in, the UI follows `users.locale`, applied in the `_app` guard and after
+  `PATCH /me`. The device choice (`erp.language`) applies only to the public pages.
+- **Downloads** (templates, reports) use `apiDownload` with the generated URL builders, because
+  `apiFetch` reads bodies as text and would corrupt binary files such as XLSX.
+- **Tenant cache.** `/me/employment` and `/me/team` hold company data, so they are cleared on a company
+  switch like other tenant queries.
+- **Navigation.** Administration entries are listed for company admins, group roles, or holders of the
+  page's manage permission. Read permissions alone do not list them
+  ([responsive layout](../03-design/responsive-layout.md)).
+- **Opening the app at `/`** goes to the company last used on this device, then the default company
+  (PPL-02), then the only company, then the picker.

@@ -117,7 +117,8 @@ placeholder app icon uses the light accent: update `public/favicon.svg` and run 
 ## Themes
 
 - Three choices: **Terang** (light), **Gelap** (dark) and **Sistem** (follow the operating system, the
-  default). The choice is set on the More page and stored in the browser (`erp.theme`).
+  default). The choice is set in "Akun saya" (`/account`, PPL-05) and stored in the browser
+  (`erp.theme`): it belongs to the device, not the account.
 - "Sistem" follows changes live, for example when the phone switches to dark mode at sunset.
 - **No flash of the wrong theme.** `public/theme-init.js` runs as a blocking script in `<head>`, before
   the stylesheet paints, and sets the `dark` class, `color-scheme` and the `theme-color` meta. It is an
@@ -130,6 +131,9 @@ placeholder app icon uses the light accent: update `public/favicon.svg` and run 
 
 - The UI is in Bahasa Indonesia by default, with English available. The Indonesian tone is formal,
   polite and concise: address the user as "Anda", never "kamu" (owner decision, 2026-12-01).
+- **Which language shows** (PPL-05): signed in, the user's own language (`users.locale`, changed in
+  "Akun saya" and applied as soon as it is saved). On the public pages (sign in, password reset,
+  activation), the language picked on that device (`erp.language`), else the group's default.
 - Buttons use verbs: "Absen Masuk", "Ajukan Cuti", "Setujui".
 - Dates and times use the user's locale and the employee's timezone, with the zone shown when it differs
   from the device (for example "08:02 WITA").
