@@ -1312,3 +1312,322 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - the calendar week starts on Monday;
   - employees cannot export their own attendance.
 
+
+---
+
+## ATT-09 — Team attendance
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As a manager, I want to see who in my team is in, late or not yet clocked in today, so that I can act
+  early.
+- As a manager, I want a map of today's clock-ins, so that I can see where my field staff started.
+- As an HR Admin, I want the same view for the whole company, filtered by department, so that I can
+  follow attendance during the day.
+
+### Acceptance criteria
+- [ ] Given the "Absensi" tab, then a "Tim" sub-tab (`/$company/attendance/team`) appears in these
+      cases:
+  - for managers, meaning people with at least one active report;
+  - for holders of `attendance.record.read`.
+- [ ] Given the view for a date (today by default), then it shows:
+  - **counts:** Hadir, Terlambat, Belum absen, Tidak hadir, Tidak lengkap, Libur;
+  - **the people in scope:** photo, name, position, status badge, first in and last out, the place
+    label, and flag badges;
+  - **filters:** a status filter and a search box.
+- [ ] Given who is in scope, then:
+  - a manager sees their reports;
+  - "Termasuk tidak langsung" adds the indirect reports, up to 10 levels, as in PPL-03;
+  - holders of `attendance.record.read` see the whole company, with a department filter, and can
+    switch to "Tim saya".
+- [ ] Given "Peta", then today's clock events of the people in scope appear as markers. Each marker
+      shows the person's latest event, with its time and kind, and the work locations are drawn as
+      circles. Events without coordinates are listed under the map.
+- [ ] Given a person in the list, then their month opens, using the ATT-08 views. The day detail shows
+      their events with coordinates, unless they are anonymized.
+- [ ] Given a person outside the viewer's scope, then their days and events return `404`.
+- [ ] Given a viewer who opens another person's day detail or the map, then the access to location
+      data is audited (see Audit).
+- [ ] At 360 px the list renders as cards and the map fits the width, with no horizontal scroll.
+
+### Business rules and edge cases
+- **Statuses come from ATT-07** (`attendance_days`). Today's open days count as "Hadir". `pending` days
+  count as "Belum absen" while the day is open.
+- **Late** is any day with `late_minutes > 0`, whatever its status.
+- **Scope:**
+  - the team is resolved when the request is made, so a manager loses access when a person moves to
+    another manager;
+  - past days are visible only to the current manager, not to earlier ones.
+- **People on a day off or a holiday** are listed under "Libur" and are not counted as missing.
+- **The map** shows coordinates only for the selected date. Anonymized events have no marker.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Team view, map and member details for own reports | implicit for managers | team |
+| The same for the whole company | `attendance.record.read` (new; `company_admin`, `hr_admin`) | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/attendance/team` | `?date=&scope=direct\|all\|company&departmentId=&status=&q=` → `{ date, counts, people: [{ employee, status, firstInAt, lastOutAt, lateMinutes, place, flags }] }` |
+| GET | `/api/v1/attendance/team/map` | `?date=&scope=&departmentId=` → latest event per person with coordinates, plus the work locations |
+| GET | `/api/v1/attendance/employees/{id}/days` | `?month=` → the ATT-08 shape for a person in scope |
+| GET | `/api/v1/attendance/employees/{id}/days/{date}` | The day with events and coordinates, for a person in scope |
+
+`scope=company` needs `attendance.record.read`.
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Absensi tim (`/$company/attendance/team`) | Date switcher, scope chips, count tiles that filter on tap, then person cards; "Daftar"/"Peta" SegmentedControl; the map is full width | Tiles in one row; list and map side by side | Table (person, status, in, out, place, flags) with the map in a side panel |
+| Member month | The ATT-08 views with the person's name in the top bar and a back button | Same | Same |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- `attendance_location` · `view`: written when a viewer opens another person's day detail or the map.
+  - It records the subject employee IDs and the date, never coordinates.
+  - At most one entry per viewer, subject and date per day.
+- Lists without coordinates are not audited.
+
+### Tests
+- Unit: the counts from a set of days; scope resolution (direct, all, company).
+- Integration:
+  - the team scope follows the manager tree;
+  - someone outside the scope gets `404`;
+  - `scope=company` needs the permission;
+  - deduplication of the location audit;
+  - tenant isolation.
+- HTTP: the permission matrix.
+- E2E:
+  - Andi (a DF manager) sees his team today and filters "Belum absen";
+  - the map;
+  - opening Budi's day;
+  - an HR Admin uses company scope with a department filter;
+  - responsive checks.
+
+### Open questions
+- Do managers see their reports' exact coordinates? Default: yes, for clock events only, and each view
+  is audited.
+- Should reading other people's location data be audited? Default: yes, at most once per viewer,
+  person and day.
+
+---
+
+## ATT-10 — Attendance reports
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an HR Admin, I want an attendance recap per employee for a period, so that I can prepare payroll
+  inputs.
+- As an HR Admin, I want the daily detail and the raw clock events with their places, so that I can
+  check doubtful cases.
+- As an HR Admin, I want to export these reports to XLSX or CSV, so that I can process them further.
+
+### Acceptance criteria
+- [ ] Given "Laporan" (`/$company/attendance/reports`, a sub-tab for holders of
+      `attendance.report.read`), then three views are offered:
+  - **Rekap:** one row per employee;
+  - **Harian:** one row per employee and day;
+  - **Kejadian:** one row per clock event.
+- [ ] Given the filters, then each view applies them:
+  - a period (recap up to 3 months; daily detail and events up to 31 days);
+  - department;
+  - work location;
+  - employment type;
+  - work arrangement;
+  - status (daily view);
+  - flags (events view);
+  - employee search.
+- [ ] Given the recap, then each employee row has:
+  - **days:** expected, present, late (days and minutes), early out (days and minutes), short
+    (flexible), absent, incomplete, holiday and on leave (ATT-13);
+  - **worked hours;**
+  - **flagged events:** outside location, offline and low accuracy.
+- [ ] Given the daily view, then each row has:
+  - the date and the status;
+  - the schedule;
+  - first in and last out with their places;
+  - presence and worked minutes;
+  - late, early-out and short minutes;
+  - flags.
+- [ ] Given the events view, then each row has:
+  - the time and the kind;
+  - the source (online, offline, HR);
+  - the place, address and distance;
+  - accuracy and coordinates, unless anonymized;
+  - flags, the note and the device label.
+- [ ] Given "Ekspor", then the current view and filters download as XLSX or CSV. The sheet headers use
+      the downloader's language. Formula-like cells are prefixed with `'`, as in PPL-04.
+  - An export larger than 100,000 rows returns `422` `EXPORT_TOO_LARGE`, and the UI asks for a smaller
+    period.
+- [ ] Given an export, then it is audited with its view, filters and row count.
+- [ ] Given company A, then nothing from company B appears (isolation suite).
+- [ ] On mobile the views render as cards with a filter sheet, with no horizontal scroll. Wide tables
+      are for desktop.
+
+### Business rules and edge cases
+- **Data sources:**
+  - the recap and the daily view read `attendance_days` (ATT-07);
+  - the events view reads `attendance_events`.
+  
+  Days still in progress show their current status.
+- **Ended employments** are included for the days they were active.
+- **Exports** are built in the API. They reuse `write-excel-file` and the CSV serializer
+  ([ADR 0011](../../adr/0011-spreadsheet-import-libraries.md)), so there is no new dependency.
+- **Coordinates in exports:** they appear only in the events view, only until anonymization. Holders
+  of `attendance.report.export` have company-wide access to location data.
+- **Pagination:** the on-screen lists are paginated with a cursor, 50 rows per page. Exports are not
+  paginated.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| View reports | `attendance.report.read` (new; `company_admin`, `hr_admin`) | company |
+| Export reports | `attendance.report.export` (new; `company_admin`, `hr_admin`) | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/attendance/reports/recap` | Filters → rows, paginated |
+| GET | `/api/v1/attendance/reports/daily` | Filters → rows, paginated |
+| GET | `/api/v1/attendance/reports/events` | Filters → rows, paginated |
+| GET | `/api/v1/attendance/reports/{view}/export` | Filters plus `format=xlsx\|csv` → file download (`Content-Disposition`), named for example `absensi-rekap-DF-2026-12.xlsx` |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Laporan absensi (`/$company/attendance/reports`) | View SegmentedControl; a period chip and a "Filter" button that opens a sheet; employee cards with key numbers; "Ekspor" in the top bar opens a sheet with XLSX/CSV | Same with two-column cards | Table with sticky headers, filters in a toolbar, an "Ekspor" menu |
+
+### Notifications and jobs
+- None. Exports are synchronous within the row limit.
+
+### Audit
+- `attendance_report` · `export`, with the view, filters, format and row count.
+- Viewing reports is not audited, except for the location audit of ATT-09 when coordinates are shown
+  (events view): one entry per viewer and day.
+
+### Tests
+- Unit:
+  - recap aggregation;
+  - the export columns in `id` and `en`;
+  - formula-injection escaping.
+- Integration:
+  - filters;
+  - period limits;
+  - `EXPORT_TOO_LARGE`;
+  - ended employments;
+  - tenant isolation.
+- HTTP: the permission matrix; download headers.
+- E2E:
+  - an HR Admin filters the recap by department and exports XLSX;
+  - the daily view shows an incomplete day;
+  - responsive checks.
+
+### Open questions
+- Do exports include coordinates? Default: yes, in the events view only, until anonymization.
+- What are the period limits? Default: recap 3 months, daily and events 31 days.
+
+---
+
+## ATT-11 — Missing clock-out handling
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+### User stories
+- As an employee, I want a reminder when I forgot to clock out, so that my day is recorded correctly.
+- As an HR Admin, I want to record a missing clock-out with a reason, so that the pilot can run before
+  correction requests exist (ATT-12).
+- As an employee, I want to know when a day of mine is incomplete, so that I can sort it out with HR.
+
+### Acceptance criteria
+- [ ] Given an open clock-in and the policy's `clockOutReminderMinutes` (default 60), then the employee
+      gets one email per day when this much time has passed after the expected end:
+  - **fixed schedules:** the scheduled end;
+  - **flexible schedules:** the first clock-in plus the required minutes and the break;
+  - **days off and holidays:** the first clock-in plus 9 hours.
+  
+  The email is in the employee's language, says when and where they clocked in, and links to Home.
+- [ ] Given `clockOutReminderMinutes` set to `null`, then no reminders are sent.
+- [ ] Given a clock-out before the reminder time, then no reminder is sent.
+- [ ] Given an incomplete day (ATT-07) in the last 7 days, then the Today card shows "Absensi <tanggal>
+      tidak lengkap: tidak ada absen pulang. Hubungi HR." From Phase 3 this links to a correction
+      request (ATT-12).
+- [ ] Given an HR Admin on an `incomplete` day of an employee (ATT-09 member day or ATT-10 daily view),
+      when they choose "Catat absen pulang" with a local time and a reason of at least 10 characters,
+      then:
+  - an `out` event is added with `source = hr` and the `manual` flag, the reason as its note, no
+    location, and the HR Admin as `created_by`;
+  - the day is recomputed;
+  - the action is audited.
+  
+  The time must be after the open clock-in and within `maxShiftHours` of it (`422`
+  `CLOCK_OUT_TIME_INVALID`).
+- [ ] Given a day that is not `incomplete`, then the action returns `409` `DAY_NOT_INCOMPLETE`.
+- [ ] Given the employee's day detail (ATT-08), then an HR clock-out shows "Dicatat oleh HR" with the
+      reason.
+
+### Business rules and edge cases
+- **Channels:** reminders go by email (PLT-03) in Phase 2. In-app and push reminders come with PLT-04
+  (Phase 3), using the same trigger.
+- **The reminder job** runs every 15 minutes. It marks the day with `clock_out_reminded_at` on
+  `attendance_days`, so a person gets at most one reminder a day.
+- **No reminder** is sent when the day's open clock-in has already expired (`incomplete`).
+- **An HR clock-out** is a new event, never an edit (ATT-04). ATT-12 later lets employees request
+  corrections through approvals. This HR action stays for urgent cases.
+- **`DAILY_EVENT_LIMIT`** also applies to HR events.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Record a missing clock-out | `attendance.event.manage` (new; `company_admin`, `hr_admin`) | company |
+| Set the reminder delay | `attendance.policy.update` | company |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/attendance/employees/{id}/days/{date}/clock-out` | `{ time: "HH:mm", reason }` → `201` with the event and the recomputed day |
+| PATCH | `/api/v1/attendance-policy` | Gains `clockOutReminderMinutes` (15–480, or `null` for off) |
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Today card notice | Warning row under the state, linking to the day | Same | Same |
+| "Catat absen pulang" | Bottom sheet: time field, reason, Save | Dialog | Dialog |
+| Kebijakan absensi (ATT-03), section Waktu | "Pengingat absen pulang" switch with the delay in minutes | Same | Same |
+
+### Notifications and jobs
+- `attendance.clockout.remind` on the `attendance` queue, every 15 minutes.
+- The email template `attendance-clock-out-reminder` in `id` and `en`.
+
+### Audit
+- `attendance_event` · `create` with `source: hr` and the reason (no coordinates).
+- `attendance_policy` · `update` for the reminder setting.
+- Reminder emails are logged by the email queue and are not audited.
+
+### Tests
+- Unit: the expected end for fixed, flexible and day-off cases; the time validation of an HR
+  clock-out.
+- Integration:
+  - one reminder per day;
+  - no reminder after a clock-out or when turned off;
+  - an HR clock-out recomputes the day to `present`;
+  - `DAY_NOT_INCOMPLETE`;
+  - tenant isolation.
+- HTTP: the permission matrix.
+- E2E:
+  - the incomplete notice on the Today card;
+  - an HR Admin records a clock-out and the employee sees "Dicatat oleh HR";
+  - the policy switch;
+  - responsive checks.
+- The email arrives in Mailpit in a full-stack run.
+
+### Open questions
+- Should HR Admins be able to record a missing clock-out before ATT-12? Default: yes, with a required
+  reason. It is audited and visible to the employee.
+- When is the reminder sent? Default: 60 minutes after the expected end, by email. Push comes with
+  PLT-04.

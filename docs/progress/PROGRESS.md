@@ -70,9 +70,9 @@ submodule, or `—` when the submodule is not involved.
 | ATT-06 | Offline clock queue | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-06--offline-clock-queue) | Spec approved 2026-12-03 |
 | ATT-07 | Daily attendance computation | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-07--daily-attendance-computation) | Spec approved 2026-12-03 |
 | ATT-08 | My attendance | in-progress | in-progress | todo | [spec](../02-product/modules/attendance.md#att-08--my-attendance) | Spec approved 2026-12-03 |
-| ATT-09 | Team attendance | todo | todo | todo | — | |
-| ATT-10 | Attendance reports | todo | todo | todo | — | |
-| ATT-11 | Missing clock-out handling | todo | todo | todo | — | |
+| ATT-09 | Team attendance | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-09--team-attendance) | Draft |
+| ATT-10 | Attendance reports | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-10--attendance-reports) | Draft |
+| ATT-11 | Missing clock-out handling | spec | todo | todo | [spec](../02-product/modules/attendance.md#att-11--missing-clock-out-handling) | Draft |
 | OPS-02 | Production environment | todo | todo | todo | — | |
 | OPS-03 | Backups and restore | todo | — | — | — | |
 
