@@ -2071,6 +2071,48 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
   - the HR list;
   - responsive checks.
 
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #53 (migrations `0054` and `0055`).
+  - **`attendance_corrections`** also stores:
+    - `decided_by`, for "Disetujui oleh …";
+    - `day_summary`, the day before and after as previewed at submission. It is replaced by the real day
+      when the correction is applied, and the detail and cards read it.
+  - **Grants:** `erp_app` has no `DELETE` on corrections, and only `SELECT` and `INSERT` on
+    `attendance_event_voids`.
+  - **The view `attendance_events_active`** (events without voided ones) is created with
+    `security_invoker = true`, so RLS on `attendance_events` applies to whoever reads it. Every rule and
+    computation reads it:
+    - the open clock-in, alternation and daily-limit checks;
+    - HR clock-outs and the day computation;
+    - the clock-out reminder;
+    - the team view and map;
+    - the report places and flagged counts.
+
+    Day details, Today and `/me/attendance/events` list every event, with `voided`,
+    `voidedByCorrectionId`, `correctionId` and `correctionApprovedBy`.
+  - **HR corrections:**
+    - they accept any date of the employment up to today, with no window and no monthly limit;
+    - they are allowed while a self correction is pending;
+    - the HR note is also the correction's `reason`.
+  - **`canRequestCorrection`** ignores the monthly limit. The submission reports it.
+  - **The open clock-in exception** applies to any day whose last clock-in is still open, not only
+    today, so night shifts can be corrected.
+  - **`nextDay` on a clock-in** is refused with `VALIDATION_FAILED`.
+  - **Attachments:** `RequestAttachmentUrl` moved to `platform/files` and is shared with leave.
+  - **The handler** `attendance_correction` is registered by `AttendanceCorrectionApprovals`.
+    - Attendance imports `ApprovalsCoreModule`, and approvals never imports attendance.
+    - `onApproved` locks the employee after the instance lock and validates the changes again against
+      the current active events.
+    - A conflict answers `409` `CORRECTION_CONFLICT`, in the approver's language, and the decision is
+      rolled back.
+  - **Notification type:** `attendance.correction.applied` (in-app only).
+  - **Seed:** a pending correction for Rina Wijaya (DF), adding a 16:30 clock-out to her seeded incomplete
+    day.
+    - It is created on a fresh database.
+    - On an older dev database the incomplete day may already be outside the 7-day window, and the
+      seed then skips it. A fresh database (`pnpm db:migrate`, then `pnpm cli db:seed`) has it.
+  - **Test fix:** a weekend-date flake in `leave-requests.int.spec.ts` is fixed.
+
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
 as the record of those decisions.

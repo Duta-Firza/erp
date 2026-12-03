@@ -76,10 +76,11 @@
   - A CSV file must be UTF-8 with no NUL bytes.
   - Spreadsheet content is never logged.
   - The error report prefixes formula-like cells with `'`, so a spreadsheet cannot run them.
-- **Request attachments** (LEV-04, purpose `request_attachment`), such as a doctor's note:
+- **Request attachments** (LEV-04 and ATT-12, purpose `request_attachment`), such as a doctor's note:
   - uploading one needs an active employment in the company or `leave.request.manage`;
-  - only the employee, the request's approvers and holders of `leave.record.read` can read one, through
-    the request's attachment endpoint. `GET /files/{id}/url` refuses the purpose.
+  - only the employee, the request's approvers and holders of `leave.record.read` (or
+    `attendance.record.read` for corrections) can read one, through the request's attachment endpoint.
+    `GET /files/{id}/url` refuses the purpose.
 
 ## Personal data (UU PDP, UU 27/2022)
 - Location is captured **only at clock events**. There is no continuous tracking.
@@ -121,6 +122,9 @@
   - the leave ledger is append-only: `erp_app` has only `SELECT` and `INSERT` on `leave_ledger`, and a
     nightly reconciliation checks that balances match their entries;
   - approval actions are append-only, so who decided what, and when, cannot be changed.
+- **Attendance corrections** (ATT-12) never edit a clock event. A wrong event is voided in the
+  append-only `attendance_event_voids`, and the right one is added with the source `correction`. The
+  original stays visible, struck through.
 - **Notifications** (PLT-04):
   - push payloads are encrypted end to end (RFC 8291) and limited to 2 KB;
   - the worker calls only push service hosts in `WEB_PUSH_ALLOWED_HOSTS`, and does not follow

@@ -93,7 +93,7 @@ Policy rules:
   request's transaction commits, through `DbContext.afterCommit()`. Jobs never see uncommitted data,
   and a rolled-back request queues nothing. The existing retry for jobs that run before their request
   commits stays as a safety net.
-- **2026-12-04:** three notes from Phase 3 (PLT-04, APR-02).
+- **2026-12-04:** notes from Phase 3 (PLT-04, APR-02, LEV-03, ATT-12).
   - **Per-person writes and purges.** `notifications` adds two policy names:
     - `self_update`: `UPDATE` of the person's own rows in the self context, and `erp_app` may update
       only `read_at`;
@@ -107,3 +107,8 @@ Policy rules:
   - **Endpoints with their own transactions.** Bulk approval runs each item in its own tenant
     transaction. The `@OwnTransactions()` decorator keeps such a request out of the usual single tenant
     transaction. Each transaction still opens the tenant context through `withTenant`.
+  - **Append-only tables** are enforced with grants: `erp_app` has only `SELECT` and `INSERT` on
+    `approval_actions`, `leave_ledger` and `attendance_event_voids`.
+  - **Views over tenant tables** are created with `security_invoker = true`, so the RLS policies of the
+    underlying table apply to the reader. The first one is `attendance_events_active` (ATT-12), the
+    clock events without voided ones.
