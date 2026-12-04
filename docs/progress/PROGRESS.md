@@ -5,7 +5,7 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 3 — Leave and approvals (specs approved 2026-12-03, build in progress). Phase 2 attendance is done; OPS-01 to OPS-03 are deferred while the project is in local development
+**Current phase:** Phases 2 and 3 are done (Phase 3 on 2026-12-04). OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 wait for a server. Next: Phase 4 (OPS-04 to OPS-07)
 **Last updated:** 2026-12-04
 
 ## Summary
@@ -15,7 +15,7 @@ submodule, or `—` when the submodule is not involved.
 | 0 — Foundation | 9 | 9 | done |
 | 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
-| 3 — Leave & approvals | 13 | 0 | in progress |
+| 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
 | 4 — Rollout & hardening | 4 | 0 | not started |
 
 ## Phase 0 — Workspace and engineering foundation
@@ -80,19 +80,19 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| APR-01 | Approval engine | in-progress | done | done | [spec](../02-product/modules/approvals.md#apr-01--approval-engine) | Spec approved 2026-12-03; erp-api#47; erp-web#42 (flows, "Coba alur", approval detail) |
-| APR-02 | Approvals inbox | in-progress | done | done | [spec](../02-product/modules/approvals.md#apr-02--approvals-inbox) | Spec approved 2026-12-03; erp-api#48; erp-web#43 (inbox, bulk approval, "Pengajuan") |
-| LEV-01 | Leave types | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-01--leave-types) | Spec approved 2026-12-03; erp-api#49; erp-web#44; statutory defaults from UU 27/2026, to be verified with HR |
-| LEV-02 | Leave policies | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-02--leave-policies) | Spec approved 2026-12-03; erp-api#49; erp-web#44 |
-| LEV-03 | Leave balance ledger | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-03--leave-balance-ledger) | Spec approved 2026-12-03; erp-api#50; erp-web#44 (ledger list, reconciliation page) |
-| LEV-04 | Leave request | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-04--leave-request) | Spec approved 2026-12-03; erp-api#51; erp-web#44 |
-| LEV-05 | Leave request lifecycle | in-progress | done | done | [spec](../02-product/modules/leave.md#lev-05--leave-request-lifecycle) | Spec approved 2026-12-03; erp-api#51; erp-web#44 |
-| LEV-06 | My leave | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-06--my-leave) | Spec approved 2026-12-03 |
-| LEV-07 | Team leave calendar | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-07--team-leave-calendar) | Spec approved 2026-12-03 |
-| LEV-08 | HR leave administration | in-progress | in-progress | in-progress | [spec](../02-product/modules/leave.md#lev-08--hr-leave-administration) | Spec approved 2026-12-03 |
-| ATT-12 | Attendance correction request | in-progress | done | in-progress | [spec](../02-product/modules/attendance.md#att-12--attendance-correction-request) | Spec approved 2026-12-03; erp-api#53 |
-| ATT-13 | Leave and attendance integration | in-progress | done | done | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | Spec approved 2026-12-03; erp-api#51 (calendar port and hook), #52; erp-web#45 |
-| PLT-04 | Notifications | in-progress | done | done | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | Spec approved 2026-12-03; erp-api#46; erp-web#40 (service worker), #41; ADR 0013 |
+| APR-01 | Approval engine | done | done | done | [spec](../02-product/modules/approvals.md#apr-01--approval-engine) | erp-api#47; erp-web#42 (flows, "Coba alur", approval detail) |
+| APR-02 | Approvals inbox | done | done | done | [spec](../02-product/modules/approvals.md#apr-02--approvals-inbox) | erp-api#48; erp-web#43 (inbox, bulk approval, "Pengajuan") |
+| LEV-01 | Leave types | done | done | done | [spec](../02-product/modules/leave.md#lev-01--leave-types) | erp-api#49; erp-web#44; 17 statutory templates from UU 27/2026, "Belum diverifikasi" until HR checks them |
+| LEV-02 | Leave policies | done | done | done | [spec](../02-product/modules/leave.md#lev-02--leave-policies) | erp-api#49; erp-web#44 |
+| LEV-03 | Leave balance ledger | done | done | done | [spec](../02-product/modules/leave.md#lev-03--leave-balance-ledger) | erp-api#50; erp-web#44 (ledger list, reconciliation page) |
+| LEV-04 | Leave request | done | done | done | [spec](../02-product/modules/leave.md#lev-04--leave-request) | erp-api#51; erp-web#44 |
+| LEV-05 | Leave request lifecycle | done | done | done | [spec](../02-product/modules/leave.md#lev-05--leave-request-lifecycle) | erp-api#51; erp-web#44 |
+| LEV-06 | My leave | done | done | done | [spec](../02-product/modules/leave.md#lev-06--my-leave) | erp-api#54; erp-web#47 ("Cuti saya", balance detail, Home card) |
+| LEV-07 | Team leave calendar | done | done | done | [spec](../02-product/modules/leave.md#lev-07--team-leave-calendar) | erp-api#54, #56 (`canOpen`); erp-web#47, #49 (team leave calendar) |
+| LEV-08 | HR leave administration | done | done | done | [spec](../02-product/modules/leave.md#lev-08--hr-leave-administration) | erp-api#55, #56 (HR preview); erp-web#48, #49 (Kelola, bulk grants, opening import, exports) |
+| ATT-12 | Attendance correction request | done | done | done | [spec](../02-product/modules/attendance.md#att-12--attendance-correction-request) | erp-api#53, #56 (HR preview); erp-web#46, #49 (correction requests, HR corrections) |
+| ATT-13 | Leave and attendance integration | done | done | done | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | erp-api#51 (calendar port and hook), #52; erp-web#45 |
+| PLT-04 | Notifications | done | done | done | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | erp-api#46; erp-web#40 (service worker), #41; ADR 0013; push to a real browser not tried in local runs |
 
 ## Phase 4 — Rollout and hardening
 

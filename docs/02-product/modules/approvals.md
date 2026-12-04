@@ -96,6 +96,8 @@ interface ApprovalEngine {
    * Request modules use it to let approvers open their detail pages (LEV-04, ATT-12).
    */
   isParticipant(instanceId: string, userId: string): Promise<boolean>;
+  /** The same check for many instances at once, in one query (LEV-07's `canOpen`). */
+  participantIn(instanceIds: readonly string[], userId: string): Promise<ReadonlySet<string>>;
 }
 
 interface ApprovalInstanceSummary {
@@ -277,7 +279,7 @@ Request tables (`leave_requests`, `attendance_corrections`, …) keep their own 
 
 ## APR-01 — Approval engine
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a Company Admin or HR Admin, I want to set who approves each kind of request in my company, for
@@ -575,6 +577,7 @@ Example copy:
     - `approvals.assignees.verify`, hourly for local 01:00;
     - `approvals.user.disabled`, queued after the commit that disables an account.
   - **Seed:** DF's `leave_request` flow is the direct manager, then the HR Admin.
+  - **`participantIn`** came later, in erp-api #56. `isParticipant` delegates to it.
 - **Web:** built in erp-web #42.
   - **The approval detail** (`/$company/approvals/$instanceId`) is built here, because its endpoints
     are APR-01. `ApprovalTimeline` is exported for the request modules' pages.
@@ -612,7 +615,7 @@ as the record of those decisions.
 
 ## APR-02 — Approvals inbox
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a manager, I want one inbox of the requests that wait for me, with the key facts on each card, so

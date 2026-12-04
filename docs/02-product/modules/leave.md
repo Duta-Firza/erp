@@ -249,7 +249,7 @@ Runs older than 90 days are deleted.
 
 ## LEV-01 — Leave types
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want my company to start with the leave types that Indonesian law requires, already
@@ -439,7 +439,7 @@ as the record of those decisions.
 
 ## LEV-02 — Leave policies
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want to set each type's entitlement, eligibility, accrual, carry-over and request
@@ -623,7 +623,7 @@ as the record of those decisions.
 
 ## LEV-03 — Leave balance ledger
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want every change to a balance recorded with its cause, so that I can explain any
@@ -803,8 +803,8 @@ as the record of those decisions.
 - **Web:** built in erp-web #44.
   - **`LedgerList`** groups entries by month and shows a table on desktop. "Cuti saya" and the HR
     employee page use it.
-  - **The reconciliation page** (`/$company/leave/manage/reconciliation`) is linked from "Pengaturan
-    cuti" until LEV-08 adds the "Kelola" area.
+  - **The reconciliation page** (`/$company/leave/manage/reconciliation`) was linked from "Pengaturan
+    cuti" until LEV-08 added the "Kelola" area.
   - **Company switch:** answers from `/me/attendance/*` and `/me/leave/*` are cleared, because they
     depend on `X-Company-Id`.
 
@@ -825,7 +825,7 @@ as the record of those decisions.
 
 ## LEV-04 — Leave request
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to request leave from my phone, and see at once how many days it takes and
@@ -1045,7 +1045,7 @@ as the record of those decisions.
 
 ## LEV-05 — Leave request lifecycle
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to withdraw a pending request, so that I can change my plans.
@@ -1279,6 +1279,13 @@ Decisions use APR-01's endpoints (`/approvals/{id}/approve`, `/reject`).
 - **Web:** built in erp-web #44, with LEV-04.
   - **The leave detail** (`/$company/leave/requests/$requestId`) uses the shared `ApprovalTimeline`.
   - **"Pengajuan"** opens leave rows on their leave page.
+- **Full-stack check (2026-12-04):**
+  - Dewi asked for 2 days of annual leave on a phone, and the live preview showed "2 hari kerja";
+  - Andi approved step 1 from his inbox card, and `df18.admin` approved step 2 on desktop;
+  - Dewi saw the leave under "Cuti mendatang", and her available days went from 7 to 5;
+  - her attendance calendar showed "Cuti" on that day, and Andi saw her as "Cuti" in the team attendance
+    and the team leave calendar;
+  - "Persetujuan baru" and "Pengajuan disetujui" arrived in Mailpit.
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -1297,7 +1304,7 @@ as the record of those decisions.
 
 ## LEV-06 — My leave
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to see what is left of each leave type, including what expires soon, so that I
@@ -1407,6 +1414,30 @@ as the record of those decisions.
   - offline state;
   - responsive and axe checks at 360, 768 and 1280 px.
 
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #54, together with LEV-07. It has no migrations.
+  - **Additions to the spec:**
+    - `carriedOut` on the balance;
+    - the `periodStart` parameter on `GET /me/leave/balances`;
+    - `scope` in the calendar response.
+  - **`carriedIn` is signed,** so a debt carried in shows as a negative number.
+  - **`used` and `scheduled`** are split by the request's approved active days, not by the date of the
+    ledger row.
+  - **`GET /me/leave/usage?year=Y`** means the leave year that starts in Y.
+  - **"Cuti mendatang"** uses `GET /me/leave/requests?status=approved&from=<today>`, sorted by
+    `startDate` on the client.
+  - **`AttendanceDayLeave.leaveTypeColor`** is now the `LeaveColor` enum.
+- **Web:** built in erp-web #47, together with LEV-07.
+  - **Navigation:** "Cuti" is a layout with the sub-tabs Saya and Tim, and Kelola arrives with LEV-08.
+    - It sits in the sidebar's main group on tablet and desktop.
+    - On phones it is reached from a Home card, an entry in "Lainnya", and the "Saldo dan riwayat cuti"
+      link on "Pengajuan".
+  - **"Ajukan cuti"** sits in the layout's header from 1024 px, and is disabled offline.
+  - **The next-year arrow** is enabled only once the year has ended or leave is already scheduled in the
+    next one.
+  - **The balance detail** is `/$company/leave/balances/$leaveTypeId`. It has a leave-year switcher, the
+    summary tiles and the ledger.
+
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
 as the record of those decisions.
@@ -1421,7 +1452,7 @@ as the record of those decisions.
 
 ## LEV-07 — Team leave calendar
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As a manager, I want to see who in my team is off each day of the week, so that I can plan work and
@@ -1497,6 +1528,30 @@ as the record of those decisions.
   - an HR Admin filters by department;
   - responsive checks.
 
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #54, with LEV-06.
+  - **Manager scopes** drop reports whose employment has ended.
+  - **A viewer who is neither a manager nor holds `leave.record.read`** gets `scope: direct` with empty
+    days.
+  - **`scope=company`** without `leave.record.read` is refused with `403`.
+  - **Ranges:** a range longer than 42 days is refused with `DATE_RANGE_TOO_LONG`.
+  - **`canOpen`** was added to calendar entries in erp-api #56. It is true for the requester, a
+    participant in the request's approval or in one of its cancellations, or a holder of
+    `leave.record.read`. `LeaveRequestViews.relations()` decides it, and also decides who may read
+    `GET /leave-requests/{id}`, so the two cannot disagree. Participants are read through the engine's
+    `participantIn`, so leave never queries approval tables.
+- **Web:** built in erp-web #47, with LEV-06.
+  - **Views:**
+    - phones: a week strip of day chips;
+    - from 768 px: a grid of people by day;
+    - a month view at every width.
+  - **Entries** open in a sheet at every width.
+  - **Filters:**
+    - they sit inline;
+    - the type filter is built from the loaded entries.
+  - **"Lihat pengajuan"** shows in the entry sheet when `canOpen` is true (erp-web #49). Otherwise the
+    sheet shows the name, type, dates and status only.
+
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
 as the record of those decisions.
@@ -1511,7 +1566,7 @@ as the record of those decisions.
 
 ## LEV-08 — HR leave administration
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an HR Admin, I want an overview of every employee's balance, so that I can answer questions and
@@ -1709,6 +1764,60 @@ as the record of those decisions.
   - records sick leave for Siti;
   - exports the Saldo view as XLSX;
   - responsive checks.
+
+### Implementation notes (2026-12-04)
+- **API:** built in erp-api #55 (migrations `0056` and `0057`).
+  - **`leave_bulk_grants`** gains `skipped_count`, and `request_hash` for idempotent replays.
+    - `erp_app` has only `SELECT` and `INSERT` on it.
+    - The import tables keep `UPDATE` and `DELETE` for the jobs and the cleanup.
+  - **`leave_ledger.balance_import_id`** has no foreign key, because imports are purged after 30 days and
+    their ledger rows stay.
+  - **`periodStart`** accepts any date in the leave year, meaning each employee's leave year that
+    contains it. Bulk grants and the views then also work with the join-date anniversary basis.
+  - **Policy-mode bulk grants** write exactly what the accrual tick would, with the tick's idempotency
+    keys, so the tick never grants twice.
+    - Upfront and milestone policies get grant rows.
+    - Monthly policies get every month's accrual rows for the year at once.
+  - **Adjustments below the negative limit** are always accepted. The API has no confirmation flag: the
+    web asks before saving, and the reconciliation reports the result as a warning.
+  - **Note lengths:**
+    - a bulk grant needs a note of 10 to 500 characters in both modes;
+    - `hrNote` is 3 to 500.
+  - **Opening balances** for people hired later go into the leave year of the later of the leave start
+    date and the join date.
+  - **The requests export** leaves out the free-text reason, because it may contain health information.
+  - **Import files** (purpose `import`) can be uploaded and downloaded with `people.employee.manage` or
+    `leave.balance.adjust`.
+  - **Jobs** on the `leave` queue:
+    - `leave.imports.validate` and `leave.imports.commit`, queued as the last step of the request's
+      transaction;
+    - `leave.imports.cleanup`, daily at 03:30 WIB, which removes imports after 30 days.
+  - **HR's leave preview,** `POST /leave/employees/{id}/leave-requests/preview` (`leave.request.manage`),
+    was added in erp-api #56. It applies the rules of the HR submission and returns the LEV-04 preview.
+    With HR rules there is no notice, backdating or attachment rule, so `attachment.required` is always
+    false.
+  - **`GET /leave-settings`** gains `openingBalanceRecorded`. The web shows the missing opening balance
+    warning while it is false and the leave start date is less than 60 days ago.
+- **Web:** built in erp-web #48.
+  - **Kelola** (`/$company/leave/manage`) has the views "Saldo", "Pengajuan" and "Mutasi".
+    - Each view has filters and an XLSX or CSV export.
+    - From 1024 px the filters sit inline. On phones the actions are in an overflow menu.
+  - **The employee page** is `/$company/leave/manage/employees/$employeeId`. Its balance cards choose
+    which ledger is shown.
+  - **The adjustment sheet** asks for confirmation before a balance goes below the negative limit.
+  - **The bulk grant** (`/leave/manage/bulk-grant`) takes its note on the preview step.
+  - **The opening-balance import** (`/leave/manage/opening-import`) follows the PPL-04 steps.
+  - **"Catat cuti pegawai"** (`/leave/manage/record`) uses the LEV-04 form with an employee picker and
+    "Catatan HR". Its live preview uses HR's preview endpoint (erp-web #49).
+  - **HR "Batalkan cuti"** is on the leave detail.
+  - **The reconciliation page** links back to Kelola.
+- **Full-stack check (2026-12-04):**
+  - HR recorded sick leave for Rina, with the preview showing "1 hari kerja", and it showed "Dicatat oleh
+    HR";
+  - HR adjusted her balance by +1;
+  - HR ran a bulk grant preview and exported the "Saldo" view (`cuti-saldo-DF-2026.xlsx`);
+  - Rina got "HR mencatat cuti Anda" and "Saldo cuti diperbarui" by email and in the bell;
+  - her Today card read "Hari ini Anda cuti (Sakit). Absen tetap dicatat.".
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed

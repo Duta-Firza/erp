@@ -1816,7 +1816,7 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
 
 ## ATT-12 — Attendance correction request
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee, I want to ask for a missing or wrong clock event to be fixed from my day detail, so
@@ -2094,6 +2094,9 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
     - they accept any date of the employment up to today, with no window and no monthly limit;
     - they are allowed while a self correction is pending;
     - the HR note is also the correction's `reason`.
+  - **HR's preview,** `POST /attendance/employees/{id}/days/{date}/corrections/preview`
+    (`attendance.event.manage`), was added in erp-api #56. It answers with the same before and after as
+    the employee preview, under HR's rules.
   - **`canRequestCorrection`** ignores the monthly limit. The submission reports it.
   - **The open clock-in exception** applies to any day whose last clock-in is still open, not only
     today, so night shifts can be corrected.
@@ -2112,6 +2115,35 @@ Reading days comes with ATT-08 (own days), ATT-09 (team) and ATT-10 (reports).
     - On an older dev database the incomplete day may already be outside the 7-day window, and the
       seed then skips it. A fresh database (`pnpm db:migrate`, then `pnpm cli db:seed`) has it.
   - **Test fix:** a weekend-date flake in `leave-requests.int.spec.ts` is fixed.
+- **Web:** built in erp-web #46.
+  - **The correction form** (`/$company/attendance/corrections/new`) opens from:
+    - the day detail;
+    - the incomplete-day notice;
+    - a refused offline event, prefilled;
+    - the "Ajukan" sheet, which asks for the date first.
+  - **Changes in the form:**
+    - "Ubah jam" is sent as a void plus an add;
+    - "Hapus" voids an event;
+    - "Tambah absen masuk/pulang" opens a time sheet with "Hari berikutnya";
+    - at most 6 changes.
+
+    The before and after come from the API preview.
+  - **The correction detail** (`/$company/attendance/corrections/$correctionId`) shows the days before and
+    after, the decision and the shared `ApprovalTimeline`. Its back link depends on the viewer's
+    permission.
+  - **HR:**
+    - a "Koreksi" sub-tab in Absensi lists every correction;
+    - a direct HR correction with "Catatan HR" can be made from a member day or from any daily report
+      row. Its before and after come from HR's preview endpoint (erp-web #49);
+    - the HR clock-out sheet warns about a pending correction.
+  - **Corrected days elsewhere:**
+    - voided events are struck through;
+    - corrected events are labelled "Koreksi" with "Disetujui oleh …";
+    - the recap shows "Dikoreksi";
+    - the events report has "Termasuk yang dibatalkan".
+  - **The policy page** gains a "Koreksi" section for the window and the monthly limit.
+- **Full-stack check (2026-12-04):** Budi asked to change a clock-in, and Siti approved it. Budi's day then
+  showed the old event struck through and the new one labelled "Disetujui oleh Siti Rahayu".
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
@@ -2131,7 +2163,7 @@ as the record of those decisions.
 
 ## ATT-13 — Leave and attendance integration
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 ### User stories
 - As an employee on approved leave, I want my attendance to show "Cuti", not "Tidak hadir", so that my

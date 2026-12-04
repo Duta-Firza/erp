@@ -48,6 +48,15 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | TypePicker | Pick a leave type: grouped by category, with the colour, rule line, description and "Berhak mulai …" | Bottom sheet | Dialog | done (LEV-04) |
 | ColleaguePicker | Pick a colleague from the directory (the leave handover) | Bottom sheet | Dialog | done (LEV-04) |
 | HalfLeaveMarker / HalfLeaveBadge / DayLeaveLine | Leave on attendance days: a half-filled marker in the calendar and legend, the "½ cuti" badge, and a line with the leave type's colour dot, name and portion | Same | Same | done (ATT-13) |
+| CorrectionEditor | The changes of a correction: "Ubah jam", "Hapus" and "Tambah absen masuk/pulang" (a time sheet with "Hari berikutnya"), at most six | Same | Same | done (ATT-12) |
+| BeforeAfter (CorrectionDayCard) / CorrectionStatusBadge | A day before and after a correction (status, worked minutes, events with voided ones struck through), and the correction's status | Stacked cards | Side by side | done (ATT-12) |
+| BalanceCard | One leave type's balance: available days, balance and pending, entitlement and carry-over, days about to expire, the next grant or eligibility | Card list | Grid | done (LEV-06) |
+| LeaveRequestRows | A person's leave requests: type with colour, dates, days, status | Card list | Table | done (LEV-06) |
+| NewLeaveButton | "Ajukan cuti", disabled offline | Sticky action | In the "Cuti" layout's header from 1024 px | done (LEV-06) |
+| HomeLeaveCard | The leave entry on Home: the main balance and upcoming leave, linking to "Cuti" | Card | Card in the Home grid | done (LEV-06) |
+| DayStrip / WeekGrid / MonthGrid / EntrySheet | The team leave calendar: day chips for a week, people by day, a month grid, and one entry's details | Day chips and month grid; entry in a bottom sheet | People-by-day grid from 768 px; entry in a dialog | done (LEV-07) |
+| LeaveExport | The XLSX or CSV export of a Kelola view, with the view's filters | Overflow menu action | Toolbar button | done (LEV-08) |
+| AdjustSheet / HrCancelSheet | Adjust a balance (type, leave year, days, reason, note; confirms before going below the negative limit), and cancel a leave as HR with a reason | Bottom sheets | Dialogs | done (LEV-08) |
 | FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
 | SelectionBar | Bulk actions for the selected rows of a list (for example "Undang") | Fixed above the tab bar like StickyActionBar: clear button, live "N dipilih" count, actions | Floats at the bottom of the content (sticky) while the list scrolls | done (IAM-03) |

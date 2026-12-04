@@ -49,8 +49,9 @@
     - `approvals` (APR-01): `approvals.remind` hourly for local 08:00, `approvals.assignees.verify`
       hourly for local 01:00, and `approvals.user.disabled`;
     - `leave` (LEV-03 to LEV-05): `leave.accrual.tick` hourly for local 00:00, `leave.expiry.warn`
-      hourly for local 08:00, `leave.reconcile` hourly for local 03:00 or on demand, and
-      `leave.requests.recount`.
+      hourly for local 08:00, `leave.reconcile` hourly for local 03:00 or on demand,
+      `leave.requests.recount`, and the opening-balance import jobs (LEV-08): `leave.imports.validate`,
+      `leave.imports.commit` and `leave.imports.cleanup` daily at 03:30 WIB.
   - The API produces jobs on `email`, `iam` and `people-imports`. Daily jobs are scheduled by the
     worker. The worker also uses Redis directly, for the invitation rate limit when an import sends
     invitations.

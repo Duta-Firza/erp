@@ -69,7 +69,8 @@
   - Object keys never contain file names. Downloads set `Content-Disposition` with the original name.
   - The bucket CORS rule allows `PUT` and `GET` from `APP_ORIGIN` only. `pnpm cli storage:setup` applies
     it, and it is idempotent.
-- **Import files** (PPL-04) need `people.employee.manage` to upload and download.
+- **Import files** (PPL-04, LEV-08) need `people.employee.manage` or `leave.balance.adjust` to upload
+  and download.
   - An XLSX file must be a real workbook ZIP. Before it is parsed, a ZIP guard rejects ZIP64, encrypted
     entries, more than 200 entries and more than 50 MB unpacked. It measures the unpacked size by
     inflating, not by trusting the declared sizes ([ADR 0011](../adr/0011-spreadsheet-import-libraries.md)).
@@ -121,7 +122,9 @@
   - team views show leave type names to managers and HR only;
   - the leave ledger is append-only: `erp_app` has only `SELECT` and `INSERT` on `leave_ledger`, and a
     nightly reconciliation checks that balances match their entries;
-  - approval actions are append-only, so who decided what, and when, cannot be changed.
+  - approval actions are append-only, so who decided what, and when, cannot be changed;
+  - leave exports (LEV-08) need `leave.report.export`, are audited with their filters and row count,
+    and leave out the free-text reason.
 - **Attendance corrections** (ATT-12) never edit a clock event. A wrong event is voided in the
   append-only `attendance_event_voids`, and the right one is added with the source `correction`. The
   original stays visible, struck through.

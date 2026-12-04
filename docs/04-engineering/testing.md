@@ -69,7 +69,14 @@ checks against a real API run locally.
   (`ServiceWorker.deliverPushMessage`). Headless Chromium never grants the notification permission, so
   the notification itself is covered by unit tests. The push settings states are tested with
   `Notification` and `PushManager` mocked.
-- **Axe in the dark theme:** a dark-theme pass must reload the page after switching the theme.
+- **Axe in the dark theme:** a dark-theme pass must open the page again by URL after switching the
+  theme. A plain reload sometimes aborted under load.
+- **`e2e/support/axe.ts`** waits for animations to finish before running axe.
+- **Seeded routes:** a route in `routes.ts` may set `setup(api)` to seed the mock API before the
+  responsive and axe checks.
+- **More Phase 3 mocks:** `mock-corrections`, `mock-my-leave` and `mock-leave-admin`.
+- **Leave import tests** in erp-api use DF18, or `LONG_REST` in DF, because every seeded DF employee
+  already has an annual-leave opening balance. The import integration test uses Redis database 2.
 - **Shell tests sign in as Siti** (an employee and a manager in DF), because the Group Super Admin has
   no employment and so no "Pengajuan".
 
@@ -100,13 +107,15 @@ DF and DF18.
   - `df18.admin@example.test` is HR Admin of DF, for the reports and the HR clock-out;
   - the team map is empty until someone clocks in today, because the seed holds past days only.
 
-- **Phase 3 seed (PLT-04, APR-01, LEV-01 to LEV-05):**
+- **Phase 3 seed (PLT-04, APR-01, LEV-01 to LEV-05, ATT-12):**
   - two sample clock-out reminder notifications in DF, for Rina Wijaya and Andi Pratama;
   - DF's `leave_request` flow: the direct manager, then the HR Admin;
   - every company's leave types, policies and settings, from the templates;
   - annual-leave opening balances in DF: Andi 8, Siti 6, Budi 4, Dewi 9 and Rina 10;
   - DF leave requests: Dewi's pending 2 days, Budi's approved day (Siti, then HR), Siti's rejected
     request, Rina's withdrawn one, and Andi's approved leave with a pending cancellation.
+- **A pending correction** for Rina Wijaya (DF), adding a 16:30 clock-out to her incomplete day. An
+  older dev database may skip it, because that day can already be outside the 7-day window.
 - **API integration tests** of the approval engine use the test-only request type `test_request` and
   its handler.
 

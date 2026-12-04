@@ -367,7 +367,7 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ## PLT-04 — Notifications
 
-**Status:** spec · **Owner approval:** approved · **Approved on:** 2026-12-03
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-03
 
 One service stores a notification for a person and delivers it in the app, by email (PLT-03) and by
 Web Push to the installed PWA ([ADR 0013](../../adr/0013-web-push-notifications.md)). Approvals
@@ -769,6 +769,10 @@ InstallGuideSheet.
     - a daily check at start re-subscribes after a key rotation;
     - signing out unsubscribes in the browser;
     - the push prompt card is on Home and at the top of "Menunggu" in the approvals inbox.
+  - **Full-stack check (2026-12-04):** with throwaway VAPID keys, `GET /push/config` answered
+    `enabled: true`. The approval and leave emails arrived in Mailpit, and the bell read "Notifikasi, 3
+    belum dibaca". Delivery to a real browser was not tried, because headless Chromium denies the
+    notification permission.
   - **E2E:** pushes are delivered through the DevTools protocol (`ServiceWorker.deliverPushMessage`).
     Headless Chromium never grants the notification permission, so the notification itself is covered
     by unit tests.

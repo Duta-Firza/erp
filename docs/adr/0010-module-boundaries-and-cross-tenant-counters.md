@@ -75,7 +75,8 @@ shape:
     registers `canApprove` on it.
   - `ApprovalEngine` and `ApprovalHandlerRegistry` (APR-01): the approvals port that request modules
     call, and the registry where they register their handlers. Approvals never imports a request
-    module.
+    module. Request modules learn who took part in an approval through `isParticipant` and the batch
+    `participantIn` (LEV-07), never by reading approval tables.
   - `NotificationTypes` and `NotificationService` (PLT-04): the platform registry where each module
     registers its notification types, and the service it calls to notify people.
   - `WorkingCalendar` and `WorkCalendarChanges` (LEV-04, ATT-13): an attendance port that answers

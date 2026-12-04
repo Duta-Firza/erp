@@ -110,6 +110,11 @@ Shared rules:
 - **Administration:** "Alur persetujuan" (`/$company/settings/approvals`) and "Pengaturan cuti"
   (`/$company/settings/leave`) follow the administration rule above. The leave settings are named
   "Pengaturan cuti", so the sidebar never shows two "Cuti" entries.
+- **"Cuti"** (`/$company/leave`, LEV-06 to LEV-08) is a layout with the sub-tabs Saya, Tim and
+  Kelola (for holders of `leave.balance.read` or `leave.record.read`). It sits in the sidebar's main
+  group on tablet and desktop. On phones it is reached from a Home card, an entry in "Lainnya" and the
+  "Saldo dan riwayat cuti" link on "Pengajuan", so the tab bar keeps five items.
+- **Absensi** gains the sub-tab "Koreksi" for HR (ATT-12).
 - **Persetujuan layouts:**
   - phones: cards with "Tolak" and "Setujui", and decisions in bottom sheets;
   - tablets: a list/detail split (`?instance=`);
