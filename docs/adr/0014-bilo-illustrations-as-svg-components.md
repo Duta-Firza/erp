@@ -51,6 +51,10 @@ change. Today it is hard-coded in several places in each repo.
     only;
   - changing the art means editing code;
   - emails cannot render React, so they carry no BILO for now.
+- **Amendment (2026-12-08):** the owner asked for a more 3D look. The SVG gained one consistent
+  lighting model, volumes, occlusion, cast shadows and up to two blur filters from `md` up, within a
+  300-node budget per pose (erp-web #54). Raster 3D renders were offered as the alternative, and the
+  owner chose to stay with SVG.
 - **Follow-ups:**
   - a designer may later redraw BILO as SVG files that replace the parts behind the same registry and
     API;

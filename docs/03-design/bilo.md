@@ -253,6 +253,28 @@ It renders, with the real components:
   Navy email buttons. `voice.spec.ts` renders every notification type and email and fails on "Anda",
   "Silakan", "Mohon", the old product word "ERP", or private details in a public variant.
 
+- **Soft 3D look:** erp-web #54 (owner feedback on 2026-12-08: "too 2D, no depth, inconsistent light,
+  stiff limbs").
+  - **One lighting model:** key light from the top left; cool navy shadows on the lower right; a faint
+    cyan bounce light on the lower-right edges; glossy speculars on the upper left; a two-layer ground
+    contact shadow.
+  - **Volumes:**
+    - a radially shaded helmet with a neck ring;
+    - a recessed visor with a bevel, a reflection band and a soft face glow;
+    - ear cups with depth;
+    - a sprout growing from a socket nub;
+    - a pebble-shaped body with the head's cast shadow and an embossed B;
+    - tapered arms from rounded shoulder volumes, with real elbows where the arm reaches the face;
+    - mittens with thumbs that wrap the props;
+    - chunky shoes;
+    - seated poses with knee volumes and front-facing shoes.
+  - **Detail levels:** `xs`, `sm` and the brand mark use no filters. From `md` up, two blur filters
+    soften the cast shadows and the face glow.
+  - **Budget:** a test keeps every pose under 300 SVG nodes (the most is 227). `/dev/brand`, with 25
+    drawings, scrolls at 60 fps.
+  - **The owner chose to stay with SVG** after a before/after review, rather than switching to raster 3D
+    renders. The limits: shading follows each shape and does not wrap like a true render, and the
+    three-quarter turn is only a hint.
 - **Module placements:** erp-web #51 (attendance, leave, approvals) and #52 (the other modules, Home
   and the notification centre) follow the table above. Empty states inside cards, panels, sheets and
   pickers keep the icon. Searches with no hits use the shared hint `common:states.searchHint`.
