@@ -60,7 +60,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | FilterSheet / FilterBar | Filtering lists | Sheet with chips | Inline bar | done: FilterSheet with FilterChips on mobile; inline filter bar on desktop |
 | StickyActionBar | Primary action on forms and details | Fixed above the tab bar | Inline at the end of the content, right-aligned | done |
 | SelectionBar | Bulk actions for the selected rows of a list (for example "Undang") | Fixed above the tab bar like StickyActionBar: clear button, live "N dipilih" count, actions | Floats at the bottom of the content (sticky) while the list scrolls | done (IAM-03) |
-| EmptyState / ErrorState / OfflineBanner | System states | Same | Same | done |
+| EmptyState / ErrorState / OfflineBanner | System states. `EmptyState` takes `illustration` (a BILO pose) and `illustrationSize`; without them it shows the icon. `ErrorState` shows BILO `error` at `sm` unless `compact` | Same | Same | done (BILO: BRD-01) |
 | Skeleton | Loading placeholders | Same | Same | done |
 | Toast | Feedback (sonner) | Top, below the app bar | Bottom right | done |
 | ConfirmSheet | Destructive confirmation | Bottom sheet | Alert dialog | done |
@@ -70,7 +70,7 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | Avatar / CompanyBadge | Person and company identity | Same | Same | done: Avatar (24/32/40/56/64 px) with initials fallback, an optional brand ring, and `onImageError` (presigned image URLs expire: refetch, then the new URL is tried); CompanyAvatar shows the logo or the code; CompanyMark is the logo, or the BrandDot when there is none. People's photos (`avatarUrl`, PPL-05) show in the shell's user menu, the More page, employee lists, details and pickers |
 | LogoField | Upload, replace or remove a logo in a form (group settings, company form) | Avatar-style preview, "Unggah logo"/"Ganti" and "Hapus" (44 px); picking opens the photo library or files; a progress bar with cancel (UploadProgress) while the file goes straight to storage; type and size checked before uploading; errors under the field | Same | done (PLT-02) |
 | FormDialog | Create and edit forms | Full-screen form with a pinned footer | Dialog from 768 px; with `layout="panel"`, a full-height side panel on the right from 1024 px (forms with a map or many sections) | done |
-| QueryStates / NoAccessState / OfflineState | Standard loading, error, no-permission and offline handling for a query | Same | Same | done |
+| QueryStates / NoAccessState / OfflineState | Standard loading, error, no-permission and offline handling for a query. `NoAccessState` shows BILO `security` and `OfflineState` BILO `offline`, at `sm`; `compact` (passed on by `QueryStates`) keeps the icon inside cards, panels and pickers | Same | Same | done (BILO: BRD-01) |
 | UserSearchDialog | Pick a user by name or email | Bottom sheet | Dialog | done |
 | EmployeePickerField | Pick one active employee of the company (manager, department head, new manager for reports) | A field with the chosen person and Choose/Change/Clear (44 px); the search opens in a bottom sheet | Dialog | done (PPL-01) |
 | PasswordInput | Password field with show/hide | Same | Same | done |
@@ -90,7 +90,12 @@ every component (it is on in `pnpm dev` and in the e2e build, and off in product
 | Switch | An on/off setting that is saved with its form (for example "Tampilkan nomor telepon di direktori") | A row: label and help text on the left, the switch on the right in a 44 px tall area; the label toggles it too | Same | done (PPL-05) |
 | AccountLayout | The account area's frame (`/account/...`: profile, password, devices, companies) | Each section is a full-screen page; the hub lists the sections, and each section has a way back to "Akun saya" | A section menu on the left (active item tinted like the sidebar) and the page on the right | done (PPL-05) |
 | ProfilePhoto | The person's own photo in "Akun saya" | Avatar 64 px, name and email, "Tambah foto"/"Ganti foto" and "Hapus foto" (asks first); saved as soon as it is uploaded, with the progress bar and errors of LogoField | Same | done (PPL-05) |
-| BrandMark | App mark next to the app or company name (decorative) | Top app bar | Sidebar header | done (placeholder artwork) |
+| BrandMark | App mark next to the app or company name (decorative): BILO's head on Navy, identical to `public/favicon.svg` | Top app bar | Sidebar header | done (BRD-01) |
+| BiloIllustration | BILO in one of the registry poses (`welcome`, `happy`, `notification`, `empty`, `error`, `loading`, `thinking`, `tip`, `offline`, `security`, `search`, `mark`) at `xs` 40, `sm` 72, `md` 128, `lg` 200 or `xl` 280 px; decorative unless titled ([bilo.md](bilo.md)) | Same | Same | done (BRD-01) |
+| BiloHero | The auth pages' greeting with BILO | BILO `sm` in a row beside the greeting, above the title | BILO `xl` beside the form card from 1024 px | done (BRD-01) |
+| BiloLoading | Full-screen or inline loading with BILO `loading` and a short line | Same | Same | done (BRD-01): the `_app` pending component |
+| BiloSuccess | A result panel with BILO `happy`, a title, a description and actions | Same | Same | done (BRD-01) |
+| BiloGreeting | Home's greeting: time of day, first name, one context line, an optional action | Same | Same | done (BRD-01) |
 
 **Wide tables:** a table with more than about eight columns (the attendance recap) starts at the `xl`
 breakpoint (1280 px). Below that, it renders as two-column cards. `Table` takes

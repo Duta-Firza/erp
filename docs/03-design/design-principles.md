@@ -53,7 +53,7 @@ measured for the pairing that matters most for each token.
 | `--background` / `--foreground` | `#ffffff` / `#09090b` (19.9:1) | `#1e1e21` / `#dfdfe2` (12.5:1) | Page and body text |
 | `--card` | `#ffffff` | `#262629` (text 11.4:1) | Cards and lists |
 | `--popover` | `#ffffff` | `#2c2c30` (text 10.5:1) | Sheets, dialogs, menus, popovers |
-| `--primary` / `--primary-foreground` | BILO Navy `#102D68` / white | A cyan-blue tuned from `#12A9D6` / `#1e1e21` | **The accent**: primary buttons, active navigation, links, focus ring. Changed from blue-600 in BRD-01; the measured ratios are recorded here when it ships |
+| `--primary` / `--primary-foreground` | BILO Navy `#102D68` / white (13.15:1) | `#57b8e3` (oklch 0.74 0.11 230) / `#1e1e21` (7.41:1) | **The accent**: primary buttons, active navigation, links, focus ring (BRD-01; blue-600 before 2026-12-08) |
 | `--secondary` / `--secondary-foreground` | `#f4f4f5` / `#18181b` (16.1:1) | `#343438` / `#dfdfe2` (9.3:1) | Secondary buttons |
 | `--muted` / `--muted-foreground` | `#f4f4f5` / `#62626c` (6.0:1 on white, 5.5:1 on muted) | `#343438` / `#b5b5be` (8.2:1 on background, 6.8:1 on popover, 6.1:1 on muted) | Quiet surfaces and secondary text |
 | `--accent` / `--accent-foreground` | `#f4f4f5` / `#18181b` | `#343438` / `#dfdfe2` | Neutral hover and selected surfaces (shadcn's name; not the brand accent) |
@@ -63,7 +63,7 @@ measured for the pairing that matters most for each token.
 | `--info` | `#0069a8` sky-700 | `#5cbcf3` | Neutral information |
 | `--border` | `#e4e4e7` zinc-200 | white at 10% | Decorative dividers only |
 | `--input` | `#8e8e98` (3.2:1 on white) | `#7f7f88` (4.2:1 on background, 3.8:1 on card, 3.5:1 on popover) | Field outlines (meet the 3:1 non-text minimum) |
-| `--ring` | same as `--primary` | same as `--primary` | Focus indicator |
+| `--ring` | same as `--primary` | same as `--primary` | Focus indicator (13.15:1 light; 7.41:1 dark on the background, 6.17:1 on a popover) |
 
 **The dark theme is a soft dark gray, not black** (owner decision, 2026-12-02): near-black surfaces and
 near-white text tired the eyes. Surfaces step up in lightness, so elevation shows without heavy shadows:
@@ -77,12 +77,13 @@ Status colors and the accent work in three ways, and each passes AA in both them
 
 | Pairing | Light (worst case) | Dark (worst case) |
 |---|---|---|
-| `-foreground` text on a solid fill | 5.26:1 (primary) | 6.91:1 (destructive) |
-| Colored text on the background, a card or a sheet | 5.26:1 (primary) | 5.78:1 (destructive on popover) |
-| Colored text on its own tint (12% for status, 10% for the accent), as in `StatusBadge` and the active nav item | 4.56:1 (primary at 10%) | 4.69:1 (destructive on popover) |
+| `-foreground` text on a solid fill | 13.15:1 (primary) | 6.91:1 (destructive) |
+| Colored text on the background, a card or a sheet | 13.15:1 (primary) | 5.78:1 (destructive on popover) |
+| Colored text on its own tint (12% for status, 10% for the accent), as in `StatusBadge` and the active nav item | 10.91:1 (primary at 10%) | 4.69:1 (destructive on popover) |
 
 Use tints at **12% or less** (10% for the accent) behind colored text, in both themes, or contrast drops
-below AA. Do not use shadcn's darker `dark:bg-*/20` tints behind colored text.
+below AA. A Navy panel that holds status badges uses **4%** (`bg-primary/4`): at 5% the success badge text
+drops to 4.49:1. Do not use shadcn's darker `dark:bg-*/20` tints behind colored text.
 The Playwright suite runs axe (WCAG 2.2 AA, including color contrast) on every route in both themes at
 360, 768 and 1280 px.
 
@@ -121,7 +122,7 @@ icon is BILO's head on Navy (BRD-01): if the mark changes, update `public/favico
 | Elevation | Cards: a hairline ring and `shadow-xs`. Floating layers (sheets, dialogs, the expanded tablet rail): `shadow-lg`/`shadow-xl` over a 40% black overlay. |
 | Motion | Transitions default to 150 ms ease-out (`cubic-bezier(0, 0, 0.2, 1)`). Sheets and dialogs animate for 200 ms. With `prefers-reduced-motion: reduce`, all animations and transitions are cut to near zero. |
 | Touch targets | Controls are 44 px tall below 1024 px (buttons, inputs, selects, tab bar items, segmented options) and 36 px on desktop. |
-| Focus | A 2 px solid ring in `--ring` (5.26:1 light; 6.96:1 dark on the background, 5.82:1 on a sheet), offset from buttons so it stays visible on blue. |
+| Focus | A 2 px solid ring in `--ring` (13.15:1 light; 7.41:1 dark on the background, 6.17:1 on a sheet), offset from buttons so it stays visible on Navy. |
 
 ## Themes
 

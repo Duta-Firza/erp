@@ -97,6 +97,22 @@ greetings.
 - **Specs:** copy quoted in specs written before 2026-12-08 is historical. The locale files and the
   API's copy tables are the source of truth.
 
+## Implementation notes (2026-12-08)
+- **erp-api #57:**
+  - **Rewritten copy:** the 13 notification types, both variants; the 6 emails and their layout; the
+    push test message; the localized details; the import messages and their instruction sheets.
+  - **Unchanged on purpose:** flow step labels, ledger labels, rule lines and "Pengajuan tidak
+    tersedia" do not address the user. Email buttons keep sentence case ("Aktifkan akun").
+  - **Shared layout:** the email greeting is shared in `layout.ts`. Indonesian keeps "Halo {name},",
+    and English uses "Hi".
+  - **Email footer:** "Email ini dikirim otomatis oleh {group} melalui BILO by Duta Firza, jadi tidak
+    perlu dibalas."
+  - **`voice.spec.ts`** renders every notification type and email in both languages. It fails on
+    "Anda", "Silakan", "Mohon", "ERP" used as the product name, or private details in a public
+    variant.
+- **erp-web:** the auth heroes, BiloLoading and the brand page were written in the new voice with
+  BRD-01 (erp-web #50).
+
 ## Acceptance criteria
 
 - [ ] No "Anda", "Silakan" or "Mohon" is left in the Indonesian UI, notifications or emails.

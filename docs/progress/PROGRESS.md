@@ -108,8 +108,8 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| BRD-01 | BILO visual identity | in-progress | in-progress | in-progress | [spec](../03-design/bilo.md) | Approved 2026-12-08; product name "BILO by Duta Firza"; Navy accent |
-| BRD-02 | Friendly professional voice | in-progress | in-progress | in-progress | [spec](../03-design/voice-and-tone.md) | Approved 2026-12-08; "kamu" replaces "Anda" |
+| BRD-01 | BILO visual identity | in-progress | done | in-progress | [spec](../03-design/bilo.md) | Approved 2026-12-08; erp-api#57 (product name); erp-web#50 (BILO, Navy accent, icons, states, auth pages, `/dev/brand`) |
+| BRD-02 | Friendly professional voice | in-progress | done | in-progress | [spec](../03-design/voice-and-tone.md) | Approved 2026-12-08; erp-api#57 (notifications, emails) |
 
 ## Backlog — Phase 5+ epics
 

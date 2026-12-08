@@ -91,6 +91,15 @@ Shared rules:
 - **The group area on mobile** shows four tabs plus "Lainnya" (`/group/more`). Navigation items can be
   `mobileOnly` or `desktopOnly`, which keeps every tab bar at five items or fewer.
 
+### Public pages (BRD-01)
+
+Sign in, forgot password, reset password and activation share `PublicPage`, with BILO as the greeting
+(`BiloHero`):
+- **Below 1024 px:** one column with the group logo, then BILO `sm` in a left-aligned row beside the
+  greeting, then the title and the form. On 360 × 640 the form ends above the fold.
+- **From 1024 px:** two columns. BILO `xl` and the greeting are on the left, and the form card on the
+  right.
+
 ### Phase 3 navigation
 
 - **The bell** (PLT-04):

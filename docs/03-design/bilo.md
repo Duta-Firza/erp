@@ -125,6 +125,11 @@ any size and needs no image files ([ADR 0014](../adr/0014-bilo-illustrations-as-
 
 - **Adding a pose:** add a registry entry, plus a new part if it needs a new prop. No component
   changes are needed.
+- **Files:** `palette.ts` (with the sprout green in `SPROUT_GREEN`), `defs.tsx` (gradients, with IDs
+  from `useId`), `parts.tsx`, `poses.tsx` (the registry) and `bilo-illustration.tsx`.
+- **The dark theme** uses a slightly lighter navy on BILO's body parts and a thin light edge on the hips
+  and legs, so they stay visible on dark surfaces. The visor and the app icon are the same in both
+  themes.
 
 ### Pose registry
 
@@ -136,7 +141,8 @@ any size and needs no image files ([ADR 0014](../adr/0014-bilo-illustrations-as-
 | `empty` | Holding an empty clipboard, curious | Empty lists on first use |
 | `error` | Sitting, apologetic, coral alert badge | Load and save errors, invalid links |
 | `loading` | Holding a mug, calm, gentle bob | Initial loading and long processes |
-| `thinking` | Hand on chin, question mark, or a lightbulb for tips | Help, information, tips |
+| `thinking` | Hand on chin, question mark | Help and information |
+| `tip` | A lightbulb, bright face | Tips |
 | `offline` | Sleepy, wifi-off sign | No connection |
 | `security` | Holding a shield with a lock | No access, session expired, security pages |
 | `search` | Holding a magnifying glass | Searches and filters with no results, not found |
@@ -218,6 +224,31 @@ It renders, with the real components:
 7. the voice and tone;
 8. live usage examples;
 9. the name and the app icon.
+
+## Implementation notes (2026-12-08)
+- **Web foundation:** erp-web #50.
+  - The pose registry has 12 entries: the table above plus `mark`. `tip` became a pose of its own
+    rather than a variant of `thinking`.
+  - `src/app/brand.ts` also exports `APP_DESCRIPTION`. `vite.config.ts` fills `index.html` from it.
+    The push fallback title is `APP_NAME` ("BILO").
+  - `brand-mark.tsx` draws BILO's head on Navy. A unit test keeps `public/favicon.svg` identical to it:
+    regenerate with `UPDATE_FAVICON=1 pnpm test brand-mark`, then `pnpm gen:pwa-assets`.
+  - `EmptyState` takes `illustration` and `illustrationSize`. `ErrorState`, `NoAccessState` and
+    `OfflineState` show BILO at `sm` and take `compact`, which `QueryStates` passes on. Pickers, the
+    user search dialog, the notification popover and the Today card use `compact`.
+  - The `_app` route's pending component is `BiloLoading`, with `pendingMs` 400 and `pendingMinMs` 600.
+  - **Auth pages:** from 1024 px, BILO `xl` sits beside the form. Below that, including tablets, BILO
+    `sm` sits in a left-aligned row beside the greeting above the title. On 360 × 640 the sign-in
+    button ends at 560 px. The hero strings are under `iam:hero.*`.
+  - **Activation** shows `welcome` only, because the page navigates away with a toast once the account
+    is active.
+  - `/dev/brand` is inside the signed-in shell, next to `/dev/components`. The page itself has no
+    session dependency.
+  - Three emphasis panels with status badges inside (correction parts, the correction editor, the HR
+    employee leave page) use `bg-primary/4`, because Navy at 5% put the success badge text at 4.49:1.
+- **API voice and name:** erp-api #57 added `src/platform/branding/product.ts`, the friendly copy, and
+  Navy email buttons. `voice.spec.ts` renders every notification type and email and fails on "Anda",
+  "Silakan", "Mohon", the old product word "ERP", or private details in a public variant.
 
 ## Acceptance criteria
 
