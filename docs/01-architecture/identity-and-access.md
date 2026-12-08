@@ -31,7 +31,41 @@ users (global person / login)
 | Invitation | An admin invites an email address to a company. If the account exists, accepting links a new employment to it. Otherwise the invitee sets a password and the account is created. |
 | Bootstrap | A CLI command creates the first Group Super Admin. There is no public sign-up. |
 | Native app (later) | The same `sessions` table issues bearer tokens for the Capacitor app. |
-| 2FA (Phase 4) | TOTP, required for admin roles. |
+| 2FA (OPS-05) | TOTP ([ADR 0016](../adr/0016-totp-2fa-and-qr-library.md)), required for admin roles. Details below. |
+
+### Two-step verification (OPS-05)
+
+- **Sign-in** is two steps when the account has 2FA on. `POST /auth/login` answers a union:
+  - `{ status: "signed_in", user }` when 2FA is off;
+  - `{ status: "mfa_required", methods, expiresAt }` otherwise. It sets the `erp_mfa` challenge cookie
+    (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/api/v1/auth/mfa`, 5 minutes) and creates no
+    session yet.
+
+  `POST /auth/mfa/verify` takes `{ code }` (TOTP) or `{ recoveryCode }`, creates the session, and records
+  `sessions.mfa_verified_at` and `mfa_method` (`totp`, `recovery_code` or `setup`). A 401
+  `MFA_CHALLENGE_INVALID` sends the user back to the password step.
+- **Secrets** are encrypted with AES-256-GCM under `MFA_ENCRYPTION_KEY`, with the user ID as
+  additional data. `MFA_ENCRYPTION_KEY_PREVIOUS` and `mfa:rotate-key` rotate the key. Codes are
+  checked with replay protection (a code works once).
+- **Recovery codes:** 10, shown once and stored as argon2id hashes. Each works once. Regenerating them
+  replaces the old set.
+- **Limits:** 5 wrong codes per challenge, and 5 per user in 15 minutes, which locks the second step
+  for 15 minutes (the `LOGIN_*` settings). A lock sends the `account.security` notification with the
+  event `mfa_locked`, whose email cannot be turned off.
+- **Enforcement for admins** (`MFA_ENFORCE_FOR_ADMINS`, default `true`, and `false` is refused in
+  production). A user with a group role, `company_admin` or `hr_admin` who has no 2FA gets
+  `403 MFA_SETUP_REQUIRED` on every route except `getMe`, `logout`, `getMyMfa`, `startMfaSetup`,
+  `confirmMfaSetup`, the public routes and the health probes. The web redirects to `/two-factor-setup`.
+  This covers fresh sign-ins and older sessions alike.
+- **Turning it off** is refused while the role requires it and enforcement is on.
+- **Recent sign-in rule:** setting up, regenerating codes and turning 2FA off ask for the current
+  password when the session's last sign-in is older than 10 minutes.
+- **Reset by a Group Super Admin** (`iam.user_mfa.reset`, with a reason): it turns 2FA off, revokes every
+  session of the user (revocation reason `mfa_reset`) and is audited. Nobody can reset their own 2FA
+  that way. The `mfa:reset` CLI covers the case of a locked-out last super admin.
+- Turning 2FA on revokes the user's other sessions (revocation reason `mfa_enabled`).
+- **Development:** seeded admins share a published development secret, and `pnpm cli mfa:code --email
+  …` prints the current code. Both are refused in production.
 
 ## Authorization (RBAC)
 

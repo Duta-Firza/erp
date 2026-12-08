@@ -52,12 +52,27 @@
       hourly for local 08:00, `leave.reconcile` hourly for local 03:00 or on demand,
       `leave.requests.recount`, and the opening-balance import jobs (LEV-08): `leave.imports.validate`,
       `leave.imports.commit` and `leave.imports.cleanup` daily at 03:30 WIB.
+  - Phase 4 adds:
+    - `platform.feedback.purge` (OPS-06) on `system`, daily at 04:00 WIB: feedback done for more than
+      12 months, with its screenshot;
+    - a 30-second worker heartbeat (OPS-04), a timer rather than a job: it writes
+      `erp:worker:heartbeat:<host>:<pid>` and checks SMTP every 5 minutes, for `GET /api/health/worker`
+      and the system status page;
+    - run records of every scheduled job in `erp:jobs:runs`, with a Sentry cron check-in when a DSN is
+      set. Every processor extends `MonitoredWorkerHost`, which records them.
   - The API produces jobs on `email`, `iam` and `people-imports`. Daily jobs are scheduled by the
     worker. The worker also uses Redis directly, for the invitation rate limit when an import sends
     invitations.
 - **Web Push** (PLT-04, [ADR 0013](../adr/0013-web-push-notifications.md)): the worker sends encrypted
   pushes to the browsers' push services, only to hosts in `WEB_PUSH_ALLOWED_HOSTS`. Push is off
   without VAPID keys, as in local development.
+- **Monitoring** (OPS-04, [ADR 0015](../adr/0015-sentry-error-tracking.md)): the API, the worker and
+  the browser report errors to Sentry (SaaS, EU region) when a DSN is set. A scrubber removes emails,
+  tokens, cookies, bodies and coordinates before anything leaves. The API reports 5xx only, and the
+  worker a job's final failed attempt. Group Super Admins see "Status sistem" (`/group/system`): the
+  database, Redis, storage, SMTP, the worker, the queues and the scheduled jobs. Logs go to stdout as
+  JSON, with slow requests (`SLOW_REQUEST_MS`) and slow queries (`SLOW_QUERY_MS`) flagged, never with
+  parameter values.
 - **Object storage** is S3-compatible (Garage locally, see
   [ADR 0008](../adr/0008-garage-object-storage.md)). The app uses the plain S3 API only, so it can move to
   Cloudflare R2 or GCS without code changes.

@@ -43,6 +43,23 @@ erp-web/src/
 - **Tenant context comes from the URL.** The `$company` route segment resolves the company code to an
   ID, and the fetch wrapper adds `X-Company-Id`. Switching company navigates to the new prefix and
   clears company-scoped query caches.
+- **Translations load per language** (OPS-07, `src/i18n/loaders.ts`):
+  - only `id`'s core namespaces are bundled, so initialisation is synchronous and the first render is
+    translated;
+  - when the stored language is English, the English core loads before the first render
+    (`i18nReady`). The account's language from `/me` applies after the session loads
+    (`applyUserLanguage`);
+  - `brand`, `dev`, `help` and `privacy` are lazy namespaces (`src/i18n/lazy-namespaces.ts`), loaded with
+    their pages, and loaded again in the new language when the language changes.
+- **Route search validation** stays free of component imports (OPS-07): route options are part of the
+  entry chunk, so a component imported there would load on every page.
+- **Error reporting** (OPS-04, `src/lib/monitoring.ts`): `reportError()` is cheap and always safe to call.
+  The Sentry SDK is loaded with a dynamic `import()` only when `GET /api/v1/client-config` returns a
+  DSN, and errors from before it loads wait in a small buffer. The route tree's default error component
+  is `RouteErrorPage`, which reports the error.
+- **CSP-safe code:** the app runs under `script-src 'self'` with no `unsafe-eval`. zod runs in jitless
+  mode (`src/lib/zod-config.ts`, imported first in `main.tsx`), and libraries that need `eval` are not
+  used.
 - **Never hand-write API types.** Regenerate the client after API changes (`pnpm gen:api`).
 - **Permissions in the UI are cosmetic.** Hide or disable things based on `/me`, but always rely on the
   API's answer.

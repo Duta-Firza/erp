@@ -58,10 +58,36 @@ secrets, on the same VPS at first and on separate VPSes later if needed.
 
   Without keys, push is off and the app hides it. Development runs without keys, and throwaway keys are
   never committed.
+- Two-step verification (OPS-05, [ADR 0016](../adr/0016-totp-2fa-and-qr-library.md)):
+  - `MFA_ENCRYPTION_KEY` (required in production, a secret): 32 random bytes in base64
+    (`openssl rand -base64 32`). It encrypts the TOTP secrets. Back it up **apart from the database**:
+    losing it turns off every 2FA, and a leaked database backup stays harmless without it;
+  - key rotation: set the new key, move the old one to `MFA_ENCRYPTION_KEY_PREVIOUS`, run
+    `node dist/cli/main.js mfa:rotate-key`, then remove the previous key;
+  - `MFA_ENFORCE_FOR_ADMINS` stays unset (default `true`; `false` is refused in production);
+  - the server clock must be synced (NTP), because TOTP codes depend on it;
+  - a locked-out admin is helped by another Group Super Admin ("Reset 2FA"), or by
+    `node dist/cli/main.js mfa:reset --email … --reason "…"` when no other super admin can.
+- Monitoring (OPS-04, [ADR 0015](../adr/0015-sentry-error-tracking.md)):
+  - `SENTRY_DSN` for the API and the worker, and `SENTRY_WEB_DSN` for the browser (handed out by
+    `GET /api/v1/client-config` at runtime, so one web build serves every environment). Without them,
+    Sentry is off;
+  - `APP_ENVIRONMENT` (defaults to `NODE_ENV`; staging sets `staging`) and `APP_RELEASE` (the git SHA,
+    set by the image build). `SENTRY_ENVIRONMENT` and `SENTRY_RELEASE` override them for Sentry only;
+  - `SENTRY_SAMPLE_RATE` (default 1), `SENTRY_TRACES_SAMPLE_RATE` and `SENTRY_WEB_TRACES_SAMPLE_RATE`
+    (default 0, tracing off);
+  - `GET /api/health/worker` answers `503` when the worker's heartbeat is older than 90 seconds. The
+    uptime monitor and the worker container's healthcheck use it.
+- `API_DOCS_ENABLED`: Swagger UI at `/api/docs` is off in production unless this is `true`.
+- Slow logs (OPS-07): `SLOW_REQUEST_MS` (default 1000) and `SLOW_QUERY_MS` (default 500) flag slow
+  requests and queries in the JSON logs, never with parameter values.
+- Logs go to stdout as JSON. At OPS-01 the containers use the journald log driver with 30 days of
+  retention, and PostgreSQL logs statements slower than 500 ms with `pg_stat_statements` on.
 - Optional tuning: `SESSION_IDLE_DAYS`, `SESSION_MAX_DAYS`, `LOGIN_*`.
 - **Always run the worker.** It sends every email and push and runs the scheduled jobs: session purge,
   password reset requests, token purge, invitation expiry, employment closing, file cleanup, the
-  attendance jobs, the notification purge, approval reminders, and leave accrual and reconciliation.
+  attendance jobs, the notification purge, approval reminders, leave accrual and reconciliation, and
+  the feedback purge. Its heartbeat feeds `GET /api/health/worker`.
 - On every deploy, after migrations: `node dist/cli/main.js storage:setup` (idempotent; applies the
   bucket CORS rule for `APP_ORIGIN`).
 - First install, after migrations:

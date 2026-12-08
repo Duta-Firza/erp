@@ -23,13 +23,13 @@ and the migrations in `erp-api`. When they diverge, update this file in the same
 
 Group-scoped tables:
 - `users`: email (unique, citext), password_hash, full_name, phone, avatar_file_id, locale, status, last_login_at, password_changed_at, active_employment_count (trigger-maintained, [ADR 0010](../adr/0010-module-boundaries-and-cross-tenant-counters.md)), show_phone_in_directory (PPL-05, default false), default_company_id (PPL-02; cleared on `GET /me` once the user can no longer open it). `status` is `active` or `disabled` (IAM-04)
-- `sessions`: user_id, token_hash, user_agent (parsed into a device label at read time, IAM-04), ip, last_seen_at, expires_at, revoked_at, revoked_reason
+- `sessions`: user_id, token_hash, user_agent (parsed into a device label at read time, IAM-04), ip, last_seen_at, expires_at, revoked_at, revoked_reason, mfa_verified_at and mfa_method (`totp`, `recovery_code` or `setup`, OPS-05)
 - `user_tokens`: user_id, purpose (`password_reset` or `activation`), token_hash (SHA-256, unique), expires_at, used_at, revoked_at, created_ip. Single use; tokens used, revoked or expired for 30 days are purged
 - `companies`: code (unique), legal_name, display_name, parent_company_id, logo_file_id, brand_color, default_timezone, address, tax_id (NPWP), status
 - `group_settings`: a single row with the group name, logo and defaults
 - `permissions` (code, module, scope, description, deprecated_at), `roles` (code, scope, is_system; system roles only in the MVP, so there is no company_id until custom roles arrive), `role_permissions`, `group_role_assignments` (user_id, role_id)
 - `audit_logs` (mixed, append-only): occurred_at, actor_type, actor_user_id, company_id nullable, entity_type, entity_id, action, changes jsonb, metadata jsonb, request_id, ip, user_agent
-- `files` (mixed, forced RLS: `tenant_isolation`, `shared_read`, `tenant_or_group_insert`, `shared_update`; no deletes): company_id nullable (null for the group logo and avatars), owner_user_id, purpose (`group_logo`, `company_logo`, `avatar`, `attachment`, `import`), storage_key, original_name, mime_type, size_bytes, created_by, deleted_at (soft delete), purged_at (object removed from storage)
+- `files` (mixed, forced RLS: `tenant_isolation`, `shared_read`, `self_read`, `group_read`, `tenant_or_group_insert`, `shared_update`; no deletes): company_id nullable (null for the group logo, avatars and feedback screenshots), owner_user_id, purpose (`group_logo`, `company_logo`, `avatar`, `attachment`, `import`, `request_attachment`, `feedback_attachment`), storage_key, original_name, mime_type, size_bytes, created_by, deleted_at (soft delete), purged_at (object removed from storage)
 
 Tenant-scoped tables:
 - `company_role_assignments`: user_id, role_id. Has a read-only self policy ([ADR 0009](../adr/0009-rls-session-contexts.md))
@@ -97,3 +97,20 @@ The agreed columns, constraints and grants are in the specs. This list is an ind
   - `attendance_event_voids`: append-only, one void per event, with the `attendance_events_active` view;
   - `leave_request_id` and `leave_portion` on `attendance_days`.
 
+## Phase 4 — rollout and hardening
+
+The agreed columns, constraints and grants are in [operations.md](../02-product/modules/operations.md#shared-data-model).
+- **Two-step verification** (OPS-05), group-scoped without RLS, like `users`:
+  - `user_mfa`: one row per user with TOTP set up or being set up; the secret encrypted with
+    AES-256-GCM, `enabled_at`, the last accepted time step (replay protection);
+  - `user_recovery_codes`: argon2id hashes, each used once.
+- **Feedback** (OPS-06): `feedback` is group-scoped, with no `company_id` and no RLS, guarded by the
+  API. It holds the reporter, `context_company_id` (the company open when it was sent, if any),
+  category (`bug`, `suggestion`, `question`), message (10 to 2,000 characters), the app context (route,
+  version, release, user agent), an optional screenshot (`files` purpose `feedback_attachment`), status
+  (`new`, `in_review`, `done`), `admin_note` and `resolved_at`. Deleted 12 months after it is done.
+- **`files` for feedback screenshots** (migration `0061`): `shared_read` is narrowed to the group logo
+  and avatars; `self_read` lets the uploader read their own company-less rows; `group_read` reads every
+  row in the group context (the feedback inbox and the purge).
+- **The migration history:** `erp_app` may read `drizzle.__drizzle_migrations`, so the system status
+  page shows the latest migration (`0059`). It cannot change it.

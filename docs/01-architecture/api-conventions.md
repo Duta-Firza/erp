@@ -26,7 +26,15 @@
   - `GET /api/health` is liveness and checks no dependencies.
   - `GET /api/health/ready` is readiness: it checks the database and Redis, and returns `503` with
     code `NOT_READY` and a `checks` member when a check fails.
-- Swagger UI is served at `/api/docs`, and the JSON document at `/api/docs/openapi.json`.
+  - `GET /api/health/worker` (OPS-04) answers `200 { status, lastHeartbeatSeconds }` when a worker
+    wrote its heartbeat to Redis in the last 90 seconds, and `503 WORKER_DOWN` otherwise. The uptime
+    monitor and the worker's healthcheck use it.
+
+  The probes are public, not logged, and `no-store`.
+- `GET /api/v1/client-config` (OPS-04) is public and cached for 5 minutes. It hands the browser its
+  runtime settings: `{ environment, sentry: { dsn, tracesSampleRate } | null }`.
+- Swagger UI is served at `/api/docs`, and the JSON document at `/api/docs/openapi.json`. Both are off
+  in production unless `API_DOCS_ENABLED=true` (OPS-05).
 - `pnpm openapi` in `erp-api` writes the committed `openapi.json`:
   - OpenAPI 3.0 with keys sorted;
   - operation IDs are the controller method names;

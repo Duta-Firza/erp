@@ -71,6 +71,19 @@ Constraints:
   - compare the CI numbers with a real phone and PageSpeed Insights on staging (OPS-01);
   - keep `dist/.vite/` and `*.map` from being served (OPS-05's Caddy snippet).
 
+## Results (2026-12-09)
+
+- **The mock-server adapter worked** (erp-web #56), so the Playwright fallback was not needed.
+- **The initial JavaScript budget** ratcheted from 360 to 291 KiB after the improvements (erp-web #57),
+  which took it from 327.9 to 264.4 KiB gzip.
+- **Accessibility and best practices block.** Performance, LCP, TBT and CLS still only warn:
+  - Home, Cuti and Persetujuan reach performance 70 to 74, with LCP around 5 to 6 seconds, because
+    their largest element waits for the page's data;
+  - `/login` (100) and Absensi (94) meet the target;
+  - which gate to keep is an open question for the owner, in OPS-07's open question 5.
+
+  The numbers are in [operations.md](../02-product/modules/operations.md#ops-07--performance).
+
 ## Alternatives considered
 
 | Option | Why not |

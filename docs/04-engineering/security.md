@@ -37,10 +37,24 @@
 - The password policy also refuses a password equal to the account's email.
 - CSRF: state-changing requests must carry an `Origin` equal to `APP_ORIGIN`, or
   `Sec-Fetch-Site: same-origin` when `Origin` is absent.
-- TOTP 2FA for admin roles arrives in Phase 4 (OPS-05).
+- **TOTP 2FA** (OPS-05, [ADR 0016](../adr/0016-totp-2fa-and-qr-library.md)) is required for group
+  roles, `company_admin` and `hr_admin`, and optional for everyone else. See
+  [identity-and-access.md](../01-architecture/identity-and-access.md#two-step-verification-ops-05).
+  - Secrets are encrypted with AES-256-GCM under `MFA_ENCRYPTION_KEY`, and the key is backed up apart
+    from the database: a database backup alone cannot reveal them, and losing the key means every
+    admin sets up 2FA again.
+  - Recovery codes are argon2id hashes, and a code works once.
+  - The second step has the login limits, and a lock sends an email the person cannot turn off.
+  - The redaction lists cover `recoveryCode(s)`, `otpauthUri`, `qrCodeSvg` and `secretEncrypted`.
+    The bare `code` key is not on them, because company, leave-type and error codes use it, and
+    request bodies are never logged anyway.
 
 ## Authorization
 - Permission guards run on every endpoint, and data scope is applied in services.
+- **The permission review** ([permission-review.md](permission-review.md)) runs every quarter and
+  whenever a role mapping changes. erp-api commits a generated role and route matrix
+  (`docs/permission-matrix.md`), and CI fails when it is stale, so every access change shows in the PR
+  diff.
 - Tenant isolation uses a guard plus PostgreSQL RLS ([multi-tenancy](../01-architecture/multi-tenancy.md)).
 - Group Super Admin access to company data is audited.
 
@@ -57,7 +71,21 @@
 - erp-web ships no inline scripts (the pre-paint theme script is the external `/theme-init.js`), so the
   CSP can use `script-src 'self'`. `VITE_*` variables are public and never hold secrets.
 - Caddy terminates TLS and sets HSTS, a CSP, `X-Content-Type-Options`, `Referrer-Policy` and a
-  `Permissions-Policy` that allows geolocation and camera only for the app's own origin.
+  `Permissions-Policy` that allows geolocation and camera only for the app's own origin. The policy is
+  committed as snippets in [infra/caddy/security.caddy](../../infra/caddy/security.caddy) (OPS-05), and
+  OPS-01 imports them.
+- **The CSP is tested before a server exists.** erp-web's `vite preview` and the e2e build send the
+  same policy, and the e2e suite fails on any CSP violation (erp-web #55).
+- **The API sets its own headers** on every `/api` response, problems included (OPS-05, erp-api #62):
+  - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and
+    `Cross-Origin-Resource-Policy: same-origin`;
+  - a CSP of `default-src 'none'; frame-ancestors 'none'; base-uri 'none'`, except on Swagger UI;
+  - `Cache-Control: no-store`, unless the handler chose its own (the probes, `client-config`,
+    downloads).
+
+  They are a second layer if Caddy is misconfigured.
+- **Swagger UI is off in production** unless `API_DOCS_ENABLED=true`. `openapi.json` stays in the
+  repository either way.
 
 ## Files
 - Uploads go directly to object storage through presigned URLs, with type and size limits. Buckets are
@@ -139,4 +167,18 @@
 - CI fails on high or critical advisories in production dependencies
   (`pnpm audit --prod --audit-level high`).
 - Dependabot opens weekly grouped npm minor and patch PRs, plus monthly GitHub Actions PRs (FND-09).
+  The superproject's Dependabot watches the Docker images of `infra/` monthly, ignoring PostgreSQL and
+  Redis majors (OPS-05). Dependabot alerts and security updates must be turned on in each repository's
+  settings (an owner action).
+- **Monthly maintenance** (the first working day of the month, recorded in the devlog as "Monthly
+  maintenance YYYY-MM"):
+  1. merge or close every open Dependabot PR in the three repositories;
+  2. run `pnpm audit` at every severity, dev dependencies included, and triage the moderate ones;
+  3. run `pnpm outdated` and check the held majors (NestJS 12 waits for `nestjs-zod`, TypeScript 7 in
+     erp-api waits for `@swc-node/register`, `@fastify/static` 10 is held by NestJS 11);
+  4. check the exactly pinned libraries of the ADRs: `web-push`, `read-excel-file`, `write-excel-file`,
+     `csv-parse`, `nodemailer`, `qrcode-generator` and the Sentry SDKs;
+  5. check the Node.js 24 patch level, and once a server exists, the base images (Caddy, PostgreSQL,
+     Redis, Garage);
+  6. review Sentry's unresolved issues and the cron monitors (OPS-04).
 - Backups are encrypted at rest at the off-site destination (OPS-03).

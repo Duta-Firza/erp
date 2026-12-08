@@ -173,6 +173,8 @@ The existing state components carry BILO, so there is one API per job:
 | Login | `welcome`. `xl` beside the form from 1024 px, `sm` above the title below that | "Halo! Selamat datang kembali." The form stays above the fold on phones |
 | Forgot password | `notification` | — |
 | Reset password | `security` | — |
+| Sign-in step 2 (two-step verification) | `security` | OPS-05 |
+| Forced 2FA setup (`/two-factor-setup`) | `security` as the hero | OPS-05. Security copy stays precise |
 | Activate account | `welcome`, then `happy` | — |
 | Invalid or expired links | `error` | — |
 | Initial app loading | `loading`, full screen | Shown only after about 400 ms, so there is no flash |
@@ -189,6 +191,11 @@ The existing state components carry BILO, so there is one API per job:
 | Notification centre (`/notifications`) | `notification` when there is nothing yet, `happy` when nothing is unread, `md` | The bell panel keeps the icon |
 | Not an employee (attendance, leave, the correction form) | `thinking`, `sm` | With a hint to contact HR |
 | Company unavailable | `search` when not found, `security` when there is no access | — |
+| Bantuan articles (`/help/$articleId`, HelpSheet) | The article's pose at `sm`; at most one pose per step at `xs`; `tip` at `xs` beside tips | OPS-06. Poses come from the article data, and a content test keeps them in the registry |
+| Bantuan home (`/help`) | `tip`, `xs`, beside the tip line; `search` when a search finds nothing | OPS-06 |
+| "Masukan saya" with no items, the group feedback inbox with no items | `empty` | OPS-06 |
+| A feedback item that is not found | `search`, `sm` | OPS-06 |
+| A page that fails to load or render | `error` (RouteErrorPage, through ErrorState) | OPS-04 |
 
 **BILO does not appear in:**
 - form validation, which stays inline text;
@@ -196,7 +203,8 @@ The existing state components carry BILO, so there is one API per job:
 - list loading, which stays skeletons;
 - toasts, which stay text with an icon;
 - tables, cards and panels with little room, where the icon form is used;
-- urgent or important notifications, where the information comes first.
+- urgent or important notifications, where the information comes first;
+- "Status sistem" (`/group/system`), an operations page where the status badges carry the meaning.
 
 ## Accessibility and motion
 

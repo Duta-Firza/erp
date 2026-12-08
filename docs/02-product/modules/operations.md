@@ -649,6 +649,73 @@ const systemStatus = z.object({
   - a build without a DSN requests no Sentry chunk (network log);
   - responsive and axe checks at 360, 768 and 1280 px.
 
+### Implementation notes (2026-12-09)
+- **API:** built in erp-api #60 (status, worker probe, client config, heartbeat and run records;
+  migration `0059_monitoring_status`), #63 (the Sentry SDK, the scrubber, 5xx and job capture, cron
+  check-ins, log fields, the log hygiene test), #64 and #65.
+  - **Contract:**
+    - `GET /api/health/worker` answers `200 { status, lastHeartbeatSeconds }`, or `503 WORKER_DOWN`;
+    - `GET /api/v1/client-config` answers `{ environment, sentry: { dsn, tracesSampleRate } | null }`
+      with `Cache-Control: public, max-age=300`;
+    - `GET /api/v1/group/system-status` (`platform.system_status.read`) answers the `SystemStatus` shape
+      above. It is always `200`, each check has 2 seconds, and the answer is cached for 10 seconds
+      in `erp:status:cache`.
+  - **The heartbeat** is a 30-second timer in the worker, not a job. It writes
+    `erp:worker:heartbeat:<host>:<pid>` (TTL 10 minutes) and runs the SMTP check every 5 minutes. SMTP
+    shows `down` when no heartbeat carries a check.
+  - **Every processor** extends `MonitoredWorkerHost`, which records runs in `erp:jobs:runs` and sends
+    the cron check-ins when a DSN is set.
+  - **Two log leaks fixed on the way:** the "email failed for good" line logged the recipient's
+    address, and Drizzle put a failed query's parameter values in its error message (#64). Neither
+    reaches the logs or Sentry now.
+  - **Deviations:**
+    - Sentry 11 has no `sendDefaultPii`. `dataCollection` turns off everything personal, the Console,
+      ProcessSession, LocalVariables and web-framework error integrations are dropped, and
+      `traceLifecycle: 'static'` keeps transactions scrubbable;
+    - **overdue** is `min(2 × interval, interval + 2 h)`, which gives exactly the 2 hours, 30 minutes and
+      26 hours above (twice a day's interval would be 48 hours);
+    - BullMQ 6 made `job.opts.repeat` internal, so a monitor's schedule is read with `getJobScheduler`
+      and cached for an hour;
+    - `client-config` carries no release: the web knows its own;
+    - a queue's `waiting` count includes prioritized jobs;
+    - `erp_app` may read the migration history (`0059`), which the `database-roles` test now states.
+  - **Tests:** a real listening server with an in-memory Sentry transport, real-worker heartbeat, run
+    record and check-in tests, the status endpoint against every local service (also with Garage
+    stopped), and the log hygiene test.
+- **Web:** built in erp-web #63.
+  - **Sentry in the browser** (`src/lib/monitoring.ts`, `monitoring-sentry.ts`, `monitoring-scrub.ts`):
+    - `@sentry/react` 11.17.0 is loaded with a dynamic `import()` only when `client-config` returns a
+      DSN. Its chunk is not precached, so a build without a DSN never downloads it;
+    - errors that happen before it loads wait in a buffer of 20;
+    - `defaultIntegrations: false`, the user is set by UUID only, and session replay, feedback,
+      profiling, tracing and screenshots are off;
+    - the scrubber matches erp-api's: the same patterns and tag allowlist, route IDs instead of URLs,
+      paths without query strings, and console and DOM breadcrumbs dropped;
+    - captured: React root errors, route error pages (the new default `RouteErrorPage`), and service
+      worker errors posted to an open window as `erp:sw-error`;
+    - the release is `erp-web@<git SHA>` (`__APP_RELEASE__`, from `APP_RELEASE` at build time), and the
+      build writes hidden source maps.
+  - **"Status sistem"** at `/group/system` (`platform.system_status.read`):
+    - read-only;
+    - cards on phones. From 1024 px, two columns with the queues table, then the scheduled jobs
+      table at full width (erp-web #65: in a half column every job wrapped over several lines);
+    - a sheet lists a queue's recent failures;
+    - refresh every 30 seconds;
+    - the no-access state for everyone else.
+  - **Deviations:**
+    - browser tracing is not wired, because its rate defaults to 0;
+    - "a 5xx the API reported itself" means a response with a problem document. A 5xx without one
+      (`UNEXPECTED_RESPONSE`) is reported, because it points at the proxy or the host.
+- **Deferred to OPS-01:**
+  - the two Sentry projects (EU region), their DSNs, and the server-side scrubbing settings;
+  - the Sentry ingest origin in the CSP `connect-src`: erp-api's `security-headers.ts` and the Caddy
+    snippet's `{$SENTRY_INGEST_ORIGIN}`;
+  - uploading the web source maps;
+  - uptime checks and alert routing, with a test alert to each contact;
+  - the journald log driver with 30 days of retention, and the PostgreSQL logging settings with
+    `pg_stat_statements`;
+  - confirming the first check-in of every monitor, and that a stopped worker raises a missed check-in.
+
 ### Open questions
 Resolved on 2026-12-08: the owner asked to build Phase 4 with every proposed default below, and will
 review the result afterwards. The questions stay listed as the record of those decisions.
@@ -1370,6 +1437,87 @@ const mfaResetRequest = z.object({ reason: z.string().trim().min(5).max(500) });
   new admin is forced through the setup, and an HR Admin's existing session is restricted after the
   role is granted.
 
+### Implementation notes (2026-12-08)
+- **API:** built in erp-api #59, #61 and #62 (migration `0058_user_mfa`).
+  - **Data:** `user_mfa` and `user_recovery_codes` are group-scoped tables without RLS, like `users`.
+    `sessions` gains `mfa_verified_at` and `mfa_method` (`totp`, `recovery_code` or `setup`), and the
+    revocation reasons gain `mfa_enabled` and `mfa_reset`.
+  - **Contract:** the login union, `POST /auth/mfa/verify`, `/me/mfa` and its setup, confirm, recovery
+    codes and disable routes, and `POST /group/users/{id}/mfa/reset`. `/me` gains `mfa { enabled,
+    required, setupRequired }`. The group user list gains `mfa` (`enabled`, `required_missing`, `off`)
+    with a `?mfa=` filter. The detail gains `viewerIsLastSuperAdmin`, which drives the "only Super
+    Admin" warning.
+  - **Redis keys:** `erp:mfa:challenge:<sha256>`, and `erp:mfa:user:<id>:failures`, `…:lock` and
+    `…:setups` (more than 10 setups an hour answers `429 RATE_LIMITED`).
+  - **No new job.** `iam.sessions.purge` also deletes setups pending for more than a day, audited as
+    `user_mfa` · `purge`.
+  - **CLI:** `mfa:code` (development only, any account with 2FA), `mfa:reset` (needs Redis, to queue
+    the email), `mfa:rotate-key` and `privacy:export` (format `bilo-privacy-export/1`, which also
+    includes roles and attendance consents).
+  - **The permission matrix** is `docs/permission-matrix.md` in erp-api, generated by
+    `pnpm permission-matrix` and checked in CI. It also has Company and 2FA-setup columns. The review is
+    in [permission-review.md](../../04-engineering/permission-review.md).
+  - **API headers** and `API_DOCS_ENABLED` are described in
+    [security.md](../../04-engineering/security.md#input-output-and-transport).
+  - **Deviations:**
+    - `setupRequired` is `enforced && required && !enabled`, whatever the session. That is stricter: it
+      also covers someone who turned 2FA off before being given an admin role;
+    - the 5th wrong setup code answers `409 MFA_SETUP_NOT_STARTED` and drops the pending setup;
+    - turning 2FA off is refused only when a role requires it **and** enforcement is on;
+    - the test environment has enforcement off by default, and the 2FA tests turn it on;
+    - the bare `code` key is not on the log redaction lists, because company, leave-type and error
+      codes use it. Request bodies are never logged, and `recoveryCode(s)`, `otpauthUri`, `qrCodeSvg`
+      and `secretEncrypted` are redacted;
+    - seeded admins get no recovery codes, so their `methods` is `['totp']`.
+  - **Tests:** about 100 new cases (1,565 in the full run), including RFC 6238 vectors, replay, the
+    secret box, every non-allowlisted route answering `MFA_SETUP_REQUIRED`, and the permission review.
+- **Web:** built in erp-web #55 (the CSP mirror), #58 (`/privacy`), #60 (the sign-in step) and #61 (setup,
+  security page, enforcement and the group reset).
+  - **Sign-in:** step 2 "Verifikasi dua langkah" with BILO `security`, `OtpInput` (one field, so paste
+    and one-time-code autofill work) and "Pakai kode pemulihan". It shows `attemptsLeft`, and the lock
+    time from `Retry-After`. Signing in with a recovery code when 3 or fewer remain shows a toast with
+    "Buat ulang kode pemulihan".
+  - **Enforcement:** `MfaSetupRedirect` sends a session with `mfa.setupRequired`, or any
+    `403 MFA_SETUP_REQUIRED`, to `/two-factor-setup` after a fresh `/me` read.
+  - **Setup** (forced at `/two-factor-setup`, in a wider `PublicPage`; voluntary at
+    `/account/security/setup`): an intro, then the QR code (`QrCodeImage`, the API's SVG) with the manual
+    key and "Buka di aplikasi autentikator" below 768 px, the code, then `RecoveryCodeList` (copy and
+    `.txt` download built in the browser) and "Saya sudah menyimpannya". The setup's 15 minutes start
+    after step 1. When `reauthRequired`, the password field is in step 1.
+  - **"Keamanan"** (`/account/security`) shows the status, turns 2FA on or off when allowed, and
+    regenerates codes. `PasswordConfirmSheet` asks for the password when the sign-in is older than
+    10 minutes.
+  - **Group users:** a 2FA badge and filter on the list, and "Reset 2FA" with a reason on the detail
+    (`iam.user_mfa.reset`, another user with 2FA on). The last-Super-Admin warning shows on the admin's
+    own detail page.
+  - **Notifications:** `account.security` has a shield icon. Its email switch ("Keamanan akun") is on
+    and disabled, with "Selalu dikirim demi keamanan akunmu".
+  - **`/privacy`:** the long-form public page, content version 2026-12 in
+    `src/modules/privacy/privacy-notice.ts` with the lazy `privacy` namespace. It is linked from the
+    footer of every public page, a "Privasi" section in Akun saya, and the location consent notice (in
+    a new tab, so a clock-in in progress is kept). The contact is the company's HR until the `privasi@`
+    mailbox exists.
+  - **The CSP mirror:** `src/app/security-headers.ts` builds the policy, and a unit test keeps it equal
+    to `infra/caddy/security.caddy`. `vite preview` and the e2e build send it without HSTS,
+    `upgrade-insecure-requests`, `report-uri` and the Sentry origin, because the preview is plain HTTP.
+    A shared Playwright fixture fails any test on a `securitypolicyviolation`.
+  - **zod runs in jitless mode** (`src/lib/zod-config.ts`, imported first): its `new Function` probe was
+    the only violation the suite found.
+  - **E2E mock:** admin personas have 2FA on and already verified. An account gets the second step only
+    when a spec adds it to `api.mfaLogins`, and a `/me` with `mfa.setupRequired` answers
+    `403 MFA_SETUP_REQUIRED` outside the setup allowlist. `E2E_PORT` serves the suite on another port.
+  - **Tests:** 625 unit tests, and the new e2e specs `security-headers`, `privacy`, `two-factor-login`
+    and `two-factor-setup`. The four new routes are in `e2e/routes.ts`.
+  - **A later fix** (erp-web #57): `/two-factor-setup` did not apply the user's language (`users.locale`),
+    so English users saw the setup in Indonesian. OPS-07's English e2e spec found it.
+- **Deferred to OPS-01:**
+  - generate `MFA_ENCRYPTION_KEY`, keep it with the secrets, and back it up apart from the database;
+  - NTP time sync on the server;
+  - every admin sets up 2FA on staging;
+  - Caddy imports the security snippets, with a week of `Content-Security-Policy-Report-Only` on staging;
+  - `API_DOCS_ENABLED` only where the docs are wanted;
+  - a full-stack check with a real authenticator app.
+
 ### Open questions
 Resolved on 2026-12-08: the owner asked to build Phase 4 with every proposed default below, and will
 review the result afterwards. The questions stay listed as the record of those decisions.
@@ -1861,6 +2009,80 @@ const updateFeedback = z.object({
   - "Masukan saya";
   - responsive and axe checks at 360, 768 and 1280 px.
 
+### Implementation notes (2026-12-09)
+- **API:** built in erp-api #66 (migrations `0060_platform_feedback` and the hand-written
+  `0061_platform_feedback_rls`). The reserved codes `HELP` and `PRIVACY` came in #58.
+  - **Contract:**
+    - `POST /feedback` (session only): `{ category, message, attachmentFileId?, context }` → `201 { id }`;
+    - `GET /me/feedback`: `{ id, category, status, excerpt, createdAt, resolvedAt }`, with a cursor.
+      `excerpt` is the first line, at most 140 characters;
+    - `GET /group/feedback`, `…/summary` (`{ new, inReview }`) and `…/{id}` need
+      `platform.feedback.read`; `PATCH /group/feedback/{id}` (`{ status?, adminNote? }`) needs
+      `platform.feedback.manage`.
+  - **Screenshots:** `POST /files/uploads` accepts `feedback_attachment` (PNG, JPEG or WebP, 5 MB) without a
+    `companyId`. The object key is `group/feedback_attachment/<id>`. `GET /files/{id}/url` answers `404` for
+    the purpose, and the detail carries the screenshot URL.
+  - **Errors:** `FEEDBACK_ATTACHMENT_INVALID` (`422`, field `attachmentFileId`), `RATE_LIMITED` (`429`
+    with `Retry-After`), and `SERVICE_UNAVAILABLE` (`503`), because the counters fail closed without
+    Redis.
+  - **Notifications:** the new category `feedback`. `feedback.received` goes to every active Group
+    Super Admin except the reporter (in-app and email). `feedback.resolved` goes to the reporter the
+    first time an item is done (in-app). Neither carries the message.
+  - **The purge** `platform.feedback.purge` runs daily at 04:00 WIB on `system`, and writes its audit
+    entry even when it deleted nothing.
+  - **Deviations:**
+    - the RLS guard's `self_read` rule accepts `owner_user_id`, because `files` has no `user_id`;
+    - `feedback.user_agent` is an empty string when the header is missing.
+  - **Tests:** 13 integration tests, including the files RLS isolation cases.
+- **Web:** built in erp-web #62 (Bantuan) and #64 (feedback).
+  - **Bantuan** (`/help`, `/help/$articleId`):
+    - outside `_app` and outside any company. The signed-in shell is now shared as `SignedInShell`;
+    - offline, the route guard skips the session check, so the precached guides open even after a
+      reload. "Untuk kamu" then falls back to everyone's topics, and no personal data is shown;
+    - the 33 articles in 8 topics are typed data (`src/modules/help/content/`), with the lazy `help`
+      namespace in `id` and `en`;
+    - "Untuk kamu" filters by the roles in `/me`;
+    - search is in-house (`help-search.ts`): an index per language, every query word must
+      prefix-match, with weights 8 for the title, 4 for keywords, 2 for the summary and 1 for the body,
+      and at most 20 results;
+    - BILO appears in articles (at most one pose per step), on tips (`tip`), and on an empty search.
+  - **Page help:** `PageHeader help="<article>"` shows a "?" (`HelpButton`) that opens `HelpSheet` over
+    the page, so a form in progress keeps its state. It is a bottom sheet (90dvh) on phones, a dialog on
+    tablets, and a side panel of at most 480 px from 1024 px. The map from pages to articles is
+    `content/page-help.ts`. `UiHintChip` is a look-alike of the control a step names.
+  - **Install guide:** PLT-04's install sheet renders the `install-app` article's iPhone steps.
+    "Pasang sekarang" uses `beforeinstallprompt` where the browser offers it.
+  - **Entries:** the user menu, the More pages, and the sidebar's Akun group.
+  - **"Kirim masukan":**
+    - `FeedbackProvider` in the root layout opens a lazy `FeedbackSheet` from Bantuan, the user menu
+      and every `ErrorState` ("Laporkan masalah", for signed-in users, carrying the request ID);
+    - the form has the category, the message with a counter (10 to 2,000 characters), an optional
+      screenshot (`feedback_attachment`), and "Info yang ikut terkirim", which lists the context. It
+      is disabled offline;
+    - the context (`buildFeedbackContext`) is the path without query or fragment, the app version and
+      release, the viewport, the display mode, the language, the timezone, the online flag, the active
+      company when the user can open it, and from an error state the request and error event IDs;
+    - `RATE_LIMITED` shows "Coba lagi dalam N menit" from `Retry-After`.
+  - **"Masukan saya"** (`/help/feedback`) lists the user's items with their status.
+  - **The group inbox** (`/group/feedback`, `platform.feedback.read`): filters in the URL for status
+    (open by default), category, company and dates, the counts, and a badge on the group nav from the
+    summary. The detail (`/group/feedback/$feedbackId`)
+    shows the message, screenshot and context, with the status and the internal note for
+    `platform.feedback.manage`.
+  - **Deviations:**
+    - desktop opens an item on its own page, not in a side panel;
+    - the inbox and form strings live in the `help` namespace;
+    - the Today card's location help has no "?" of its own;
+    - `UiHint.icon` is a lucide component rather than an icon name, so only the icons in use are
+      bundled;
+    - the `two-factor` article has no UI hints yet; they can be added now that the security page
+      exists.
+  - **Tests:** unit tests for audiences, search, content integrity (topics, UI hint keys, poses, links,
+    audiences, the iPhone install steps) and the feedback context; the e2e specs `help` and `feedback`,
+    plus offline Bantuan in `pwa.spec`. The new pages and their empty and not-found states are in
+    `e2e/routes.ts`.
+- **Before rollout:** HR reviews the employee and HR articles (open question 2).
+
 ### Open questions
 Resolved on 2026-12-08: the owner asked to build Phase 4 with every proposed default below, and will
 review the result afterwards. The questions stay listed as the record of those decisions.
@@ -2078,6 +2300,64 @@ review the result afterwards. The questions stay listed as the record of those d
 - **E2E:** after the i18n change, switching to English still translates every page; the existing suite
   guards the rest.
 
+### Implementation notes (2026-12-09)
+- **API:** built in erp-api #67.
+  - `SLOW_REQUEST_MS` (default 1000) and `SLOW_QUERY_MS` (default 500) flag slow requests and queries in
+    the JSON logs, without query strings or parameter values.
+  - **The query-plan test** seeds 500 employees with 90 days of attendance. No hot query may scan a
+    table of 10,000 rows or more sequentially, and every statement must finish under 100 ms. It takes
+    about 15 seconds in CI.
+- **Web:** built in erp-web #56 (the bundle check and the Lighthouse job) and #57 (the improvements).
+  - **The bundle check** runs in the `Checks` job and writes a job summary.
+  - **The Lighthouse job** (`lighthouserc.json`) runs as described above. The mock-server adapter
+    worked, so the fallback was not needed.
+    - `e2e/lighthouse/mock-server.ts` starts `vite preview` itself.
+    - `/login` runs signed out. The other pages run as the fixture persona Andi Wijaya, chosen from the
+      `Referer`.
+    - Reports go to the `lighthouse-reports` artifact (14 days), and the scores to the job summary.
+  - **Improvements** (in the order above):
+    1. **i18n:** only `id`'s core namespaces are in the bundle. English loads before the first render
+       for English users, and `brand`, `dev`, `help` and `privacy` load with their pages. W-A's lazy
+       loader for `privacy` was unified with it.
+    2. **Route search validation** no longer imports components (`holiday-search.ts`, `lib/day.ts`). Route
+       files must keep it that way.
+    3. **The `ui` vendor group** no longer holds lucide, or the tabs, switch, popover and label
+       primitives.
+    4. **Heavy modules** stay lazy, now including Sentry.
+    5. **The Inter Latin font is preloaded.** It removed the layout shift of the font swap.
+    6. **Caddy caching** waits for OPS-01.
+    7. **The login path** needed nothing: `/login` scores 100.
+
+    Also:
+    - Home prefetches its data and the approvals count;
+    - the push prompt on Home moved below the cards, because it shifted them when it appeared.
+  - **Bundle:** the initial JavaScript went from 327.9 to 264.4 KiB gzip, and its budget ratcheted from
+    360 to **291 KiB**. After the 2FA, Bantuan, feedback and Sentry work it is 282.7 KiB, which leaves
+    8.3 KiB of headroom. The other budgets are unchanged.
+  - **Lighthouse** (mobile, median of 3, the CI run of erp-web #63):
+
+    | URL | Perf | A11y | BP | LCP | TBT | CLS |
+    |---|---:|---:|---:|---:|---:|---:|
+    | `/login` | 100 | 100 | 96 | 0.96 s | 0.09 s | 0.000 |
+    | `/df` | 72 | 100 | 100 | 5.31 s | 0.35 s | 0.062 |
+    | `/df/attendance` | 94 | 98 | 100 | 0.97 s | 0.27 s | 0.070 |
+    | `/df/leave` | 70 | 100 | 100 | 5.92 s | 0.31 s | 0.083 |
+    | `/df/approvals` | 74 | 100 | 100 | 5.15 s | 0.26 s | 0.093 |
+
+    - **The baseline** (erp-web #56, before the improvements): `/df` performance 55 with CLS 0.345, and
+      `/df/approvals` CLS 0.188.
+    - **Noise:** TBT swings between 0.24 and 0.73 s from run to run on the shared runners. CLS is under
+      0.1 in the run above but varies.
+    - **Why LCP stays near 5 seconds** on Home, Cuti and Persetujuan: the largest element renders only
+      after the page's data arrives. That data waits for the JavaScript, the session and the company.
+      Lighthouse's simulated LCP then roughly equals its time to interactive.
+  - **Deviation: the performance targets do not block yet.** Accessibility and best practices fail the
+    job when they miss. Performance, LCP, TBT and CLS only warn, because three pages miss them after
+    the improvements, and lowering a target needs the owner's agreement (open question 1). See open
+    question 5.
+  - **Tests:** the bundle script's unit tests on a fixture manifest, and the new e2e spec `english`, which
+    fails on any raw i18n key in English. It found the language bug on `/two-factor-setup` (OPS-05).
+
 ### Open questions
 Resolved on 2026-12-08: the owner asked to build Phase 4 with every proposed default below, and will
 review the result afterwards. The questions stay listed as the record of those decisions.
@@ -2091,3 +2371,12 @@ review the result afterwards. The questions stay listed as the record of those d
    for information, because lazy chunks do not slow the first load.
 4. Is 1 second the right slow-request threshold? Proposed: yes, with 500 ms for queries. Exports and
    imports run in jobs, so a 1-second request is worth a look.
+5. **Open (2026-12-09), for the owner.** Home, Cuti and Persetujuan reach performance 70 to 74, with
+   LCP around 5 to 6 seconds, after improvements 1 to 5. What should block merges? Proposed:
+   - keep accessibility and best practices blocking;
+   - turn performance into a regression gate at today's level: `/login` and `/df/attendance` ≥ 90,
+     the other three ≥ 65, CLS ≤ 0.1 everywhere, with LCP and TBT warning only;
+   - keep 90 as the goal, and plan a follow-up to bring the data pages' LCP down: start the page's
+     data requests in parallel with its code, and render a stable largest element before the data
+     arrives;
+   - compare with a real phone on staging (OPS-01) before tightening again.

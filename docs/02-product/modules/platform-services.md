@@ -779,6 +779,14 @@ InstallGuideSheet.
     Headless Chromium never grants the notification permission, so the notification itself is covered
     by unit tests.
 
+### Later changes (OPS-05, 2026-12-08)
+- **`account.security`** (category `account`; in-app and email, never push). It tells the person about
+  `mfa_enabled`, `mfa_disabled`, `mfa_reset`, `recovery_codes_regenerated`, `recovery_code_used` (with
+  `remaining`) and `mfa_locked`. Built in erp-api #59.
+- **`emailLocked`:** a type can force its email on. The settings answer carries `locked` for each
+  channel, and turning a locked email off answers `422 NOTIFICATION_EMAIL_LOCKED`. `account.security` is
+  the first locked type, because a stranger with the password must not be able to silence it.
+
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed
 as the record of those decisions.

@@ -5,6 +5,11 @@ Data Pribadi). It is a **draft for counsel**: the company's legal or HR adviser 
 rollout (OPS-05, [operations.md](../02-product/modules/operations.md#ops-05--security-hardening)). The
 public summary for employees is the in-app page "Kebijakan privasi" (`/privacy`).
 
+**The in-app page** is content version 2026-12 (dated 2026-12-08). Its text lives in erp-web's
+`src/modules/privacy/privacy-notice.ts` and `src/i18n/locales/*/privacy.json` (`id` and `en`). It names
+each company's HR as the contact until a `privasi@` mailbox exists on the production domain (OPS-01).
+Counsel reviews it together with this document; a change of substance gets a new version and date.
+
 ## For counsel to confirm
 
 - who the data controller is: each company for its employees, with Duta Firza Group operating the
@@ -26,7 +31,7 @@ The draft, to be completed with HR and counsel.
   | Notifications and push | Texts, links; push endpoint and keys | Informing people | Contract; the browser permission for push | Notifications: 180 days. Push: until the session ends | The person |
   | Audit log | Actor, action, changes, IP, user agent | Accountability and security | Legal obligation and legitimate interest | Indefinitely (decision of 2026-12-02, to be reviewed with counsel) | Company Admins (their company), Group Super Admins |
   | Files | Logos, photos, request attachments, import files, feedback screenshots | Per feature | Per feature | Imports: 30 days. Deleted files: purged after 30 days | Per feature |
-  | Feedback | Message, screenshot, device and app details | Improving the product | Legitimate interest | 12 months after it is done | The reporter, Group Super Admins |
+  | Feedback | Message, screenshot, device and app details (the page path without its query, the app version, viewport, language, timezone, the active company, and from an error state the request ID). The form lists them under "Info yang ikut terkirim" | Improving the product | Legitimate interest | 12 months after it is done | The reporter, Group Super Admins |
   | Operational logs | IP, path, user ID, request ID | Operations and security | Legitimate interest | 30 days | The operator |
   | Error events | Stack traces, route, release, browser and system, user UUID | Fixing errors | Legitimate interest | The shortest Sentry retention (30 days on the free plan) | The operator |
   | Backups | All of the above | Recovery | Legitimate interest | Up to 6 months (OPS-03) | The operator |
@@ -35,7 +40,7 @@ The draft, to be completed with HR and counsel.
 
   | Recipient | Receives | Where | Safeguard |
   |---|---|---|---|
-  | Sentry (Functional Software, Inc.) | Scrubbed error events with a user UUID; cron check-ins | EU data region (proposed) | DPA, scrubbing in the app and on the server |
+  | Sentry (Functional Software, Inc.) | Scrubbed error events with a user UUID; cron check-ins. The browser downloads the SDK only when a DSN is configured | EU data region (proposed) | DPA, scrubbing in the app and on the server |
   | Geoapify | Coordinates rounded to about 11 m, without identity, outside work locations | Germany | [ADR 0012](../adr/0012-reverse-geocoding-provider.md) |
   | SMTP provider (chosen at OPS-01) | Recipient name and email; notification and account emails without reasons, leave types or balances | To be decided | DPA |
   | Web Push services (Google, Mozilla, Apple, Microsoft) | The endpoint, an encrypted payload, its time and size | Global | RFC 8291 encryption, [ADR 0013](../adr/0013-web-push-notifications.md) |
@@ -91,10 +96,14 @@ The draft, to be completed with HR and counsel.
     one person's employment summary to a role that can already open every company, and auditing them
     would add noise without a new safeguard.
 - **`privacy:export`** (CLI, server access only):
-  - **What it writes:** a JSON file with the person's profile, employments per company, attendance
-    events and days, leave requests and ledger, the approval actions they took, their notifications,
-    their active sessions (device and IP), and the audit entries where they are the actor or the
-    entity;
+  - **What it writes:** a JSON file in the format `bilo-privacy-export/1`, with the person's profile,
+    their 2FA state (never the secret or the codes), active sessions (device and IP), notifications,
+    and per company their roles, employments and positions, attendance consents, events and days,
+    leave requests and ledger, and the approval actions they took. It ends with the audit entries
+    where they are the actor or the entity;
+  - **Usage:** `node dist/cli/main.js privacy:export --email <email> --out <file>`. The file is created
+    with mode `0600` and never overwrites an existing one. Hand it over through a secure channel and
+    delete the server copy afterwards;
   - **How it reads:** each company in its own tenant context, after finding the companies through the
     self context;
   - **Audit:** `user` · `privacy_export` with `actor_type = cli`;

@@ -129,6 +129,31 @@ Sign in, forgot password, reset password and activation share `PublicPage`, with
   - tablets: a list/detail split (`?instance=`);
   - desktop: a table with a checkbox column for bulk approval, and the detail in a side panel.
 
+### Phase 4 navigation
+
+- **Two-step verification** (OPS-05):
+  - the sign-in step 2 replaces the form inside the same `PublicPage`;
+  - the forced setup `/two-factor-setup` is shell-less, in a `wide` `PublicPage` (a card of at most
+    560 px from 768 px), with BILO `security` as its hero;
+  - "Keamanan" (`/account/security`, with `/account/security/setup`) is an AccountLayout section. Its
+    password prompts are bottom sheets on phones and dialogs from 768 px.
+- **"Kebijakan privasi"** (`/privacy`, OPS-05) is public, outside `_app`: a long-form variant of the
+  public frame with a readable text column, the same signed in or out.
+- **"Bantuan"** (OPS-06): `/help`, `/help/$articleId` and "Masukan saya" (`/help/feedback`) sit outside
+  `_app` and outside any company, in the shared `SignedInShell`, so they open offline from the
+  precache. Entries: the user menu, the More page and the sidebar's Akun group.
+  - **The "?" in PageHeader** opens the page's guide over the page, so a form in progress keeps its
+    state: a bottom sheet (90dvh) on phones, a dialog on tablets, a side panel of at most 480 px from
+    1024 px.
+  - **"Kirim masukan"** is a bottom sheet on phones and a dialog from 768 px, opened from Bantuan, the
+    user menu and "Laporkan masalah" on error states.
+- **Group pages** (Group Super Admin):
+  - "Masukan" (`/group/feedback`): cards below 1024 px and a table from 1024 px, with the filters in
+    FilterSheet. An item opens on its own page (`/group/feedback/$feedbackId`) at every width;
+  - "Status sistem" (`/group/system`): cards on phones and tablets. From 1024 px, two columns (services,
+    worker and versions on the left, the queues table on the right), then the scheduled jobs table at
+    full width. A queue's failures open in a sheet.
+
 ## Mobile navigation (bottom tab bar)
 
 At most five tabs, role-aware:
