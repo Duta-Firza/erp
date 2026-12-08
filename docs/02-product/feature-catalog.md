@@ -14,7 +14,7 @@ features at the end of their prefix, and mark retired ones `deferred` in `PROGRE
 | ATT | Attendance | `modules/attendance.md` |
 | APR | Approvals engine | `modules/approvals.md` |
 | LEV | Leave | `modules/leave.md` |
-| OPS | Operations, deployment, hardening | — (engineering docs) |
+| OPS | Operations, deployment, hardening | `modules/operations.md` (OPS-04 to OPS-07); OPS-01 to OPS-03: engineering docs |
 | BRD | Brand and experience (BILO, voice and tone) | — (design docs: `docs/03-design/bilo.md`, `voice-and-tone.md`) |
 
 Module spec files are created from [modules/_template.md](modules/_template.md) when the first feature
@@ -100,9 +100,9 @@ of that module is specified.
 
 | ID | Feature | Description |
 |---|---|---|
-| OPS-04 | Monitoring | Uptime checks, error tracking (Sentry or GlitchTip) and log retention. |
-| OPS-05 | Security hardening | TOTP 2FA for admins, security headers, dependency audit, permission review and UU PDP notes. |
-| OPS-06 | User guides and feedback | Indonesian user guides per role, a PWA install guide and a feedback channel. |
+| OPS-04 | Monitoring | Error tracking with Sentry, scheduled-job heartbeats, uptime checks, log retention and an in-app system status page. |
+| OPS-05 | Security hardening | TOTP 2FA for admins, security headers, dependency audit, permission review and UU PDP notes with an in-app privacy page. |
+| OPS-06 | User guides and feedback | In-app user guides per role ("Bantuan"), a PWA install guide and an in-app feedback form. |
 | OPS-07 | Performance | Mobile Lighthouse pass and a bundle size budget. |
 
 ## Cross-cutting — Brand and experience

@@ -17,3 +17,4 @@ Create a new module file by copying [_template.md](_template.md). Planned files:
 | Attendance | `attendance.md` | ATT |
 | Approvals | `approvals.md` | APR |
 | Leave | `leave.md` | LEV |
+| Operations | `operations.md` | OPS (OPS-04 to OPS-07) |

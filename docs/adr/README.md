@@ -20,5 +20,8 @@ update the old one's status line.
 | [0012](0012-reverse-geocoding-provider.md) | Geoapify for reverse geocoding | Accepted |
 | [0013](0013-web-push-notifications.md) | Web Push for notifications: the `web-push` library and an `injectManifest` service worker | Accepted |
 | [0014](0014-bilo-illustrations-as-svg-components.md) | BILO illustrations as SVG components, and the product name in one place | Accepted |
+| [0015](0015-sentry-error-tracking.md) | Sentry for error tracking | Accepted |
+| [0016](0016-totp-2fa-and-qr-library.md) | TOTP 2FA and the QR library | Accepted |
+| [0017](0017-lighthouse-ci-and-bundle-budget.md) | Lighthouse CI and the bundle budget | Accepted |
 
 New ADRs copy [0000-template.md](0000-template.md) and take the next number.

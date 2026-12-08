@@ -5,7 +5,7 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phases 2 and 3 and the brand work (BRD-01, BRD-02: BILO by Duta Firza and the friendly professional voice, 2026-12-08) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 wait for a server. Phase 4 (OPS-04 to OPS-07) comes next
+**Current phase:** Phase 4 (rollout and hardening): the OPS-04 to OPS-07 specs are approved (2026-12-08, the owner asked to build with the proposed defaults) and the build is in progress. Phases 2 and 3 and the brand work (BRD-01, BRD-02) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 wait for a server, and Phase 4's server checks are listed as deferred live checks in its spec
 **Last updated:** 2026-12-08
 
 ## Summary
@@ -16,7 +16,7 @@ submodule, or `—` when the submodule is not involved.
 | 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
-| 4 — Rollout & hardening | 4 | 0 | not started |
+| 4 — Rollout & hardening | 4 | 0 | specs written, waiting for approval |
 | Cross-cutting — Brand & experience | 2 | 2 | done |
 
 ## Phase 0 — Workspace and engineering foundation
@@ -99,10 +99,10 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| OPS-04 | Monitoring | todo | todo | todo | — | |
-| OPS-05 | Security hardening | todo | todo | todo | — | |
-| OPS-06 | User guides and feedback | todo | — | todo | — | |
-| OPS-07 | Performance | todo | — | todo | — | |
+| OPS-04 | Monitoring | in-progress | todo | todo | [spec](../02-product/modules/operations.md#ops-04--monitoring) | Sentry SaaS, off without a DSN ([ADR 0015](../adr/0015-sentry-error-tracking.md), accepted); cron heartbeats; `/group/system` status page; uptime and log retention wait for OPS-01 |
+| OPS-05 | Security hardening | in-progress | todo | todo | [spec](../02-product/modules/operations.md#ops-05--security-hardening) | TOTP 2FA for admins ([ADR 0016](../adr/0016-totp-2fa-and-qr-library.md), accepted); API headers and a ready Caddy CSP; Dependabot and monthly review; permission review; UU PDP notes and `/privacy` |
+| OPS-06 | User guides and feedback | in-progress | todo | todo | [spec](../02-product/modules/operations.md#ops-06--user-guides-and-feedback) | "Bantuan" (`/help`, 33 articles, offline); "Kirim masukan" with the `feedback` table and `/group/feedback` |
+| OPS-07 | Performance | in-progress | todo | todo | [spec](../02-product/modules/operations.md#ops-07--performance) | Lighthouse CI and a bundle budget ([ADR 0017](../adr/0017-lighthouse-ci-and-bundle-budget.md), accepted); initial JS 327.9 KiB gzip today; slow request and query logs |
 
 ## Cross-cutting — Brand and experience
 
