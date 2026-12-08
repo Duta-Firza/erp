@@ -1,6 +1,6 @@
 # BILO — Brand Identity and Illustration System (BRD-01)
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-08
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-08
 
 BILO is the platform's mascot and digital work buddy. It makes the platform feel friendly, modern and
 easy to use without losing the professional feel of a business platform. BILO greets people, explains
@@ -176,16 +176,19 @@ The existing state components carry BILO, so there is one API per job:
 | Activate account | `welcome`, then `happy` | — |
 | Invalid or expired links | `error` | — |
 | Initial app loading | `loading`, full screen | Shown only after about 400 ms, so there is no flash |
-| Home | `BiloGreeting` with a small BILO | Time of day, first name and one context line, for example pending approvals |
-| Page-level empty lists | `empty`, `md`, with a CTA when there is an action | Message per module, never one generic text |
+| Home | `BiloGreeting` with BILO `welcome` `sm` | "Selamat pagi/siang/sore/malam, {first name}!" in the device's local time (pagi from 04:00, siang from 11:00, sore from 15:00, malam from 18:00). One context line: "Ada {n} pengajuan yang menunggu persetujuanmu." with "Buka Persetujuan" when the user can approve and something is waiting, else "Semoga harimu lancar!" |
+| Page-level empty lists | `empty`, `md`, with a CTA when there is an action | Message per module, never one generic text. The CTA in the empty state shows on desktop only; phones already have it in the sticky action bar |
 | Searches and filters with no results | `search` | — |
 | Approvals inbox with nothing waiting | `happy` | "Semua beres!" |
 | Load errors (`QueryStates`) | `error`, `sm` | Says what happened and offers a retry |
 | No access | `security`, `sm` | — |
 | Offline | `offline`, `sm` | The offline banner stays text only |
 | Not found | `search` | — |
-| Result moments | `happy`, `md` | Import results, the bulk approval summary, activation |
-| Push prompt card | `notification`, `xs`/`sm` | — |
+| Result moments | `BiloSuccess` (`happy`, `md`) | The employee import and opening-balance import results, the leave bulk grant result, and the bulk approval summary when every request succeeded. Activation ends with a toast, because the page navigates away |
+| Push prompt card | `notification`, `xs` | — |
+| Notification centre (`/notifications`) | `notification` when there is nothing yet, `happy` when nothing is unread, `md` | The bell panel keeps the icon |
+| Not an employee (attendance, leave, the correction form) | `thinking`, `sm` | With a hint to contact HR |
+| Company unavailable | `search` when not found, `security` when there is no access | — |
 
 **BILO does not appear in:**
 - form validation, which stays inline text;
@@ -249,6 +252,10 @@ It renders, with the real components:
 - **API voice and name:** erp-api #57 added `src/platform/branding/product.ts`, the friendly copy, and
   Navy email buttons. `voice.spec.ts` renders every notification type and email and fails on "Anda",
   "Silakan", "Mohon", the old product word "ERP", or private details in a public variant.
+
+- **Module placements:** erp-web #51 (attendance, leave, approvals) and #52 (the other modules, Home
+  and the notification centre) follow the table above. Empty states inside cards, panels, sheets and
+  pickers keep the icon. Searches with no hits use the shared hint `common:states.searchHint`.
 
 ## Acceptance criteria
 

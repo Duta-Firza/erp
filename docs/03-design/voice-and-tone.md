@@ -1,6 +1,6 @@
 # Voice and Tone — Friendly Professional (BRD-02)
 
-**Status:** in-progress · **Owner approval:** approved · **Approved on:** 2026-12-08
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-08
 
 BILO by Duta Firza speaks like a friendly, competent colleague. It is warm and simple, and it helps
 without lecturing. When information matters, it stays clear and professional. The character that
@@ -64,7 +64,8 @@ notifications and emails.
   sentence, and never in notifications or emails, where the product is "BILO" only as a name ("Buka
   BILO").
 - **Emoji:** none in the UI, notifications or emails. BILO's face carries the emotion.
-- **Buttons:** still verbs, in title case as today: "Absen Masuk", "Ajukan Cuti", "Setujui", "Coba Lagi".
+- **Buttons:** short verbs in the casing the UI already uses, mostly sentence case: "Ajukan cuti",
+  "Setujui", "Coba lagi". The big Home clock button stays "Absen Masuk".
 - **Product name:**
   - "BILO" in running text;
   - "BILO by Duta Firza" where the full name is needed (the PWA name, email footers, page titles on the
@@ -110,8 +111,22 @@ greetings.
   - **`voice.spec.ts`** renders every notification type and email in both languages. It fails on
     "Anda", "Silakan", "Mohon", "ERP" used as the product name, or private details in a public
     variant.
-- **erp-web:** the auth heroes, BiloLoading and the brand page were written in the new voice with
-  BRD-01 (erp-web #50).
+- **erp-web:**
+  - The auth heroes, BiloLoading and the brand page were written in the new voice with BRD-01
+    (erp-web #50).
+  - #51 rewrote `attendance`, `leave` and `approvals`, and #52 rewrote `common`, `iam`, `platform`,
+    `org`, `people` and `dev`. No "Anda", "Silakan", "Mohon", "telah" or "tidak dapat" is left in the
+    `id` files. The only hits are "Andal" (a personality trait) and an example in the "avoid" column
+    of the brand page.
+  - **Recurring patterns:**
+    - a search with no hits: "Hmm, belum ketemu {X} yang cocok." with the shared
+      `common:states.searchHint`;
+    - created and saved toasts: "Sip, {name} sudah ditambahkan." / "Berhasil! … sudah tersimpan.";
+    - errors add "datamu aman" where that is true;
+    - "lebih dulu" replaces "terlebih dahulu", and "kalau" replaces "jika" and "bila".
+  - **Kept on purpose:** "Tidak ada akses" stays as the no-access title (neutral, and shared by many
+    tests). Reactivation keeps "kembali" ("Aktifkan kembali {name}?").
+  - **Home:** "Ringkasan hari ini." was removed, because the greeting replaces it.
 
 ## Acceptance criteria
 

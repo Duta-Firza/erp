@@ -5,7 +5,7 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Brand and experience (BRD-01, BRD-02: BILO and the friendly professional voice, started 2026-12-08). Phases 2 and 3 are done; OPS-01 to OPS-03 are deferred while the project is in local development, so their exit criteria wait for a server. Phase 4 (OPS-04 to OPS-07) comes next
+**Current phase:** Phases 2 and 3 and the brand work (BRD-01, BRD-02: BILO by Duta Firza and the friendly professional voice, 2026-12-08) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 wait for a server. Phase 4 (OPS-04 to OPS-07) comes next
 **Last updated:** 2026-12-08
 
 ## Summary
@@ -17,7 +17,7 @@ submodule, or `—` when the submodule is not involved.
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
 | 4 — Rollout & hardening | 4 | 0 | not started |
-| Cross-cutting — Brand & experience | 2 | 0 | in progress |
+| Cross-cutting — Brand & experience | 2 | 2 | done |
 
 ## Phase 0 — Workspace and engineering foundation
 
@@ -108,8 +108,8 @@ submodule, or `—` when the submodule is not involved.
 
 | ID | Feature | Status | API | Web | Spec | Notes |
 |---|---|---|---|---|---|---|
-| BRD-01 | BILO visual identity | in-progress | done | in-progress | [spec](../03-design/bilo.md) | Approved 2026-12-08; erp-api#57 (product name); erp-web#50 (BILO, Navy accent, icons, states, auth pages, `/dev/brand`) |
-| BRD-02 | Friendly professional voice | in-progress | done | in-progress | [spec](../03-design/voice-and-tone.md) | Approved 2026-12-08; erp-api#57 (notifications, emails) |
+| BRD-01 | BILO visual identity | done | done | done | [spec](../03-design/bilo.md) | erp-api#57 (product name); erp-web#50 (BILO, Navy accent, icons, states, auth pages, `/dev/brand`), #51, #52 (placements, Home greeting), #53 |
+| BRD-02 | Friendly professional voice | done | done | done | [spec](../03-design/voice-and-tone.md) | erp-api#57 (notifications, emails); erp-web#51, #52 (every namespace); "kamu" replaces "Anda" |
 
 ## Backlog — Phase 5+ epics
 
