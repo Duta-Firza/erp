@@ -1,5 +1,12 @@
 # Glossary
 
+## Product
+
+| Term | Meaning |
+|---|---|
+| BILO by Duta Firza | The product name of this platform (2026-12-08). The repositories keep the names `erp`, `erp-api` and `erp-web` |
+| BILO | The mascot and work buddy. Bisnis · Integrasi · Layanan · Operasional (Business Integration & Lifecycle Operations). See [bilo.md](../03-design/bilo.md) |
+
 ## Company structure
 
 | Term (code and docs) | Indonesian | Meaning in this platform |

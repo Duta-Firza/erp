@@ -4,6 +4,10 @@ The target is **minimal, clean and modern**, and on phones it should feel like a
 
 ## Principles
 
+The platform's character is BILO, a friendly work buddy ([bilo.md](bilo.md)). BILO appears where it
+helps people, never as decoration.
+
+
 1. **One primary action per screen.** Make the main task obvious (for example the big Clock in
    button on Home). Secondary actions go into menus or sheets.
 2. **Content over chrome.** Use few borders, generous whitespace and a neutral palette. Color is for
@@ -23,7 +27,7 @@ The target is **minimal, clean and modern**, and on phones it should feel like a
 
 | Element | Rule |
 |---|---|
-| Palette | Neutral grayscale base (zinc). One accent color for primary actions. The company brand color appears only as a small identity cue (avatar ring and switcher dot), never as a full theme. |
+| Palette | Neutral grayscale base (zinc). One accent color for primary actions: BILO Navy in the light theme and a cyan-blue in the dark theme (BRD-01, 2026-12-08). The Balanced brand colors (cyan, silver, orange, coral) belong to BILO and small highlights only ([bilo.md](bilo.md#palette--balanced)). The company brand color appears only as a small identity cue (avatar ring and switcher dot), never as a full theme. |
 | Status colors | Success = green, warning = amber, danger = red, info = blue. Always paired with text. |
 | Themes | Light and dark, following the system setting with a manual override. All colors are semantic tokens (`--background`, `--foreground`, `--primary`, `--muted`, …). |
 | Typography | Inter (or the system UI font as fallback). Use tabular numbers for times and amounts. Scale: 12 / 14 / 16 / 20 / 24 / 30. Body text is 16 px on mobile so iOS does not zoom into inputs. |
@@ -49,7 +53,7 @@ measured for the pairing that matters most for each token.
 | `--background` / `--foreground` | `#ffffff` / `#09090b` (19.9:1) | `#1e1e21` / `#dfdfe2` (12.5:1) | Page and body text |
 | `--card` | `#ffffff` | `#262629` (text 11.4:1) | Cards and lists |
 | `--popover` | `#ffffff` | `#2c2c30` (text 10.5:1) | Sheets, dialogs, menus, popovers |
-| `--primary` / `--primary-foreground` | `#155dfc` blue-600 / white (5.26:1) | `#6aaafe` / `#1e1e21` (6.96:1) | **The accent**: primary buttons, active navigation, links, focus ring |
+| `--primary` / `--primary-foreground` | BILO Navy `#102D68` / white | A cyan-blue tuned from `#12A9D6` / `#1e1e21` | **The accent**: primary buttons, active navigation, links, focus ring. Changed from blue-600 in BRD-01; the measured ratios are recorded here when it ships |
 | `--secondary` / `--secondary-foreground` | `#f4f4f5` / `#18181b` (16.1:1) | `#343438` / `#dfdfe2` (9.3:1) | Secondary buttons |
 | `--muted` / `--muted-foreground` | `#f4f4f5` / `#62626c` (6.0:1 on white, 5.5:1 on muted) | `#343438` / `#b5b5be` (8.2:1 on background, 6.8:1 on popover, 6.1:1 on muted) | Quiet surfaces and secondary text |
 | `--accent` / `--accent-foreground` | `#f4f4f5` / `#18181b` | `#343438` / `#dfdfe2` | Neutral hover and selected surfaces (shadcn's name; not the brand accent) |
@@ -83,8 +87,13 @@ The Playwright suite runs axe (WCAG 2.2 AA, including color contrast) on every r
 360, 768 and 1280 px.
 
 **Changing the accent.** Edit `--primary` and `--ring` in both `:root` and `.dark`, pick a
-`--primary-foreground` with at least 4.5:1 on it, and check the accent as text on its 10% tint. The
-placeholder app icon uses the light accent: update `public/favicon.svg` and run `pnpm gen:pwa-assets`.
+`--primary-foreground` with at least 4.5:1 on it, and check the accent as text on its 10% tint. The app
+icon is BILO's head on Navy (BRD-01): if the mark changes, update `public/favicon.svg` and run
+`pnpm gen:pwa-assets`.
+
+**Brand tokens** (BRD-01): `--brand-navy`, `--brand-cyan`, `--brand-silver`, `--brand-orange` and
+`--brand-coral` are for BILO, brand surfaces and highlights only, never for text below AA. See
+[bilo.md](bilo.md).
 
 ### Typography
 
@@ -129,8 +138,10 @@ placeholder app icon uses the light accent: update `public/favicon.svg` and run 
 
 ## Copy
 
-- The UI is in Bahasa Indonesia by default, with English available. The Indonesian tone is formal,
-  polite and concise: address the user as "Anda", never "kamu" (owner decision, 2026-12-01).
+- The UI is in Bahasa Indonesia by default, with English available. The tone is **friendly
+  professional**, and the Indonesian UI addresses people as **"kamu"** (owner decision, 2026-12-08,
+  BRD-02). This replaces the earlier rule "Anda, never kamu" (2026-12-01). The full guide is
+  [voice-and-tone.md](voice-and-tone.md).
 - **Which language shows** (PPL-05): signed in, the user's own language (`users.locale`, changed in
   "Akun saya" and applied as soon as it is saved). On the public pages (sign in, password reset,
   activation), the language picked on that device (`erp.language`), else the group's default.

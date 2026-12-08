@@ -15,6 +15,7 @@ features at the end of their prefix, and mark retired ones `deferred` in `PROGRE
 | APR | Approvals engine | `modules/approvals.md` |
 | LEV | Leave | `modules/leave.md` |
 | OPS | Operations, deployment, hardening | — (engineering docs) |
+| BRD | Brand and experience (BILO, voice and tone) | — (design docs: `docs/03-design/bilo.md`, `voice-and-tone.md`) |
 
 Module spec files are created from [modules/_template.md](modules/_template.md) when the first feature
 of that module is specified.
@@ -103,6 +104,13 @@ of that module is specified.
 | OPS-05 | Security hardening | TOTP 2FA for admins, security headers, dependency audit, permission review and UU PDP notes. |
 | OPS-06 | User guides and feedback | Indonesian user guides per role, a PWA install guide and a feedback channel. |
 | OPS-07 | Performance | Mobile Lighthouse pass and a bundle size budget. |
+
+## Cross-cutting — Brand and experience
+
+| ID | Feature | Description |
+|---|---|---|
+| BRD-01 | BILO visual identity | The BILO mascot as an SVG illustration system with a pose registry, the Balanced palette tokens (Navy accent), the brand mark and app icon, the product name "BILO by Duta Firza" in one place, BILO on the auth pages, Home and the empty, error, loading, success and notification states, and the brand guideline page. |
+| BRD-02 | Friendly professional voice | The Indonesian copy moves from formal "Anda" to a friendly professional "kamu", in erp-web and in the notifications and emails from erp-api, with English refreshed to match. |
 
 ## Phase 5+ — Epics (to be refined through discovery)
 

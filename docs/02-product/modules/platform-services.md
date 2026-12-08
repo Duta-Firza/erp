@@ -171,7 +171,9 @@ Conventions: [data-model.md](../../01-architecture/data-model.md).
 
 ### Business rules and edge cases
 - Templates are TypeScript functions returning `{ subject, html, text }`, with copy in the i18n
-  resources of erp-api (`id` and `en`). Indonesian is formal ("Anda").
+  resources of erp-api (`id` and `en`). Indonesian follows the friendly professional voice with "kamu"
+  ([voice-and-tone.md](../../03-design/voice-and-tone.md), BRD-02). It was formal "Anda" until
+  2026-12-08.
 - This feature ships the layout and the `email:test` template. Each feature adds its own templates
   (password reset in IAM-02, invitation in IAM-03).
 - Job data holds only what rendering needs. Secret tokens are kept in the job only until it is sent,

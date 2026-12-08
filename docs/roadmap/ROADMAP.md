@@ -73,6 +73,18 @@ Features: OPS-04, OPS-05, OPS-06, OPS-07
 **Exit criteria**
 - Monitoring and alerting are live, admins use 2FA, and the user guides are published.
 
+## Cross-cutting — Brand and experience (started 2026-12-08)
+
+**Goal:** the platform feels friendly, modern and recognisable while staying professional. BILO, the
+mascot and work buddy, appears where it helps, and the copy speaks like a helpful colleague.
+
+Features: BRD-01, BRD-02
+
+**Exit criteria**
+- Every page-level empty, error, offline and no-access state, the auth pages and Home use BILO, and the
+  brand guideline page exists.
+- No formal "Anda" is left in the Indonesian UI, notifications or emails.
+
 ## Phase 5+ — Core business modules
 
 These epics are refined through discovery with each business line before they get feature IDs: HRX

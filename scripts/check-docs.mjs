@@ -43,7 +43,7 @@ for (const file of files) {
 }
 
 // 2. Feature IDs
-const idPattern = /\b(?:FND|IAM|ORG|PPL|PLT|ATT|APR|LEV|OPS)-\d{2}\b/g;
+const idPattern = /\b(?:FND|IAM|ORG|PPL|PLT|ATT|APR|LEV|OPS|BRD)-\d{2}\b/g;
 const tableIds = (path) => {
   const ids = [];
   for (const line of readFileSync(join(root, path), "utf8").split("\n")) {

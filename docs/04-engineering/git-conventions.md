@@ -24,8 +24,8 @@ Refs: ATT-04
 
 - **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`. Add `!` after the type or scope for breaking changes (`feat(api)!: …`).
-- **Scopes:** `iam`, `org`, `people`, `platform`, `attendance`, `approvals`, `leave`, `docs`, `infra`,
-  `ci`, `deps`, `submodules`.
+- **Scopes:** `iam`, `org`, `people`, `platform`, `attendance`, `approvals`, `leave`, `brand` (BILO,
+  the palette and the voice), `docs`, `infra`, `ci`, `deps`, `submodules`.
 - The header is at most 100 characters.
 - **Forbidden:** `Co-Authored-By:` trailers, "Generated with/by <AI tool>" lines, the robot emoji and
   any other AI attribution.

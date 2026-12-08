@@ -6,7 +6,7 @@ files conflict, this file wins.
 
 ## 1. The project in one paragraph
 
-A multi-tenant ERP for Duta Firza Group. The **group** is the platform level and is managed by the Group
+A multi-tenant ERP for Duta Firza Group, called **BILO by Duta Firza** (BILO is also its mascot). The **group** is the platform level and is managed by the Group
 Super Admin. Each **company** (DF, DF18, DFT, DSAI, ADIGSI, …) is a tenant with its own rules, employees
 and admins. A **user** is one real person with one login. That person can have **employee** records
 (employments) in several companies. The first business features are GPS attendance for remote and field
@@ -26,7 +26,7 @@ Phases 0–1. See [docs/00-overview/glossary.md](docs/00-overview/glossary.md) f
 - Follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`.
   - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
   - Scopes: a module (`iam`, `org`, `people`, `attendance`, `leave`, `approvals`, `platform`) or an area
-    (`docs`, `infra`, `ci`, `deps`, `submodules`).
+    (`brand`, `docs`, `infra`, `ci`, `deps`, `submodules`).
   - Write the summary in the imperative mood and lower case, with no trailing period. The header must be
     100 characters or fewer.
 - **Never** add `Co-Authored-By:` trailers, "Generated with …" lines or any other AI attribution, in
@@ -92,6 +92,11 @@ Details: [docs/01-architecture/](docs/01-architecture/).
 - **No horizontal scrolling, ever.** CI checks every route at 360, 768 and 1280 px.
 - Keep the look minimal, clean and consistent. Use the shared components from the design system
   instead of one-off styling.
+- **BILO** appears where it helps (auth pages, Home, page-level empty, error, offline and no-access
+  states, loading and success moments), never as decoration. Use the pose registry; never draw or
+  recolor BILO ([bilo.md](docs/03-design/bilo.md)).
+- **Voice:** friendly professional, addressing people as "kamu" in Indonesian. Important information
+  stays precise ([voice-and-tone.md](docs/03-design/voice-and-tone.md)).
 
 Details: [docs/03-design/](docs/03-design/).
 

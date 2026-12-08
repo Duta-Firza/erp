@@ -5,8 +5,8 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phases 2 and 3 are done (Phase 3 on 2026-12-04). OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 wait for a server. Next: Phase 4 (OPS-04 to OPS-07)
-**Last updated:** 2026-12-04
+**Current phase:** Brand and experience (BRD-01, BRD-02: BILO and the friendly professional voice, started 2026-12-08). Phases 2 and 3 are done; OPS-01 to OPS-03 are deferred while the project is in local development, so their exit criteria wait for a server. Phase 4 (OPS-04 to OPS-07) comes next
+**Last updated:** 2026-12-08
 
 ## Summary
 
@@ -17,6 +17,7 @@ submodule, or `—` when the submodule is not involved.
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
 | 4 — Rollout & hardening | 4 | 0 | not started |
+| Cross-cutting — Brand & experience | 2 | 0 | in progress |
 
 ## Phase 0 — Workspace and engineering foundation
 
@@ -102,6 +103,13 @@ submodule, or `—` when the submodule is not involved.
 | OPS-05 | Security hardening | todo | todo | todo | — | |
 | OPS-06 | User guides and feedback | todo | — | todo | — | |
 | OPS-07 | Performance | todo | — | todo | — | |
+
+## Cross-cutting — Brand and experience
+
+| ID | Feature | Status | API | Web | Spec | Notes |
+|---|---|---|---|---|---|---|
+| BRD-01 | BILO visual identity | in-progress | in-progress | in-progress | [spec](../03-design/bilo.md) | Approved 2026-12-08; product name "BILO by Duta Firza"; Navy accent |
+| BRD-02 | Friendly professional voice | in-progress | in-progress | in-progress | [spec](../03-design/voice-and-tone.md) | Approved 2026-12-08; "kamu" replaces "Anda" |
 
 ## Backlog — Phase 5+ epics
 
