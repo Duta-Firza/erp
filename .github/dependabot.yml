@@ -1,0 +1,21 @@
+# Dependabot for the superproject (OPS-05). The superproject has no npm packages; the submodules have
+# their own configs. Submodule pointers are not managed here, because they move with the docs.
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /infra
+    schedule:
+      interval: monthly
+    groups:
+      infra-images:
+        patterns:
+          - "*"
+    ignore:
+      # PostgreSQL and Redis majors are deliberate upgrades.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: redis
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: chore
+      include: scope

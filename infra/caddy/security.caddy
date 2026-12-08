@@ -1,0 +1,41 @@
+# Security headers, CSP, caching and access-log filters for BILO (OPS-05).
+# Environment placeholders, set at OPS-01:
+#   STORAGE_ORIGIN       the S3 endpoint as browsers reach it (presigned uploads and downloads)
+#   SENTRY_INGEST_ORIGIN the ingest host of the bilo-web DSN, for example https://o123.ingest.de.sentry.io
+#   CSP_REPORT_URI       the bilo-web project's security endpoint; leave the report-uri out without Sentry
+
+(bilo_security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(self), camera=(self), microphone=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org {$STORAGE_ORIGIN}; font-src 'self'; connect-src 'self' {$STORAGE_ORIGIN} {$SENTRY_INGEST_ORIGIN}; worker-src 'self'; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; report-uri {$CSP_REPORT_URI}"
+		-Server
+	}
+}
+
+(bilo_static_cache) {
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@entry path / /index.html /sw.js /manifest.webmanifest /theme-init.js
+	header @entry Cache-Control "no-cache"
+	@private path /.vite/* *.map
+	respond @private 404
+	encode zstd gzip
+}
+
+(bilo_access_log) {
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>headers delete
+			resp_headers delete
+			request>uri regexp "\?.*$" ""
+		}
+	}
+}

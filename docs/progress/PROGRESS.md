@@ -16,7 +16,7 @@ submodule, or `—` when the submodule is not involved.
 | 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
-| 4 — Rollout & hardening | 4 | 0 | specs written, waiting for approval |
+| 4 — Rollout & hardening | 4 | 0 | in progress |
 | Cross-cutting — Brand & experience | 2 | 2 | done |
 
 ## Phase 0 — Workspace and engineering foundation
