@@ -33,7 +33,7 @@ Breakpoints match Tailwind's `md` (768 px) and `lg` (1024 px).
 | Part | Mobile (< 768 px) | Tablet (768–1023 px) | Desktop (≥ 1024 px) |
 |---|---|---|---|
 | Identity | `TopAppBar`: sticky, 56 px plus the top safe area, app mark and name (the company switcher replaces the name in ORG-03). Detail pages pass `title` and `backTo` for a back arrow. | Top of the rail: app mark | Top of the sidebar: app mark and name |
-| Navigation | `BottomTabBar`: fixed, 64 px plus the bottom safe area, one column per item (four or five), 24 px icons with 12 px labels, the active tab tinted with the accent | Icon rail, 72 px, with tooltips. The toggle right below the logo or company switcher expands it to 256 px **over** the content with a scrim. It closes on navigation, on Escape or on a tap outside. | Grouped sidebar, 256 px, with group labels ("Menu utama", "Akun"). The toggle beside the logo or company switcher collapses it to the 72 px rail. The choice is remembered (`erp.sidebar.collapsed`). |
+| Navigation | `BottomTabBar`: fixed, 64 px plus the bottom safe area, one column per item (four or five), 24 px icons with 12 px labels, the active tab tinted with the accent | Icon rail, 72 px, with tooltips. The toggle at the start of the content header, right after the logo, expands it to 256 px **over** the content with a scrim. It closes on navigation, on Escape or on a tap outside. | Grouped sidebar, 256 px, with group labels ("Menu utama", "Akun"). The toggle beside the logo or company switcher collapses it to the 72 px rail. The choice is remembered (`erp.sidebar.collapsed`). |
 | Content | Single column, 16 px side padding, bottom padding equal to the tab bar so nothing hides behind it | Offset by the rail, 24 px padding | Offset by the sidebar or rail, 32 px padding, max width 1152 px |
 | Page title | `PageHeader` h1 at the top of the content (24 px) | `PageHeader` (30 px) | `PageHeader` (30 px), with actions inline at the right |
 | Sticky action | `StickyActionBar` fixed directly above the tab bar, full-width buttons, with a spacer so content can scroll clear of it | Inline at the end of the content, right-aligned | Same as tablet |
@@ -60,10 +60,16 @@ Shared rules:
 
 - The company switcher replaces the app name in the top app bar and the sidebar header (ORG-03).
 - The user menu sits in the mobile top app bar and at the bottom of the rail or sidebar.
-- **The sidebar toggle sits next to the logo** (owner decision, 2026-12-09, as in most apps). It is an
-  icon button with a tooltip ("Ciutkan menu", "Perluas menu"): beside the logo or company switcher in
-  the sidebar header, and right below it in the rail. It used to be a labelled button at the bottom,
-  under the user menu.
+- **The sidebar toggle sits in the logo row** (owner decisions, 2026-12-09, as in most apps). It is an
+  icon button with a tooltip ("Ciutkan menu", "Perluas menu"):
+  - with the sidebar open, it sits at the end of the sidebar header, beside the logo or company
+    switcher;
+  - with the rail, it starts the content header, right after the logo. The content header shows on
+    every page from 768 px and continues the sidebar header's 56 px row.
+
+  It is a control, not a destination, so it never sits among the menu items. It first sat at the
+  bottom, under the user menu, and then right below the logo in the rail, where it read as one more
+  menu item.
 - Sidebar groups: Menu utama, Pengaturan perusahaan, Administrasi, Kelola grup, Akun.
 - Company routes live under `/$company`. The group area lives under `/group`, with its own navigation.
 - The account area lives under `/account` (PPL-05), outside any company: "Akun saya" is the hub, and

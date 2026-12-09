@@ -5,7 +5,7 @@
   - OPS-07: done;
   - OPS-08: added as `todo`;
   - PPL-05: done again, after the theme change;
-  - FND-08: the sidebar toggle moved next to the logo.
+  - FND-08: the sidebar toggle moved into the logo row.
 - **Repos touched:** erp / erp-web
 
 ## Done
@@ -26,8 +26,11 @@
   - The Bantuan articles mention the switch.
   - The dark axe and responsive passes now save the choice instead of emulating a dark system.
 - **erp-web #68 (FND-08): the sidebar toggle moved next to the logo**, at the owner's request. It sits
-  beside the company switcher in the sidebar, and right below the logo in the rail. The bottom block
-  now holds only the user menu.
+  beside the company switcher in the sidebar. The bottom block now holds only the user menu.
+- **erp-web #69 (FND-08): the rail's toggle moved into the logo row.** In #68 it sat right below the
+  logo in the rail, and the owner found it hard to spot there: it read as one more menu item, while it
+  is a toggle. It now starts the content header, right after the logo, and the rail holds only the
+  logo, the menu and the user menu. The content header shows on every page from 768 px.
 - **Docs:**
   - OPS-07's gate notes and open question 5;
   - ADR 0017's results;
@@ -53,6 +56,10 @@
   exists at every width, while the mobile top bar has little room. "Sistem" stays as a choice, but it is
   no longer the default. Spec: [people.md](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings).
 - **OPS-08 tracks the follow-up** that the owner approved with the gate.
+- **The rail's toggle lives outside the rail.** The 72 px rail has no room beside the 44 px logo, and
+  any spot below it falls among the menu items. The content header is already in the logo row, so the
+  toggle sits there, as in apps that keep an icon rail. A button straddling the rail's edge was
+  rejected: its 44 px touch area would overlap the logo on tablets.
 
 ## Open questions
 - None new. HR's review of the Bantuan articles and counsel's review of the privacy page are still
