@@ -4,7 +4,8 @@
 - **Features:**
   - OPS-07: done;
   - OPS-08: added as `todo`;
-  - PPL-05: done again, after the theme change.
+  - PPL-05: done again, after the theme change;
+  - FND-08: the sidebar toggle moved next to the logo.
 - **Repos touched:** erp / erp-web
 
 ## Done
@@ -24,6 +25,9 @@
   - The user menu's "Mode gelap" checkbox saves "Gelap" or "Terang" and keeps the menu open.
   - The Bantuan articles mention the switch.
   - The dark axe and responsive passes now save the choice instead of emulating a dark system.
+- **erp-web #68 (FND-08): the sidebar toggle moved next to the logo**, at the owner's request. It sits
+  beside the company switcher in the sidebar, and right below the logo in the rail. The bottom block
+  now holds only the user menu.
 - **Docs:**
   - OPS-07's gate notes and open question 5;
   - ADR 0017's results;
