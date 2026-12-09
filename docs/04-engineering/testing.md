@@ -81,8 +81,10 @@ checks against a real API run locally.
   (`ServiceWorker.deliverPushMessage`). Headless Chromium never grants the notification permission, so
   the notification itself is covered by unit tests. The push settings states are tested with
   `Notification` and `PushManager` mocked.
-- **Axe in the dark theme:** a dark-theme pass must open the page again by URL after switching the
-  theme. A plain reload sometimes aborted under load.
+- **Axe in the dark theme:** the app starts light whatever the system says (PPL-05, 2026-12-09), so a
+  dark pass saves the choice (`erp.theme` = `dark` in `localStorage`) instead of emulating a dark
+  system. It must then open the page again by URL; a plain reload sometimes aborted under load. The
+  route-wide axe spec also asserts the theme it checks.
 - **`e2e/support/axe.ts`** waits for animations to finish before running axe.
 - **Seeded routes:** a route in `routes.ts` may set `setup(api)` to seed the mock API before the
   responsive and axe checks.
@@ -157,8 +159,8 @@ Since Phase 4:
 - `erp-api` checks the generated permission matrix (`pnpm permission-matrix:check`);
 - `erp-web`'s `Checks` job runs the bundle budget (`scripts/check-bundle-size.mjs`) after the build;
 - `erp-web` has a `Lighthouse` job, part of the final `CI` status. Accessibility and best practices
-  fail it; performance, LCP, TBT and CLS warn until the owner decides the gate (OPS-07 open question
-  5).
+  fail it, and so do the per-page performance and CLS floors in `lighthouserc.json` (OPS-07, decided
+  2026-12-09). LCP and TBT warn.
 A PR cannot merge while any gate fails. The GitHub plan does not allow branch protection on private
 repositories, so this rule is enforced by process: check `gh pr checks` before merging.
 

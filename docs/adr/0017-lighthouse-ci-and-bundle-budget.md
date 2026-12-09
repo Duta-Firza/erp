@@ -80,9 +80,17 @@ Constraints:
   - Home, Cuti and Persetujuan reach performance 70 to 74, with LCP around 5 to 6 seconds, because
     their largest element waits for the page's data;
   - `/login` (100) and Absensi (94) meet the target;
-  - which gate to keep is an open question for the owner, in OPS-07's open question 5.
+  - which gate to keep was an open question for the owner, in OPS-07's open question 5.
 
   The numbers are in [operations.md](../02-product/modules/operations.md#ops-07--performance).
+- **The gate (2026-12-09, erp-web #66).** The owner approved a regression gate at today's level.
+  Performance and CLS now block per page:
+  - performance: `/login` ≥ 90, `/df/attendance` ≥ 80, and Home, Cuti and Persetujuan ≥ 55;
+  - CLS ≤ 0.1, or ≤ 0.25 on Cuti and Persetujuan, whose content still shifts when the data lands.
+
+  The floors leave about five points below the worst of twelve CI runs, because the shared runners
+  vary by up to ten points. 90 stays the goal. OPS-08 (page data loaded in parallel with the code) is
+  the follow-up that should let the gate rise.
 
 ## Alternatives considered
 

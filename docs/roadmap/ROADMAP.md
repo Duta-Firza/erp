@@ -68,7 +68,7 @@ ATT-13, PLT-04
 
 ## Phase 4 — Rollout and hardening (~1–2 weeks, can overlap with Phase 3)
 
-Features: OPS-04, OPS-05, OPS-06, OPS-07
+Features: OPS-04, OPS-05, OPS-06, OPS-07, OPS-08 (the performance follow-up, added 2026-12-09)
 
 **Exit criteria**
 - Monitoring and alerting are live, admins use 2FA, and the user guides are published.

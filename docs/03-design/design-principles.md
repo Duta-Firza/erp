@@ -29,7 +29,7 @@ helps people, never as decoration.
 |---|---|
 | Palette | Neutral grayscale base (zinc). One accent color for primary actions: BILO Navy in the light theme and a cyan-blue in the dark theme (BRD-01, 2026-12-08). The Balanced brand colors (cyan, silver, orange, coral) belong to BILO and small highlights only ([bilo.md](bilo.md#palette--balanced)). The company brand color appears only as a small identity cue (avatar ring and switcher dot), never as a full theme. |
 | Status colors | Success = green, warning = amber, danger = red, info = blue. Always paired with text. |
-| Themes | Light and dark, following the system setting with a manual override. All colors are semantic tokens (`--background`, `--foreground`, `--primary`, `--muted`, …). |
+| Themes | Light and dark. Light is the default; the person can switch to dark, or to follow the system (see [Themes](#themes)). All colors are semantic tokens (`--background`, `--foreground`, `--primary`, `--muted`, …). |
 | Typography | Inter (or the system UI font as fallback). Use tabular numbers for times and amounts. Scale: 12 / 14 / 16 / 20 / 24 / 30. Body text is 16 px on mobile so iOS does not zoom into inputs. |
 | Spacing | 4 px base scale. Pages use 16 px side padding on mobile and 24–32 px on desktop. |
 | Radius | 8 px for inputs and buttons, 12–16 px for cards and sheets. |
@@ -126,9 +126,14 @@ icon is BILO's head on Navy (BRD-01): if the mark changes, update `public/favico
 
 ## Themes
 
-- Three choices: **Terang** (light), **Gelap** (dark) and **Sistem** (follow the operating system, the
-  default). The choice is set in "Akun saya" (`/account`, PPL-05) and stored in the browser
-  (`erp.theme`): it belongs to the device, not the account.
+- Three choices: **Terang** (light, the default), **Gelap** (dark) and **Sistem** (follow the operating
+  system). Every device starts light, even on a dark system, until the person picks another theme
+  (owner decision, 2026-12-09). The choice is stored in the browser (`erp.theme`): it belongs to the
+  device, not the account.
+- Two places set it:
+  - "Akun saya" (`/account`, PPL-05) shows all three choices;
+  - **"Mode gelap"** in the user menu is a quick on/off switch at every screen size. On saves "Gelap",
+    off saves "Terang", and it shows on whenever the theme on screen is dark.
 - "Sistem" follows changes live, for example when the phone switches to dark mode at sunset.
 - **No flash of the wrong theme.** `public/theme-init.js` runs as a blocking script in `<head>`, before
   the stylesheet paints, and sets the `dark` class, `color-scheme` and the `theme-color` meta. It is an

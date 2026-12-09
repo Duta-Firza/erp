@@ -14,7 +14,7 @@ features at the end of their prefix, and mark retired ones `deferred` in `PROGRE
 | ATT | Attendance | `modules/attendance.md` |
 | APR | Approvals engine | `modules/approvals.md` |
 | LEV | Leave | `modules/leave.md` |
-| OPS | Operations, deployment, hardening | `modules/operations.md` (OPS-04 to OPS-07); OPS-01 to OPS-03: engineering docs |
+| OPS | Operations, deployment, hardening | `modules/operations.md` (OPS-04 to OPS-08); OPS-01 to OPS-03: engineering docs |
 | BRD | Brand and experience (BILO, voice and tone) | — (design docs: `docs/03-design/bilo.md`, `voice-and-tone.md`) |
 
 Module spec files are created from [modules/_template.md](modules/_template.md) when the first feature
@@ -104,6 +104,7 @@ of that module is specified.
 | OPS-05 | Security hardening | TOTP 2FA for admins, security headers, dependency audit, permission review and UU PDP notes with an in-app privacy page. |
 | OPS-06 | User guides and feedback | In-app user guides per role ("Bantuan"), a PWA install guide and an in-app feedback form. |
 | OPS-07 | Performance | Mobile Lighthouse pass and a bundle size budget. |
+| OPS-08 | Page data preloading | Start each page's data requests together with its code, so Home, Cuti and Persetujuan show their content in the first paint without late layout shifts, then raise the OPS-07 Lighthouse gate toward 90. Follow-up approved with the OPS-07 gate (2026-12-09). |
 
 ## Cross-cutting — Brand and experience
 

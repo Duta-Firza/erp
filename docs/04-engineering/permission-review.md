@@ -16,6 +16,7 @@ only hides what a user cannot do ([identity-and-access.md](../01-architecture/id
 | Date | Reviewer | Scope | Result |
 |---|---|---|---|
 | 2026-12-08 | Lead engineer (OPS-05) | Every role and route after Phase 3, plus the Phase 4 permissions | Three findings fixed with tests; three items for the owner to confirm (F-1, F-2, F-4) |
+| 2026-12-09 | Owner | F-1, F-2 and F-4 | All three accepted as they are |
 
 ## Roles in short
 
@@ -61,10 +62,10 @@ may see or do, so each family below has named tests that a caller outside the ru
 
 | ID | Finding | Severity | Fix or accepted risk | Status |
 |---|---|---|---|---|
-| F-1 | `hr_admin` holds `approvals.flow.manage`, `attendance.policy.update` and `leave.type.manage`, so HR can change who approves requests and the leave rules | Medium | **Owner to confirm.** Kept as is: in the pilot companies HR owns these rules. If not intended, remove the three permissions from `hr_admin` in the catalog | Open |
-| F-2 | `hr_admin` holds both export permissions (`attendance.report.export` with coordinates, `leave.report.export`) | Medium | **Owner to confirm.** Kept as is: exports are audited with their filters and row count, and leave exports leave out the reason | Open |
+| F-1 | `hr_admin` holds `approvals.flow.manage`, `attendance.policy.update` and `leave.type.manage`, so HR can change who approves requests and the leave rules | Medium | **Accepted by the owner (2026-12-09).** In the pilot companies HR owns these rules. To change it later, remove the three permissions from `hr_admin` in the catalog | Accepted |
+| F-2 | `hr_admin` holds both export permissions (`attendance.report.export` with coordinates, `leave.report.export`) | Medium | **Accepted by the owner (2026-12-09).** Exports are audited with their filters and row count, and leave exports leave out the reason | Accepted |
 | F-3 | Some session-only routes had no named refusal test | Medium | Fixed in erp-api #62: tests for `rejectApproval`, `bulkApproveApprovals`, `getTeamAttendanceMap`, `getEmployeeAttendanceDay` and `getLeaveAttachment`. The other 16 checked routes already had one | Fixed |
-| F-4 | The Group Super Admin wildcard grants every future permission at once | Low | **Owner to confirm** (accepted when IAM-05 was built). Every new group permission reaches every super admin, so new permissions are reviewed in their PR | Open |
+| F-4 | The Group Super Admin wildcard grants every future permission at once | Low | **Accepted by the owner** when IAM-05 was built, and confirmed on 2026-12-09. Every new group permission reaches every super admin, so new permissions are reviewed in their PR | Accepted |
 | F-5 | An `employee`-only user must be refused on every admin page's API | High | Verified: `permission-review.int.spec.ts` calls every route needing a permission the `employee` role lacks (over 100 routes) and expects `403` | Fixed |
 | F-6 | The Phase 4 permissions must be group-only | Medium | Verified by a test: `platform.system_status.read`, `platform.feedback.*` and `iam.user_mfa.reset` have the `group` scope | Fixed |
 

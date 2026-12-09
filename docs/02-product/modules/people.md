@@ -734,6 +734,51 @@ Role mapping: the implicit `employee` role, `company_admin` and `hr_admin` get `
   - **Page names:** the company profile page is now titled "Profil perusahaan", so that two pages are
     not both called "Perusahaan saya".
 
+### Change (2026-12-09): light by default, and a quick dark mode switch
+Owner decision, 2026-12-09: every device starts in the light theme, and the dark theme applies only
+after the person picks it. The owner also asked for a theme toggle that is easy to reach.
+
+- **Default.** A device with no saved choice shows **Terang**, even when the operating system is dark.
+  "Sistem" stays as a choice in "Akun saya", but it is no longer the default. A choice already saved on
+  a device ("Terang", "Gelap" or "Sistem") is kept.
+- **Quick switch.** The user menu (the avatar menu, at every screen size) gains **"Mode gelap"**, a
+  checkbox menu item:
+  - it is on when the theme shown now is dark, including "Sistem" on a dark system;
+  - turning it on saves "Gelap", and turning it off saves "Terang";
+  - the menu stays open, so the person sees the change.
+- **Public pages** (sign-in, activation, password reset) have no switch. They use the choice saved on
+  the device.
+- **No flash.** `theme-init.js` applies the same default before the first paint. `index.html` ships one
+  light `theme-color` meta, which the script updates.
+- **Guides.** The Bantuan articles "Mengenal BILO" and "Akun saya" mention "Mode gelap".
+
+#### Acceptance criteria
+- [ ] Given a device with no saved choice and a dark system, when any page opens, then it shows the
+      light theme.
+- [ ] Given "Mode gelap" turned on in the user menu, then the dark theme applies at once, "Gelap" is saved
+      on the device, and "Akun saya" shows "Gelap" selected. After a reload the page is dark with no
+      flash.
+- [ ] Given "Mode gelap" turned off, then the light theme applies and "Terang" is saved.
+- [ ] Given "Sistem" chosen in "Akun saya", then the theme follows the system live, and "Mode gelap"
+      shows the theme on screen.
+
+#### Tests
+- Unit: the default is light without a saved choice, and the init script follows the same rules; the
+  user menu item toggles and saves the choice.
+- E2E: a dark system shows the light theme by default; "Mode gelap" switches and persists across a
+  reload. The dark-theme axe and responsive checks set the saved choice instead of emulating a dark
+  system.
+
+#### Implementation notes (2026-12-09)
+- **Web:** built in erp-web #67.
+  - `defaultThemePreference` is `light` in `src/app/theme/theme.ts`; `public/theme-init.js` falls back
+    to light in the same way.
+  - "Mode gelap" is a `DropdownMenuCheckboxItem` between the account pages and "Bantuan". It shows a
+    check mark when on.
+  - The route-wide axe spec now asserts the theme of each pass, so a dark pass cannot silently run on
+    the light theme.
+- **API:** no change. The choice stays on the device.
+
 ### Open questions
 - None.
 
