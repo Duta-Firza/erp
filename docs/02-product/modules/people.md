@@ -779,6 +779,54 @@ after the person picks it. The owner also asked for a theme toggle that is easy 
     the light theme.
 - **API:** no change. The choice stays on the device.
 
+### Change (2026-12-09): language, theme and profile in the content header
+Owner decision, 2026-12-09: the language and theme switches sit at the top, next to the bell, and the
+profile shows the name with the role under it.
+
+- **Order** of the content header's end, from 768 px: language, theme, bell, then the profile.
+- **Language** ("Bahasa: ID"): a menu with "Bahasa Indonesia" and "English".
+  - Signed in, a pick saves the account's language (`PATCH /me` `{ locale }`, as "Akun saya" does, so
+    it is audited). It applies at once, and to the emails sent to the person.
+  - Without a session (the not-found page of a visitor), it is this device's choice, as on the public
+    pages.
+  - A failed save leaves the language as it was and shows the error as a toast.
+- **Theme**: one icon button between light and dark, saved on the device. Its icon and label name what
+  a tap does: a moon with "Ganti ke mode gelap", or a sun with "Ganti ke mode terang". "Mode gelap" in
+  the user menu and the three choices in "Akun saya" stay.
+- **Profile**: the avatar, the full name (14 px) and, under it, the roles in a smaller, muted line
+  (12 px), at most 240 px wide. Long text ends in "…". The roles shown are:
+  - in a company, the person's roles there ("Admin HR · Karyawan");
+  - in the group area, the group roles ("Super Admin Grup");
+  - elsewhere (Akun saya, Notifikasi, Bantuan), the roles in the company `/` opens.
+
+  A Group Super Admin with no role in the company shows the group roles. The accessible name is "Menu
+  akun: <name>, <roles>".
+- **Phones** are unchanged. The top app bar has no room, so the language stays in "Akun saya" and the
+  quick theme switch in the user menu.
+- **Guides.** "Mengenal BILO" and "Akun saya" mention the buttons at the top.
+
+#### Acceptance criteria
+- [ ] Given a signed-in page from 768 px, then the content header ends with the language button, the
+      theme button, the bell and the profile, in that order.
+- [ ] Given I pick "English" in the language menu, then `PATCH /me` saves `locale: "en"` and the app
+      switches to English at once.
+- [ ] Given I tap the theme button, then the theme switches, the choice is saved on the device, and the
+      button's icon and label change.
+- [ ] Given a long name or long roles, then the profile stays within 240 px and the text ends in "…",
+      with no horizontal scroll.
+
+#### Tests
+- Unit: the order of the header controls; the language pick saves `PATCH /me` and applies; the theme
+  button switches and saves; the roles of the current company, another company and the group area.
+- E2E: the theme and language switches from the header at 768 and 1280 px; a long name is cut with
+  "…" within 240 px and no overflow; the name and roles show in the sticky header test.
+
+#### Implementation notes (2026-12-09)
+- **Web:** built in erp-web #72. `LanguageMenu` (`src/modules/people/account/language-menu.tsx`),
+  `ThemeToggleButton` (`src/app/theme/`), and the `header` variant of `UserMenu` with
+  `contextRoles()`.
+- **API:** no change.
+
 ### Open questions
 - None.
 

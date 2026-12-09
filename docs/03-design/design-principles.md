@@ -130,10 +130,12 @@ icon is BILO's head on Navy (BRD-01): if the mark changes, update `public/favico
   system). Every device starts light, even on a dark system, until the person picks another theme
   (owner decision, 2026-12-09). The choice is stored in the browser (`erp.theme`): it belongs to the
   device, not the account.
-- Two places set it:
+- Three places set it:
   - "Akun saya" (`/account`, PPL-05) shows all three choices;
   - **"Mode gelap"** in the user menu is a quick on/off switch at every screen size. On saves "Gelap",
-    off saves "Terang", and it shows on whenever the theme on screen is dark.
+    off saves "Terang", and it shows on whenever the theme on screen is dark;
+  - from 768 px, the **theme button** in the content header, next to the bell, switches between light
+    and dark in one tap (2026-12-09).
 - "Sistem" follows changes live, for example when the phone switches to dark mode at sunset.
 - **No flash of the wrong theme.** `public/theme-init.js` runs as a blocking script in `<head>`, before
   the stylesheet paints, and sets the `dark` class, `color-scheme` and the `theme-color` meta. It is an
@@ -149,7 +151,8 @@ icon is BILO's head on Navy (BRD-01): if the mark changes, update `public/favico
   BRD-02). This replaces the earlier rule "Anda, never kamu" (2026-12-01). The full guide is
   [voice-and-tone.md](voice-and-tone.md).
 - **Which language shows** (PPL-05): signed in, the user's own language (`users.locale`, changed in
-  "Akun saya" and applied as soon as it is saved). On the public pages (sign in, password reset,
+  "Akun saya" or, from 768 px, with the language button in the content header, and applied as soon as
+  it is saved). On the public pages (sign in, password reset,
   activation), the language picked on that device (`erp.language`), else the group's default.
 - Buttons use verbs: "Absen Masuk", "Ajukan Cuti", "Setujui".
 - Dates and times use the user's locale and the employee's timezone, with the zone shown when it differs

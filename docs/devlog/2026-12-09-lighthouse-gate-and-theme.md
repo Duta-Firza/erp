@@ -4,7 +4,7 @@
 - **Features:**
   - OPS-07: done;
   - OPS-08: added as `todo`;
-  - PPL-05: done again, after the theme change;
+  - PPL-05: done again, after the theme change and the header switches;
   - FND-08: the sidebar toggle, the sticky content header and the user menu at the top right;
   - PLT-05: specified, waiting for approval.
 - **Repos touched:** erp / erp-web
@@ -45,6 +45,13 @@
   - the content header stays at the top while the page scrolls, and side panels, section menus and
     sticky table headers now stick below it;
   - the user menu moved from the bottom of the sidebar to the top right, after the bell.
+- **erp-web #72 (PPL-05, FND-08): language, theme and profile in the content header**, at the owner's
+  request.
+  - The header now ends with the language button, the theme button, the bell and the profile.
+  - The language pick saves the account's language (`PATCH /me`).
+  - The profile shows the name and, under it, the roles in the current context, cut with "…" within
+    240 px.
+  - Phones are unchanged.
 - **PLT-05 (global search) specified**, for the free space in the content header: pages, colleagues
   (the existing directory endpoint) and Bantuan articles, with ⌘K. It waits for the owner's approval.
 - **Docs:**
@@ -72,6 +79,11 @@
   exists at every width, while the mobile top bar has little room. "Sistem" stays as a choice, but it is
   no longer the default. Spec: [people.md](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings).
 - **OPS-08 tracks the follow-up** that the owner approved with the gate.
+- **The header's language switch saves the account's language**, not the device's. Signed in, the
+  account's language always wins (PPL-05), so a device-only pick would be undone on the next load, and
+  the emails would stay in the old language.
+- **The profile's second line is the roles in the current context**, the same labels as the company
+  switcher, rather than the email (which the menu already shows) or the job position.
 - **The rail's toggle lives outside the rail.** The 72 px rail has no room beside the 44 px logo, and
   any spot below it falls among the menu items. The content header is already in the logo row, so the
   toggle sits there, as in apps that keep an icon rail. A button straddling the rail's edge was

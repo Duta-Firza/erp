@@ -69,7 +69,8 @@ Shared rules:
     same place whether the sidebar is open or the rail, right after the sidebar's edge. On tablet, the
     expanded drawer covers it, so the drawer has its own "Ciutkan menu" beside the logo;
   - the search field (PLT-05, once approved), in the free space;
-  - the bell, then the user menu, at the top right.
+  - the language switch, the theme switch, the bell, then the profile (the avatar with the name and,
+    under it, the roles, cut with "…"), at the top right (PPL-05 change, 2026-12-09).
 
   The toggle is a control, not a destination, so it never sits among the menu items. It first sat at
   the bottom of the sidebar, then beside the logo with the rail's copy right below it, where it read
