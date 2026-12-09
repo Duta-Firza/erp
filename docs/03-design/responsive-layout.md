@@ -201,6 +201,11 @@ and in the sidebar on tablet and desktop.
 5. Use the right input types for touch: `inputmode`, `type=date/time` or a custom picker, and a large
    tap area.
 6. Images and maps are fluid (`max-width: 100%`).
+7. **Printing shows the page content only** (owner request, 2026-12-09, for saving `/dev/brand` as a
+   PDF). The sidebar, rail, top app bar, tab bar, content header, banners, toasts and the development
+   devtools are hidden in print (`print:hidden`). The content takes the whole page, and colors print
+   as on screen without the browser's "Background graphics" option. Anything new that floats over the
+   page gets `print:hidden`, and cards that should not split across pages get `break-inside-avoid`.
 
 ## Verification
 

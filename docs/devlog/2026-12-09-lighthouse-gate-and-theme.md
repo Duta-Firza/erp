@@ -31,6 +31,13 @@
   logo in the rail, and the owner found it hard to spot there: it read as one more menu item, while it
   is a toggle. It now starts the content header, right after the logo, and the rail holds only the
   logo, the menu and the user menu. The content header shows on every page from 768 px.
+- **erp-web #70 (FND-08, FND-06): printing and the devtools shortcut.** The owner wanted to save
+  `/dev/brand` as a PDF, but the mobile bars and the TanStack devtools buttons printed too, and the
+  buttons sometimes covered controls on screen.
+  - Print now shows the page content only. Colors print without "Background graphics", and the brand
+    page keeps its panels whole across pages.
+  - In development, ⌥⇧D (Alt+Shift+D) hides or shows the devtools buttons, and the browser remembers
+    the choice.
 - **Docs:**
   - OPS-07's gate notes and open question 5;
   - ADR 0017's results;
@@ -72,6 +79,10 @@
 - **To check the gate offline**, download a run's `lighthouse-reports` artifact, copy the
   `*.report.json` files into `.lighthouseci/` as `lhr-<n>.json`, and run
   `lhci assert --config=lighthouserc.json`.
+
+- **To save the brand page as a PDF**, open `/dev/brand`, press ⌘P and pick "Save as PDF". Portrait A4
+  is about 12 pages, with cards two to a row. Landscape uses the desktop grid, with up to four cards a
+  row.
 
 ## Next step
 - OPS-01 (staging), when a VPS and a domain are available. It also runs Phase 4's deferred live checks.
