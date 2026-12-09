@@ -5,7 +5,8 @@
   - OPS-07: done;
   - OPS-08: added as `todo`;
   - PPL-05: done again, after the theme change;
-  - FND-08: the sidebar toggle moved into the logo row.
+  - FND-08: the sidebar toggle, the sticky content header and the user menu at the top right;
+  - PLT-05: specified, waiting for approval.
 - **Repos touched:** erp / erp-web
 
 ## Done
@@ -38,6 +39,14 @@
     page keeps its panels whole across pages.
   - In development, ⌥⇧D (Alt+Shift+D) hides or shows the devtools buttons, and the browser remembers
     the choice.
+- **erp-web #71 (FND-08): the sticky content header.** At the owner's request:
+  - the sidebar toggle stays in one place, at the start of the content header, whether the sidebar is
+    open or the rail (the tablet drawer keeps its own copy, since it covers the header);
+  - the content header stays at the top while the page scrolls, and side panels, section menus and
+    sticky table headers now stick below it;
+  - the user menu moved from the bottom of the sidebar to the top right, after the bell.
+- **PLT-05 (global search) specified**, for the free space in the content header: pages, colleagues
+  (the existing directory endpoint) and Bantuan articles, with ⌘K. It waits for the owner's approval.
 - **Docs:**
   - OPS-07's gate notes and open question 5;
   - ADR 0017's results;
@@ -69,7 +78,9 @@
   rejected: its 44 px touch area would overlap the logo on tablets.
 
 ## Open questions
-- None new. HR's review of the Bantuan articles and counsel's review of the privacy page are still
+- PLT-05: the sources in the first version, the phone entry point and recent searches (see
+  [the spec](../02-product/modules/platform-services.md#plt-05--global-search)).
+- Otherwise none new. HR's review of the Bantuan articles and counsel's review of the privacy page are still
   pending (see [the Phase 4 devlog](2026-12-09-phase-4-hardening.md)).
 
 ## Problems and notes

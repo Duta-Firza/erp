@@ -17,7 +17,7 @@ submodule, or `—` when the submodule is not involved.
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
 | 4 — Rollout & hardening | 5 | 4 | done except OPS-08 (todo: the performance follow-up) |
-| Cross-cutting — Brand & experience | 2 | 2 | done |
+| Cross-cutting — Brand & experience | 3 | 2 | done except PLT-05 (spec, waiting for approval) |
 
 ## Phase 0 — Workspace and engineering foundation
 
@@ -30,7 +30,7 @@ submodule, or `—` when the submodule is not involved.
 | FND-05 | API skeleton | done | done | — | — | erp-api#1: NestJS 11 + Fastify, zod config, pino, health, problem+json, Drizzle, Testcontainers, worker |
 | FND-06 | Web skeleton | done | — | done | — | erp-web#1: Vite 8, React 19, TanStack Router/Query, Tailwind 4 + shadcn, i18n, PWA, Playwright |
 | FND-07 | API contract pipeline | done | done | done | — | erp-api#2 emits `openapi.json`; erp-web#4 orval client, fetch wrapper, `gen:api:check` |
-| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean; erp-web#13 softer dark theme (#1e1e21 background, off-white text); erp-web#68 and #69 sidebar toggle in the logo row, at the start of the content header with the rail (2026-12-09); erp-web#70 print shows the page content only |
+| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean; erp-web#13 softer dark theme (#1e1e21 background, off-white text); erp-web#68 and #69 sidebar toggle in the logo row, at the start of the content header with the rail (2026-12-09); erp-web#70 print shows the page content only; erp-web#71 sticky content header with the toggle in one place and the user menu at the top right |
 | FND-09 | Continuous integration | done | done | done | — | erp-api#3/#4, erp-web#3/#5: CI + Dependabot; branch protection unavailable on the GitHub plan |
 
 ## Phase 1 — Platform core
@@ -111,6 +111,7 @@ submodule, or `—` when the submodule is not involved.
 |---|---|---|---|---|---|---|
 | BRD-01 | BILO visual identity | done | done | done | [spec](../03-design/bilo.md) | erp-api#57 (product name); erp-web#50 (BILO, Navy accent, icons, states, auth pages, `/dev/brand`), #51, #52 (placements, Home greeting), #53 |
 | BRD-02 | Friendly professional voice | done | done | done | [spec](../03-design/voice-and-tone.md) | erp-api#57 (notifications, emails); erp-web#51, #52 (every namespace); "kamu" replaces "Anda" |
+| PLT-05 | Global search | spec | — | todo | [spec](../02-product/modules/platform-services.md#plt-05--global-search) | Owner request 2026-12-09: the search field in the content header. Waiting for approval |
 
 ## Backlog — Phase 5+ epics
 

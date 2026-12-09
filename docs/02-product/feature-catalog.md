@@ -95,6 +95,7 @@ of that module is specified.
 | ATT-12 | Attendance correction request | Request to fix a missing or wrong clock event, routed through the approval engine. |
 | ATT-13 | Leave and attendance integration | Approved leave marks the affected attendance days as "on leave". |
 | PLT-04 | Notifications | In-app notification center, email and Web Push for the installed PWA. |
+| PLT-05 | Global search | The search field in the content header (⌘K): pages, colleagues and Bantuan articles. |
 
 ## Phase 4 — Rollout and hardening
 

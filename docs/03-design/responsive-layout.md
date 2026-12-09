@@ -33,7 +33,7 @@ Breakpoints match Tailwind's `md` (768 px) and `lg` (1024 px).
 | Part | Mobile (< 768 px) | Tablet (768–1023 px) | Desktop (≥ 1024 px) |
 |---|---|---|---|
 | Identity | `TopAppBar`: sticky, 56 px plus the top safe area, app mark and name (the company switcher replaces the name in ORG-03). Detail pages pass `title` and `backTo` for a back arrow. | Top of the rail: app mark | Top of the sidebar: app mark and name |
-| Navigation | `BottomTabBar`: fixed, 64 px plus the bottom safe area, one column per item (four or five), 24 px icons with 12 px labels, the active tab tinted with the accent | Icon rail, 72 px, with tooltips. The toggle at the start of the content header, right after the logo, expands it to 256 px **over** the content with a scrim. It closes on navigation, on Escape or on a tap outside. | Grouped sidebar, 256 px, with group labels ("Menu utama", "Akun"). The toggle beside the logo or company switcher collapses it to the 72 px rail. The choice is remembered (`erp.sidebar.collapsed`). |
+| Navigation | `BottomTabBar`: fixed, 64 px plus the bottom safe area, one column per item (four or five), 24 px icons with 12 px labels, the active tab tinted with the accent | Icon rail, 72 px, with tooltips. The toggle at the start of the content header expands it to 256 px **over** the content with a scrim; the drawer, which covers the content header, has its own toggle beside the logo. It closes on navigation, on Escape or on a tap outside. | Grouped sidebar, 256 px, with group labels ("Menu utama", "Akun"). The toggle at the start of the content header collapses it to the 72 px rail and expands it again, from the same place. The choice is remembered (`erp.sidebar.collapsed`). |
 | Content | Single column, 16 px side padding, bottom padding equal to the tab bar so nothing hides behind it | Offset by the rail, 24 px padding | Offset by the sidebar or rail, 32 px padding, max width 1152 px |
 | Page title | `PageHeader` h1 at the top of the content (24 px) | `PageHeader` (30 px) | `PageHeader` (30 px), with actions inline at the right |
 | Sticky action | `StickyActionBar` fixed directly above the tab bar, full-width buttons, with a spacer so content can scroll clear of it | Inline at the end of the content, right-aligned | Same as tablet |
@@ -59,17 +59,25 @@ Shared rules:
 ### Phase 1 seams
 
 - The company switcher replaces the app name in the top app bar and the sidebar header (ORG-03).
-- The user menu sits in the mobile top app bar and at the bottom of the rail or sidebar.
-- **The sidebar toggle sits in the logo row** (owner decisions, 2026-12-09, as in most apps). It is an
-  icon button with a tooltip ("Ciutkan menu", "Perluas menu"):
-  - with the sidebar open, it sits at the end of the sidebar header, beside the logo or company
-    switcher;
-  - with the rail, it starts the content header, right after the logo. The content header shows on
-    every page from 768 px and continues the sidebar header's 56 px row.
+- The user menu sits at the end of the mobile top app bar and, from 768 px, at the end of the content
+  header, after the bell (owner decision, 2026-12-09). It used to sit at the bottom of the rail or
+  sidebar.
+- **The content header** (owner decisions, 2026-12-09) shows on every signed-in page from 768 px. It
+  continues the sidebar header's 56 px row and **stays at the top while the page scrolls**, like the
+  phone's top app bar. In order:
+  - the sidebar toggle, an icon button with a tooltip ("Ciutkan menu", "Perluas menu"). It sits in the
+    same place whether the sidebar is open or the rail, right after the sidebar's edge. On tablet, the
+    expanded drawer covers it, so the drawer has its own "Ciutkan menu" beside the logo;
+  - the search field (PLT-05, once approved), in the free space;
+  - the bell, then the user menu, at the top right.
 
-  It is a control, not a destination, so it never sits among the menu items. It first sat at the
-  bottom, under the user menu, and then right below the logo in the rail, where it read as one more
-  menu item.
+  The toggle is a control, not a destination, so it never sits among the menu items. It first sat at
+  the bottom of the sidebar, then beside the logo with the rail's copy right below it, where it read
+  as one more menu item.
+- **Sticky offsets.** `--header-height` is the sticky header's height (56 px plus the top safe area).
+  Side panels and section menus stick at `--sticky-top` (32 px below it), table headers that stick to
+  the page at `--header-height`, and anchors and focused fields scroll into view below it
+  (`scroll-padding-top`).
 - Sidebar groups: Menu utama, Pengaturan perusahaan, Administrasi, Kelola grup, Akun.
 - Company routes live under `/$company`. The group area lives under `/group`, with its own navigation.
 - The account area lives under `/account` (PPL-05), outside any company: "Akun saya" is the hub, and
@@ -115,9 +123,9 @@ Sign in, forgot password, reset password and activation share `PublicPage`, with
 - **The bell** (PLT-04):
   - phones: in the top app bar, between the company switcher and the avatar. It links to
     `/notifications`;
-  - from 768 px: in a **content header** at the top right of the content (`AppShell.headerActions`).
-    It opens a panel with the latest 20 notifications. The content header scrolls with the page,
-    because many side panels stick to the top of the viewport.
+  - from 768 px: in the **content header** at the top right of the content (`AppShell.headerActions`),
+    before the user menu. It opens a panel with the latest 20 notifications. The content header first
+    scrolled with the page; since 2026-12-09 it stays at the top, and side panels stick below it.
 - **Notifications** live at `/notifications`, outside any company, and the notification settings at
   `/account/notifications`, an AccountLayout section.
 - **"Persetujuan"** (APR-02) shows when `/me` says `canApprove` for the company. The tab and the sidebar

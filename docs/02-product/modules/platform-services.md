@@ -9,7 +9,8 @@ Shared services that every business module uses:
 - the audit log (PLT-01);
 - file storage (PLT-02);
 - transactional email (PLT-03);
-- notifications (PLT-04).
+- notifications (PLT-04);
+- global search (PLT-05), the search field in the content header.
 
 They have little UI of their own. Their contracts are what other modules call, so they are kept small
 and stable. Database contexts follow [ADR 0009](../../adr/0009-rls-session-contexts.md).
@@ -806,3 +807,104 @@ as the record of those decisions.
    mailbox during OPS-01.
 10. Is Safari's Declarative Web Push (iOS 18.4+) needed now? Proposed: no; the service worker handles
     every browser.
+
+---
+
+## PLT-05 — Global search
+
+**Status:** spec · **Owner approval:** pending · **Approved on:** —
+
+The owner asked for a search bar in the empty middle of the desktop content header (2026-12-09), next
+to the sticky header, the sidebar toggle and the user menu (FND-08 change, erp-web #71). This feature
+fills that space. It finds **where to go**: a page, a colleague or a Bantuan article. It does not search
+records (requests, attendance days, audit entries) in this version.
+
+### User stories
+- As an employee, I want to type "cuti" and jump to the leave page, so I do not have to remember which
+  menu holds it.
+- As an employee, I want to find a colleague by name and open their profile from anywhere.
+- As anyone, I want to find the Bantuan article for my question without opening Bantuan first.
+- As a keyboard user, I want one shortcut that opens the search from any page.
+
+### Acceptance criteria
+- [ ] Given a signed-in page at 768 px or wider, then the content header shows a search field between
+      the sidebar toggle and the bell: "Cari menu, rekan, atau bantuan" with a ⌘K hint (Ctrl K outside
+      macOS). Below 768 px, a search icon in the top app bar, before the bell, does the same.
+- [ ] Given I click the field, tap the icon or press ⌘K / Ctrl+K anywhere, then the search opens with
+      the cursor in the input. It is a centered dialog near the top on tablet and desktop, and a
+      full-screen sheet on phones. Pressing the shortcut again, or Esc, closes it.
+- [ ] Given the input is empty, then the main menu destinations show as suggestions.
+- [ ] Given I type, then results show as I type, grouped as **Menu**, **Rekan kerja** and **Bantuan**,
+      up to five per group. Matching ignores case and accents, and matches word prefixes and synonyms
+      ("izin" finds Cuti, "absen" finds Absensi), in Indonesian and English.
+- [ ] Given ↑/↓, then the active result moves across groups; Enter opens it; a click or tap opens it.
+      Opening a result closes the search and navigates.
+- [ ] Given at least 2 characters inside a company where I may read the directory, then "Rekan kerja"
+      lists matching colleagues of the active company (avatar, name, position), and "Lihat semua di
+      Direktori" opens Direktori with the same query (`?q=`).
+- [ ] Given no result in any group, then BILO `search` shows "Hmm, belum ketemu “{{query}}”" with links
+      to Bantuan and, when allowed, Direktori.
+- [ ] Given the device is offline, then Menu and Bantuan still work, and "Rekan kerja" says that
+      colleagues can be searched when online.
+- [ ] Given the colleague search fails, then that group shows a compact error with "Coba lagi", and
+      the other groups still work.
+- [ ] Given the group area (`/group`), then Menu lists the group pages and there is no colleague group.
+
+### Business rules and edge cases
+- **Menu** comes from the same role-aware navigation list as the sidebar (`useNavItems`), plus the
+  account sections and the way into the group area when allowed. It never offers a page the person
+  cannot open. Each entry has synonyms in the `common` namespace, in both languages.
+- **Rekan kerja** calls the existing `GET /api/v1/directory?query=&limit=5` after a 250 ms pause, with
+  at least 2 characters. It shows exactly what Direktori shows, under the same visibility rules
+  (PPL-03). Stale answers are dropped when the query changes.
+- **Bantuan** uses the in-house Bantuan search (`help-search.ts`, OPS-06) over the articles the person
+  can see, offline included.
+- Ranking: a title or label match ranks above a synonym or keyword match. Within a tie, the menu order
+  or the article order applies.
+- **Privacy:** queries are not stored or logged anywhere, are not sent anywhere but the directory
+  endpoint, and never appear in error reports. There are no recent searches in this version.
+- The shortcut works while the search is closed and no other dialog is open. Inside text fields it
+  still works, because ⌘K / Ctrl+K types nothing.
+
+### Permissions
+| Action | Permission | Data scope |
+|---|---|---|
+| Search menu and Bantuan | signed in | own navigation and articles |
+| Search colleagues | `people.directory.read` | active company, PPL-03 visibility |
+
+### API
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/directory` | Existing (PPL-03): `?query=&limit=5` for the colleague group |
+
+No new endpoint and no API change.
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Entry point | Search icon in the top app bar, before the bell | Search field in the content header, after the toggle (it shrinks to fit) | Search field in the content header, after the toggle, up to 28 rem wide |
+| Search | Full-screen sheet: the input on top with "Batal", results as a list below | Centered dialog near the top, up to 36 rem wide, results scroll inside | Same as tablet, with ⌘K and ↑↓ ↵ hints in the footer |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- None: searching reads only, as in Direktori and Bantuan.
+
+### Tests
+- Unit: matching (case, accents, word prefixes, synonyms in both languages), ranking, the Menu source
+  follows permissions, no colleague group without `people.directory.read` or in the group area,
+  stale directory answers are dropped, offline and error states, and the keyboard (⌘K, ↑/↓, Enter, Esc).
+- E2E: ⌘K opens the search on desktop; "cuti" then Enter opens Cuti; a colleague opens their profile;
+  "Lihat semua di Direktori" carries the query; the phone icon opens the full-screen sheet; axe on the
+  open search in both themes; no overflow at 360, 768 and 1280 px.
+
+### Implementation notes (planned)
+- The search is an in-house combobox (WAI-ARIA combobox with a listbox) on the existing dialog and
+  sheet components, reusing the Bantuan normalizer. It adds no dependency, so it needs no ADR.
+
+### Open questions
+1. Sources in this version: pages, colleagues and Bantuan (recommended), or also records such as a
+   request by its number (this needs a new API and a permission review)?
+2. Phones: the search icon in the top app bar (recommended), or tablet and desktop only?
+3. Recent searches: none for now (recommended, for privacy), or remember the last few on the device?
