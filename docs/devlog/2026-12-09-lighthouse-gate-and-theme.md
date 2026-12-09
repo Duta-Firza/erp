@@ -7,7 +7,7 @@
   - PPL-05: done again, after the theme change and the header switches;
   - FND-08: the sidebar toggle, the sticky content header and the user menu at the top right;
   - PLT-05: specified, waiting for approval.
-- **Repos touched:** erp / erp-web
+- **Repos touched:** erp / erp-web / erp-api
 
 ## Done
 - **The owner's review of Phase 4:**
@@ -52,6 +52,16 @@
   - The profile shows the name and, under it, the roles in the current context, cut with "…" within
     240 px.
   - Phones are unchanged.
+- **erp-web #73 (FND-08): side panels stick below the sticky header.** Eleven section menus and detail
+  panels still stuck at a fixed 32 px (`top-8`), so after #71 the header covered their first 24 px. They
+  now use `--sticky-top`, and an e2e test measures the gap.
+- **erp-web #74 and erp-api #68 (PPL-05, PLT-04): the user menu fits each width**, at the owner's
+  request.
+  - On phones the user menu holds "Bahasa" (radio items that save the account's language) next to
+    "Mode gelap".
+  - From 768 px the user menu leaves both out, since the header's buttons sit beside it.
+  - The notification settings are now "Pengaturan notifikasi", so they no longer share the name
+    "Notifikasi" with the bell's list. The list links to them, and the email footer names them.
 - **PLT-05 (global search) specified**, for the free space in the content header: pages, colleagues
   (the existing directory endpoint) and Bantuan articles, with ⌘K. It waits for the owner's approval.
 - **Docs:**
@@ -82,6 +92,12 @@
 - **The header's language switch saves the account's language**, not the device's. Signed in, the
   account's language always wins (PPL-05), so a device-only pick would be undone on the next load, and
   the emails would stay in the old language.
+- **Each width offers each switch once.** The phone's user menu holds the language and "Mode gelap"
+  because the top bar has no room; from 768 px they are buttons in the header, so the menu beside them
+  would only repeat them. The language on phones is a short radio list rather than a submenu, which on
+  a 360 px screen would open over the menu itself.
+- **The settings take the longer name.** "Notifikasi" stays with the list, which the bell and its badge
+  already name, and the settings become "Pengaturan notifikasi" wherever they appear.
 - **The profile's second line is the roles in the current context**, the same labels as the company
   switcher, rather than the email (which the menu already shows) or the job position.
 - **The rail's toggle lives outside the rail.** The 72 px rail has no room beside the 44 px logo, and
@@ -99,6 +115,9 @@
 - **The late shift on Persetujuan:** the request type chips arrive after the first paint, wrap to a
   second line on phones and push the list down. Cuti shifts in the same way when its sections arrive.
   OPS-08 should remove both.
+- **Fixed offsets under a sticky header.** #71 moved the panels it knew about to `--sticky-top`, but
+  the ones written with `top-8` were missed. `responsive-layout.md` now says never to use a fixed offset
+  inside the shell.
 - **To check the gate offline**, download a run's `lighthouse-reports` artifact, copy the
   `*.report.json` files into `.lighthouseci/` as `lhr-<n>.json`, and run
   `lhci assert --config=lighthouserc.json`.

@@ -408,7 +408,7 @@ Web Push to the installed PWA ([ADR 0013](../../adr/0013-web-push-notifications.
       read. One that arrived in the meantime stays unread.
 - [ ] Given a company the user can no longer open, then its notifications are hidden from the list and
       the count.
-- [ ] Given "Akun saya → Notifikasi" (`/account/notifications`), then every type the user can receive
+- [ ] Given "Akun saya → Pengaturan notifikasi" (`/account/notifications`), then every type the user can receive
       is listed by category with the switches "Email" and "Push", starting from the defaults below.
       In-app is always on and shown as "Selalu tampil di aplikasi". A change is saved at once, applies
       in every company, and is audited.
@@ -667,7 +667,7 @@ None of these takes `X-Company-Id`. They are added to the session-only route lis
 |---|---|---|---|
 | Bell (shell) | In the TopAppBar between the company switcher and the avatar; 44 px; a count badge | At the top right of the content header | Same |
 | Notifikasi (`/notifications`) | Full-screen page: "Semua"/"Belum dibaca" SegmentedControl, NotificationItems, "Tandai semua dibaca" in the top bar menu, infinite scroll; empty state "Belum ada notifikasi." | A panel from the bell (at most 400 px wide and 70dvh) with the latest 20 and "Lihat semua" | Same as tablet |
-| Notifikasi settings (`/account/notifications`, AccountLayout) | The card "Notifikasi push di perangkat ini" (state and action), then the types grouped by category, each row with "Email" and "Push" switches (44 px) and "Selalu tampil di aplikasi"; then "Perangkat dengan notifikasi push" with "Hapus" | Same | Section menu and page |
+| Pengaturan notifikasi (`/account/notifications`, AccountLayout; called "Notifikasi" until 2026-12-09) | The card "Notifikasi push di perangkat ini" (state and action), then the types grouped by category, each row with "Email" and "Push" switches (44 px) and "Selalu tampil di aplikasi"; then "Perangkat dengan notifikasi push" with "Hapus" | Same | Section menu and page |
 | Push prompt card | On Home and on the approvals inbox when push is supported and the permission is undecided: "Aktifkan notifikasi agar Anda tahu saat ada pengajuan baru." with "Aktifkan" and "Nanti saja" (hidden for 30 days on this device) | Same | Same |
 | Install guide (iOS) | Bottom sheet: tap "Bagikan", choose "Tambahkan ke Layar Utama", open the app from the Home Screen, then tap "Aktifkan" | Dialog | Dialog |
 
@@ -787,6 +787,18 @@ InstallGuideSheet.
 - **`emailLocked`:** a type can force its email on. The settings answer carries `locked` for each
   channel, and turning a locked email off answers `422 NOTIFICATION_EMAIL_LOCKED`. `account.security` is
   the first locked type, because a stranger with the password must not be able to silence it.
+
+### Later changes (2026-12-09): the settings get their own name
+Owner decision, 2026-12-09: the user menu showed two kinds of "Notifikasi" (the bell's list and the
+settings), which read as the same thing.
+
+- The settings are **"Pengaturan notifikasi"** ("Notification settings") everywhere: the user menu,
+  Lainnya, the "Akun saya" section menu and hub, and the page title. "Notifikasi" is only the list.
+- The list page (`/notifications`) links to "Pengaturan notifikasi" beside "Tandai semua dibaca".
+- The footer of notification emails says "Akun saya → Pengaturan notifikasi" ("My account →
+  Notification settings").
+- Built in erp-web #74 and erp-api #68. The full change is under PPL-05's change "the user menu fits
+  each width" in [people.md](people.md).
 
 ### Open questions
 Resolved on 2026-12-03: the owner approved every proposed default below. The questions stay listed

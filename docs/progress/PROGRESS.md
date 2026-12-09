@@ -30,7 +30,7 @@ submodule, or `—` when the submodule is not involved.
 | FND-05 | API skeleton | done | done | — | — | erp-api#1: NestJS 11 + Fastify, zod config, pino, health, problem+json, Drizzle, Testcontainers, worker |
 | FND-06 | Web skeleton | done | — | done | — | erp-web#1: Vite 8, React 19, TanStack Router/Query, Tailwind 4 + shadcn, i18n, PWA, Playwright |
 | FND-07 | API contract pipeline | done | done | done | — | erp-api#2 emits `openapi.json`; erp-web#4 orval client, fetch wrapper, `gen:api:check` |
-| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean; erp-web#13 softer dark theme (#1e1e21 background, off-white text); erp-web#68 and #69 sidebar toggle in the logo row, at the start of the content header with the rail (2026-12-09); erp-web#70 print shows the page content only; erp-web#71 sticky content header with the toggle in one place and the user menu at the top right |
+| FND-08 | Design foundation | done | — | done | — | erp-web#2: tokens (accent blue-600), themes, app shell, core components, axe AA clean; erp-web#13 softer dark theme (#1e1e21 background, off-white text); erp-web#68 and #69 sidebar toggle in the logo row, at the start of the content header with the rail (2026-12-09); erp-web#70 print shows the page content only; erp-web#71 sticky content header with the toggle in one place and the user menu at the top right; erp-web#73 side panels stick below it |
 | FND-09 | Continuous integration | done | done | done | — | erp-api#3/#4, erp-web#3/#5: CI + Dependabot; branch protection unavailable on the GitHub plan |
 
 ## Phase 1 — Platform core
@@ -53,7 +53,7 @@ submodule, or `—` when the submodule is not involved.
 | PPL-02 | Multi-company person | done | done | done | [spec](../02-product/modules/people.md#ppl-02--multi-company-person) | erp-api#26; erp-web#24 (`/account/companies`, default company opens first) |
 | PPL-03 | Employee directory and profile | done | done | done | [spec](../02-product/modules/people.md#ppl-03--employee-directory-and-profile) | erp-api#28, #29; erp-web#26, #27 (directory, profiles, my team, admin navigation rule) |
 | PPL-04 | Bulk employee import | done | done | done | [spec](../02-product/modules/people.md#ppl-04--bulk-employee-import) | erp-api#30, #31; erp-web#28 (XLSX/CSV import with preview and error report; [ADR 0011](../adr/0011-spreadsheet-import-libraries.md)) |
-| PPL-05 | My profile and account settings | done | done | done | [spec](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings) | erp-api#25; erp-web#23 (`/account` with photo, phone, language and theme), #67 (light by default, "Mode gelap" in the user menu, 2026-12-09); erp-web#72 language, theme and profile (name and roles) in the content header (2026-12-09) |
+| PPL-05 | My profile and account settings | done | done | done | [spec](../02-product/modules/people.md#ppl-05--my-profile-and-account-settings) | erp-api#25; erp-web#23 (`/account` with photo, phone, language and theme), #67 (light by default, "Mode gelap" in the user menu, 2026-12-09); erp-web#72 language, theme and profile (name and roles) in the content header (2026-12-09); erp-web#74 language in the phone's user menu, none of it in the header's |
 | PLT-01 | Audit log | done | done | done | [spec](../02-product/modules/platform-services.md#plt-01--audit-log) | erp-api#5, #11, #12; erp-web#12 (company and group viewers) |
 | PLT-02 | File storage | done | done | done | [spec](../02-product/modules/platform-services.md#plt-02--file-storage) | erp-api#23; erp-web#22 (logo uploads); production storage still an OPS-01 decision |
 | PLT-03 | Transactional email | done | done | — | [spec](../02-product/modules/platform-services.md#plt-03--transactional-email) | erp-api#19 (nodemailer worker, `email:test`); production SMTP provider still to choose (OPS-01) |
@@ -93,7 +93,7 @@ submodule, or `—` when the submodule is not involved.
 | LEV-08 | HR leave administration | done | done | done | [spec](../02-product/modules/leave.md#lev-08--hr-leave-administration) | erp-api#55, #56 (HR preview); erp-web#48, #49 (Kelola, bulk grants, opening import, exports) |
 | ATT-12 | Attendance correction request | done | done | done | [spec](../02-product/modules/attendance.md#att-12--attendance-correction-request) | erp-api#53, #56 (HR preview); erp-web#46, #49 (correction requests, HR corrections) |
 | ATT-13 | Leave and attendance integration | done | done | done | [spec](../02-product/modules/attendance.md#att-13--leave-and-attendance-integration) | erp-api#51 (calendar port and hook), #52; erp-web#45 |
-| PLT-04 | Notifications | done | done | done | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | erp-api#46; erp-web#40 (service worker), #41; ADR 0013; push to a real browser not tried in local runs |
+| PLT-04 | Notifications | done | done | done | [spec](../02-product/modules/platform-services.md#plt-04--notifications) | erp-api#46; erp-web#40 (service worker), #41; ADR 0013; push to a real browser not tried in local runs; erp-web#74 and erp-api#68 rename the settings "Pengaturan notifikasi" (2026-12-09) |
 
 ## Phase 4 — Rollout and hardening
 

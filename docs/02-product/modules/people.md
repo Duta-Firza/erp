@@ -797,12 +797,12 @@ profile shows the name with the role under it.
   (12 px), at most 240 px wide. Long text ends in "…". The roles shown are:
   - in a company, the person's roles there ("Admin HR · Karyawan");
   - in the group area, the group roles ("Super Admin Grup");
-  - elsewhere (Akun saya, Notifikasi, Bantuan), the roles in the company `/` opens.
+  - elsewhere (Akun saya, the notification list, Bantuan), the roles in the company `/` opens.
 
   A Group Super Admin with no role in the company shows the group roles. The accessible name is "Menu
   akun: <name>, <roles>".
-- **Phones** are unchanged. The top app bar has no room, so the language stays in "Akun saya" and the
-  quick theme switch in the user menu.
+- **Phones** have no room in the top app bar. The quick theme switch stays in the user menu, and the
+  language joined it later the same day (see the next change).
 - **Guides.** "Mengenal BILO" and "Akun saya" mention the buttons at the top.
 
 #### Acceptance criteria
@@ -826,6 +826,46 @@ profile shows the name with the role under it.
   `ThemeToggleButton` (`src/app/theme/`), and the `header` variant of `UserMenu` with
   `contextRoles()`.
 - **API:** no change.
+
+### Change (2026-12-09): the user menu fits each width, and notification settings get their own name
+Owner decisions, 2026-12-09: on phones the language is in the user menu, like "Mode gelap"; where the
+language and theme buttons sit in the header, the user menu leaves them out; and the two "Notifikasi"
+entries (the list and its settings) must not share a name.
+
+- **Phones** (the user menu at the end of the top app bar): after the account pages come "Mode
+  gelap" and then **"Bahasa"**, with "Bahasa Indonesia" and "English" as radio items, each named in its
+  own language. A pick saves the account's language (`PATCH /me`, as the header's language button
+  does), applies at once and keeps the menu open, so the person sees the change.
+- **From 768 px** (the user menu at the end of the content header): no "Mode gelap" and no language,
+  because the buttons beside it do both.
+- **Notification settings** (`/account/notifications`, PLT-04) are now **"Pengaturan notifikasi"**
+  ("Notification settings") in the user menu, Lainnya, the "Akun saya" section menu and hub, and the
+  page title. **"Notifikasi"** is only the list the bell opens. The list page links to "Pengaturan
+  notifikasi", and the notification emails' footer names it ("Akun saya → Pengaturan notifikasi").
+- **Guides.** "Mengenal BILO", "Akun saya", "Notifikasi" and "Pasang aplikasi" follow.
+
+#### Acceptance criteria
+- [ ] Given a phone, when I open the user menu, then it shows "Mode gelap" and "Bahasa" with the
+      current language checked.
+- [ ] Given I pick "English" there, then `PATCH /me` saves `locale: "en"`, the app switches to English
+      and the menu stays open.
+- [ ] Given 768 px or wider, when I open the user menu, then it shows neither "Mode gelap" nor the
+      languages.
+- [ ] Given any width, then the user menu, Lainnya and "Akun saya" name the settings "Pengaturan
+      notifikasi", and its page title matches; the bell and the list keep "Notifikasi".
+- [ ] Given the notifications page, when I tap "Pengaturan notifikasi", then the settings open.
+
+#### Tests
+- Unit: the phone menu's language pick saves and keeps the menu open; the header's menu has no theme
+  or language items; the menu names "Pengaturan notifikasi".
+- E2E: the phone menu switches the language; the header's menu leaves out both, at 768 and 1280 px;
+  the list links to the settings; the responsive and axe checks of `/account/notifications` use the new
+  heading.
+
+#### Implementation notes (2026-12-09)
+- **Web:** built in erp-web #74. `useLanguageChoice()` and `LanguageRadioItems` are shared by
+  `LanguageMenu` and the phone's `UserMenu`.
+- **API:** erp-api #68 changes the email footer only.
 
 ### Open questions
 - None.

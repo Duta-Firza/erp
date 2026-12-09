@@ -61,7 +61,8 @@ Shared rules:
 - The company switcher replaces the app name in the top app bar and the sidebar header (ORG-03).
 - The user menu sits at the end of the mobile top app bar and, from 768 px, at the end of the content
   header, after the bell (owner decision, 2026-12-09). It used to sit at the bottom of the rail or
-  sidebar.
+  sidebar. On phones its menu also holds "Mode gelap" and the language ("Bahasa"); from 768 px it
+  leaves both to the header's buttons beside it (PPL-05 change, 2026-12-09).
 - **The content header** (owner decisions, 2026-12-09) shows on every signed-in page from 768 px. It
   continues the sidebar header's 56 px row and **stays at the top while the page scrolls**, like the
   phone's top app bar. In order:
@@ -78,7 +79,8 @@ Shared rules:
 - **Sticky offsets.** `--header-height` is the sticky header's height (56 px plus the top safe area).
   Side panels and section menus stick at `--sticky-top` (32 px below it), table headers that stick to
   the page at `--header-height`, and anchors and focused fields scroll into view below it
-  (`scroll-padding-top`).
+  (`scroll-padding-top`). Inside the shell, never stick at a fixed offset such as `top-8`: the header
+  would cover it (fixed in erp-web #73). Only the public pages, which have no sticky header, do.
 - Sidebar groups: Menu utama, Pengaturan perusahaan, Administrasi, Kelola grup, Akun.
 - Company routes live under `/$company`. The group area lives under `/group`, with its own navigation.
 - The account area lives under `/account` (PPL-05), outside any company: "Akun saya" is the hub, and
@@ -128,7 +130,8 @@ Sign in, forgot password, reset password and activation share `PublicPage`, with
     before the user menu. It opens a panel with the latest 20 notifications. The content header first
     scrolled with the page; since 2026-12-09 it stays at the top, and side panels stick below it.
 - **Notifications** live at `/notifications`, outside any company, and the notification settings at
-  `/account/notifications`, an AccountLayout section.
+  `/account/notifications`, an AccountLayout section. The list is "Notifikasi" and the settings are
+  "Pengaturan notifikasi", so the two never share a name; the list links to the settings (2026-12-09).
 - **"Persetujuan"** (APR-02) shows when `/me` says `canApprove` for the company. The tab and the sidebar
   link carry the waiting count. The company switcher shows the waiting count next to each other
   company.
