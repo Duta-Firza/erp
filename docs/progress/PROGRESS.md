@@ -5,8 +5,8 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 4 (rollout and hardening) is done: OPS-04 to OPS-07 are done, with the Lighthouse gate decided on 2026-12-09. OPS-08 (page data preloading) is the approved performance follow-up. Phases 2 and 3 and the brand work (BRD-01, BRD-02) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 and Phase 4's deferred live checks wait for a server.
-**Last updated:** 2026-12-09
+**Current phase:** Phase 4 (rollout and hardening) is done: OPS-04 to OPS-07 are done, with the Lighthouse gate decided on 2026-12-09. OPS-08 (page data preloading) is the approved performance follow-up. Phases 2 and 3 and the brand and experience work (BRD-01, BRD-02, PLT-05) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 and Phase 4's deferred live checks wait for a server.
+**Last updated:** 2026-12-10
 
 ## Summary
 
@@ -17,7 +17,7 @@ submodule, or `—` when the submodule is not involved.
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
 | 4 — Rollout & hardening | 5 | 4 | done except OPS-08 (todo: the performance follow-up) |
-| Cross-cutting — Brand & experience | 3 | 2 | done except PLT-05 (spec, waiting for approval) |
+| Cross-cutting — Brand & experience | 3 | 3 | done |
 
 ## Phase 0 — Workspace and engineering foundation
 
@@ -111,7 +111,7 @@ submodule, or `—` when the submodule is not involved.
 |---|---|---|---|---|---|---|
 | BRD-01 | BILO visual identity | done | done | done | [spec](../03-design/bilo.md) | erp-api#57 (product name); erp-web#50 (BILO, Navy accent, icons, states, auth pages, `/dev/brand`), #51, #52 (placements, Home greeting), #53 |
 | BRD-02 | Friendly professional voice | done | done | done | [spec](../03-design/voice-and-tone.md) | erp-api#57 (notifications, emails); erp-web#51, #52 (every namespace); "kamu" replaces "Anda" |
-| PLT-05 | Global search | spec | — | todo | [spec](../02-product/modules/platform-services.md#plt-05--global-search) | Owner request 2026-12-09: the search field in the content header. Waiting for approval |
+| PLT-05 | Global search | done | — | done | [spec](../02-product/modules/platform-services.md#plt-05--global-search) | Owner request 2026-12-09: the search field in the content header. Approved 2026-12-10 with every recommendation; erp-web#75 (menus, colleagues and Bantuan; ⌘K / Ctrl+K) |
 
 ## Backlog — Phase 5+ epics
 

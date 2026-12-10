@@ -38,6 +38,7 @@ Breakpoints match Tailwind's `md` (768 px) and `lg` (1024 px).
 | Page title | `PageHeader` h1 at the top of the content (24 px) | `PageHeader` (30 px) | `PageHeader` (30 px), with actions inline at the right |
 | Sticky action | `StickyActionBar` fixed directly above the tab bar, full-width buttons, with a spacer so content can scroll clear of it | Inline at the end of the content, right-aligned | Same as tablet |
 | Dialogs | Bottom sheet: full width, anchored to the bottom, rounded top corners (16 px), slides up, max 90% of the dynamic viewport height, bottom safe area respected | Centered dialog, max 512 px wide | Same as tablet |
+| Global search (PLT-05) | A search icon in the top app bar, before the bell. The search is a full-screen sheet: the input with "Batal" on top, results below | The field in the content header. The search is a dialog 12% from the top, at most 576 px wide, with results scrolling inside | Same as tablet, with the ↑↓ ↵ Esc hints in its footer. ⌘K or Ctrl+K opens and closes it everywhere |
 | Toasts | Top center, below the app bar | Bottom right | Bottom right |
 | Offline | `OfflineBanner` under the app bar | Top of the content | Top of the content |
 
@@ -69,7 +70,8 @@ Shared rules:
   - the sidebar toggle, an icon button with a tooltip ("Ciutkan menu", "Perluas menu"). It sits in the
     same place whether the sidebar is open or the rail, right after the sidebar's edge. On tablet, the
     expanded drawer covers it, so the drawer has its own "Ciutkan menu" beside the logo;
-  - the search field (PLT-05, once approved), in the free space;
+  - the search field (PLT-05, 2026-12-10), in the free space, up to 448 px wide from 1024 px. It
+    shows "Cari menu, rekan, atau bantuan" and the ⌘K or Ctrl K hint, and opens the global search;
   - the language switch, the theme switch, the bell, then the profile (the avatar with the name and,
     under it, the roles, cut with "…"), at the top right (PPL-05 change, 2026-12-09).
 

@@ -78,7 +78,7 @@ Features: OPS-04, OPS-05, OPS-06, OPS-07, OPS-08 (the performance follow-up, add
 **Goal:** the platform feels friendly, modern and recognisable while staying professional. BILO, the
 mascot and work buddy, appears where it helps, and the copy speaks like a helpful colleague.
 
-Features: BRD-01, BRD-02, PLT-05 (global search, specified 2026-12-09)
+Features: BRD-01, BRD-02, PLT-05 (global search, done 2026-12-10)
 
 **Exit criteria**
 - Every page-level empty, error, offline and no-access state, the auth pages and Home use BILO, and the

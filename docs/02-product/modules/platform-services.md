@@ -824,7 +824,7 @@ as the record of those decisions.
 
 ## PLT-05 — Global search
 
-**Status:** spec · **Owner approval:** pending · **Approved on:** —
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-10
 
 The owner asked for a search bar in the empty middle of the desktop content header (2026-12-09), next
 to the sticky header, the sidebar toggle and the user menu (FND-08 change, erp-web #71). This feature
@@ -911,12 +911,36 @@ No new endpoint and no API change.
   "Lihat semua di Direktori" carries the query; the phone icon opens the full-screen sheet; axe on the
   open search in both themes; no overflow at 360, 768 and 1280 px.
 
-### Implementation notes (planned)
-- The search is an in-house combobox (WAI-ARIA combobox with a listbox) on the existing dialog and
-  sheet components, reusing the Bantuan normalizer. It adds no dependency, so it needs no ADR.
+### Implementation notes (2026-12-10)
+- **Web:** built in erp-web #75, in `src/modules/platform/search/`:
+  - `global-search.tsx`, in the shell: `SearchField` (the header), `SearchButton` (the phone's top
+    bar), `useSearchShortcut` and `GlobalSearch`, which loads the dialog on first use (3 KB gzip stay
+    in the shell). The first CI run bundled everything with the shell, Bantuan's article content
+    included, and Lighthouse on `/df/leave` fell to 51, under its floor of 55;
+  - `search-dialog.tsx`, loaded on first use (and on hover or focus of the field and the icon): a
+    WAI-ARIA combobox whose input keeps focus and points at the active option
+    (`aria-activedescendant`). Options are links with `role="option"`, so a click, a tap or Enter
+    (which clicks the active one) navigates, and the search closes;
+  - `menu-search.ts`: the index and ranking, reusing Bantuan's `normalizeWords`;
+  - `use-menu-entries.ts`: the entries from `useNavItems`, plus "Notifikasi" and the account pages.
+    Each entry's keywords hold its label in both languages, the synonyms
+    (`common:globalSearch.synonyms`) in both languages, and the name of its sidebar group, which also
+    shows beside it ("Pengaturan · Pengaturan perusahaan").
+- **Details decided while building:**
+  - "Rekan kerja" disappears when no colleague matches and the other groups have results; when
+    nothing matches at all, BILO's empty state offers Bantuan and Direktori;
+  - after an error, "Coba lagi" is an option of the colleague group, so the keyboard reaches it;
+  - an answer is shown only for the query on screen: while the 250 ms pause or the request runs, the
+    group says "Mencari rekan kerja…";
+  - the Bantuan strings are a lazy namespace: the group appears once they have loaded (they are
+    precached, so offline too);
+  - ⌘K / Ctrl+K is matched by `event.code`, so it also works on non-Latin keyboard layouts.
+- **Guides:** "Mengenal BILO" gains a step for the search.
+- **API:** no change.
 
 ### Open questions
-1. Sources in this version: pages, colleagues and Bantuan (recommended), or also records such as a
-   request by its number (this needs a new API and a permission review)?
-2. Phones: the search icon in the top app bar (recommended), or tablet and desktop only?
-3. Recent searches: none for now (recommended, for privacy), or remember the last few on the device?
+Resolved on 2026-12-10: the owner approved the spec with every recommendation.
+1. Sources in this version: pages, colleagues and Bantuan. Records such as a request by its number
+   are left for later, since they need a new API and a permission review.
+2. Phones: the search icon in the top app bar, before the bell.
+3. Recent searches: none, for privacy.
