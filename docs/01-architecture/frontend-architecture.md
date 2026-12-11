@@ -53,6 +53,22 @@ erp-web/src/
     their pages, and loaded again in the new language when the language changes.
 - **Route search validation** stays free of component imports (OPS-07): route options are part of the
   entry chunk, so a component imported there would load on every page.
+- **How a page loads** (OPS-08):
+  - **Code with the session.** At startup `startOpeningLoads` (`src/app/router.ts`) starts the
+    opening URL's route chunks and `/me` together, before the `_app` guard runs.
+  - **Data with the code.** A page's first-screen queries start in its route `loader`, built from the
+    same helpers the page uses (for example `my-leave-queries.ts`, `inbox-queries.ts`, and
+    `cursorListOptions` for cursor lists), so the page reads them from the cache.
+  - **No layout shifts.** A loader waits, with `settleWithin` (at most 1 s), only for the small
+    queries that decide the first screen's layout: Home's waiting approvals count and Today card,
+    Cuti's direct reports and balances, and Persetujuan's request types. Everything else is
+    prefetched without waiting.
+  - **First screen only.** Code behind a tap (detail panels, dialogs, forms) is a `lazy()` import,
+    preloaded on intent where its delay would show. Shared helpers that lists need (status badges,
+    summaries) live in small modules, never in a page module.
+  - **Chunks:** the entry's app code is one `app` chunk, and the components, helpers and icons that
+    two or more pages share are one `shared` chunk (`vite.config.ts`), because every extra file costs
+    a round trip on a slow connection.
 - **Error reporting** (OPS-04, `src/lib/monitoring.ts`): `reportError()` is cheap and always safe to call.
   The Sentry SDK is loaded with a dynamic `import()` only when `GET /api/v1/client-config` returns a
   DSN, and errors from before it loads wait in a small buffer. The route tree's default error component

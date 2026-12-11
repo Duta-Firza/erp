@@ -91,6 +91,17 @@ Constraints:
   The floors leave about five points below the worst of twelve CI runs, because the shared runners
   vary by up to ten points. 90 stays the goal. OPS-08 (page data loaded in parallel with the code) is
   the follow-up that should let the gate rise.
+- **The gate after OPS-08 (2026-12-11, erp-web #76).** The changes:
+  - each page's code now loads with the session and its data with its code;
+  - the first screen no longer shifts;
+  - the app's code ships in about a quarter as many files, through two chunk groups, `app` and
+    `shared`.
+
+  Twelve new CI runs set the floors, again five points below the worst run: Home 71, Cuti 80,
+  Persetujuan 79, with `/login` (90) and Absensi (80) unchanged. CLS now blocks at 0.1 on every page.
+  Lighthouse's simulated LCP on the data pages now nears 1 second, because their first paint holds the
+  content. That flatters them: real phone timings wait for staging. See
+  [operations.md](../02-product/modules/operations.md#ops-08--page-data-preloading).
 
 ## Alternatives considered
 

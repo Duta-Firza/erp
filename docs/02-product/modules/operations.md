@@ -16,9 +16,10 @@ hardening"):
   contextual links from pages, and "Kirim masukan", an in-app feedback form;
 - **OPS-07 Performance:** a mobile Lighthouse gate and a bundle size budget in erp-web CI, and slow
   request and slow query logs in erp-api;
-- **OPS-08 Page data preloading** (follow-up to OPS-07, not specified yet): page data requested
-  together with the page's code, so the data pages paint their content at once and the Lighthouse
-  gate can rise.
+- **OPS-08 Page data preloading** (follow-up to OPS-07): the page's code loads with the session and
+  its data with its code, code for what the first screen does not show loads later, and small chunks
+  merge, so the data pages paint their content sooner without shifting and the Lighthouse gate can
+  rise.
 
 OPS-01 to OPS-03 (staging, production, backups) are deferred while the project runs locally
 (2026-12-03). Everything here that needs a server is specified **ready for deployment**: the code,
@@ -2414,3 +2415,162 @@ review the result afterwards. The questions stay listed as the record of those d
      data requests in parallel with its code, and render a stable largest element before the data
      arrives;
    - compare with a real phone on staging (OPS-01) before tightening again.
+
+## OPS-08 — Page data preloading
+
+**Status:** done · **Owner approval:** approved · **Approved on:** 2026-12-11
+
+The follow-up the owner approved with the OPS-07 gate on 2026-12-09 (open question 5 there): bring
+the data pages' Largest Contentful Paint down, then raise the gate toward 90. The owner asked to build
+it on 2026-12-11.
+
+**Why the data pages are slow** (local Lighthouse, mobile preset, 2026-12-11). On Home, Cuti and
+Persetujuan the largest element is a line of the page's data, for example "Hak 2026: 12 hari ·
+Terbawa 3 hari" on Cuti. It paints at the end of four steps that wait for one another:
+1. the HTML, the entry JavaScript and the 27 files it preloads;
+2. `/api/v1/me`, which the `_app` guard awaits before any page code loads;
+3. the page's code: 35 to 52 more files, most of them 1 to 2 KiB (icons, small helpers), loaded
+   after `/me`. Cuti's code includes the request form, the request page, the decision sheet and the
+   team calendar, none of which the first screen shows;
+4. the page's data, requested only once that code has run (Home already starts its data in its
+   loader, OPS-07).
+
+Lighthouse simulates a slow 4G connection with 150 ms of latency, and the preview server speaks
+HTTP/1.1 with six connections per origin. Every step and every extra file therefore costs round trips,
+and LCP lands near 5 to 6 seconds.
+
+### User stories
+- As an employee on a weak connection, I want Cuti and Persetujuan to show my balances and requests as
+  soon as the page appears, without the list jumping down a moment later.
+- As the developer, I want the Lighthouse gate to protect the faster pages, so a later change cannot
+  quietly undo this work.
+
+### Acceptance criteria
+- [ ] Given a signed-in page opened cold, then the page's code starts loading together with `/me`,
+      not after it. The guard still decides before anything renders.
+- [ ] Given Cuti (`/$company/leave`) or Persetujuan (`/$company/approvals`), then their first
+      screen's data is requested by the route's loader, with the page's code, as Home's is. A
+      loader waits at most one second, and only for the queries that decide the layout; a failed
+      request still shows the page's own error state.
+- [ ] Given the first screen of Cuti and Persetujuan, then code for what it does not show (the
+      request form, the request page, the decision sheet, the team calendar, the detail panel and
+      dialogs) loads when it is used, with a preload on intent where a delay would show.
+- [ ] Given the build, then small shared chunks are merged, so a cold load of each data page requests
+      at most half as many JavaScript files as today, and the bundle budgets still pass.
+- [ ] Given Persetujuan and Cuti, then nothing shifts when their data arrives: the request type filter
+      and the sections keep their place, and CLS is at most 0.1 on every page of the gate.
+- [ ] Given the Lighthouse job after these changes, then the gate rises to what the pages now reach:
+      each page's performance floor sits five points below its worst run in at least six CI runs
+      (never lower than today), and CLS blocks at 0.1 on every page. LCP and TBT keep warning, and 90
+      stays the goal.
+
+### Business rules and edge cases
+- **Code with the session.** At startup the app asks the router for the chunks of the routes that
+  match the opening URL and starts loading them at once. If the guard then redirects (no session, 2FA
+  setup), the loaded code is unused; nothing renders before the guard decides.
+- **Data with the code.** A loader prefetches with the same query options the page uses, so the page
+  reads the cache and requests nothing twice. Loaders run only after the guard, because tenant data
+  needs the company ID from `/me`.
+- **Waiting, only for layout.** A loader waits, at most one second, only for the small queries that
+  decide the height of the first screen; everything else is prefetched without waiting, and shows a
+  skeleton until it lands. The waited queries are Home's waiting approvals count (a second line and a
+  button in the greeting) and Today card (the leave card sits under it), Cuti's direct reports (the
+  "Saya | Tim" tabs) and balances (the first section), and Persetujuan's request types (the filter's
+  chips wrap). A slow or failed query only costs that second: the page then renders as before.
+- **What counts as the first screen:** the page's header, its tabs or filters, and the first list or
+  cards. Anything behind a tap (a sheet, a dialog, a form, a detail page, another tab) loads lazily.
+- **Chunk merging** follows ADR 0017's budgets: the initial JavaScript budget (291 KiB gzip) and the
+  route chunk budget (15 KiB) still hold. Library groups stay as they are, so caching across releases
+  does not change.
+- **No user-visible change** other than speed, with one exception: on Persetujuan the push prompt
+  card moves below the list, as it did on Home in OPS-07, because it appears once the push config
+  lands and pushed the whole list down.
+
+### Permissions
+- None new. Loaders prefetch only what the page itself would request for that person.
+
+### API
+- No change.
+
+### Screens
+| Screen | Mobile (<768) | Tablet (768–1023) | Desktop (≥1024) |
+|---|---|---|---|
+| Cuti, Persetujuan, Home | Unchanged; content paints sooner and does not shift | Same | Same |
+
+### Notifications and jobs
+- None.
+
+### Audit
+- None.
+
+### Tests
+- Unit: each new loader prefetches the queries its page reads, for the right persona; the startup
+  chunk preload calls the router for the matched routes.
+- E2E: the full suite, unchanged in behavior, plus a check that the request form, the decision sheet
+  and the detail panel still open where they did.
+- Lighthouse: at least six CI runs before the new floors are set, recorded in the implementation
+  notes with each page's range.
+
+### Implementation notes (2026-12-11)
+- **Web:** built in erp-web #76. **API:** no change.
+- **Code with the session:** `startOpeningLoads` in `src/app/router.ts`, called from `app.tsx` before
+  React renders. It calls `router.loadRouteChunk` for every route matching the opening URL, and starts
+  `/me` when one of them is `/_app`, `/help` or `/login`.
+- **Data with the code:**
+  - `my-leave-queries.ts` (Cuti) and `inbox-queries.ts` (Persetujuan) build the queries that both
+    the page and its route loader use;
+  - `cursorListOptions` (`src/api/use-cursor-list.ts`) gives a loader the infinite query behind
+    `useCursorList`;
+  - unit tests check that each endpoint is asked once, which would fail if the loader's key and the
+    page's key differed.
+- **Waiting for layout:** `settleWithin` (`src/lib/settle-within.ts`, 1 s). The rule ended up a little
+  wider than first written: Home waits for its whole first screen. It waits for the approvals count,
+  the Today card and the leave balances, because the first CI runs showed the leave card painting
+  last and becoming the largest element.
+- **First screen only:**
+  - Cuti no longer loads the request page, the request form, the decision sheet and the team calendar.
+    `leave-request-rows.tsx` imported `LeaveStatusBadge` from the request page, and the tabs imported
+    `useShowsLeaveTeam` from the calendar; both now live in small modules (`leave-status.tsx`,
+    `use-shows-leave-team.ts`);
+  - Persetujuan loads the detail panel (`lazy()`, preloaded when the pointer or focus enters the list)
+    and the bulk dialog on use. `ApprovalStatusBadge`, `decisionSummary` and `BULK_MAX` moved to small
+    modules;
+  - the push prompt moved below the list.
+- **Chunks** (`vite.config.ts`):
+  - an `app` group takes the entry's own code (`$initial`): 7 initial files instead of 27;
+  - a `shared` group takes the components, helpers and icons that two or more chunks use, 22 KiB
+    gzip;
+  - inlining the icon-only chunks into their users was tried and dropped: it copied icons into the
+    initial chunk and added 16 KiB to it;
+  - JavaScript files on a cold load: Home 81 → 27, Persetujuan 86 → 28, Cuti 93 → 24;
+  - the initial JavaScript is 280.1 KiB gzip (282.7 before), within its 291 KiB budget.
+- **What Lighthouse now measures** on the data pages. The first paint usually holds the content, so
+  the largest element paints with it, and Lighthouse's simulation scores LCP like FCP: about 1 second.
+  That flatters the result. The simulated FCP counts only render-blocking files, while a real phone
+  still downloads the JavaScript, `/me` and the data before that first paint. The real gain is that
+  these now load in parallel, in about a quarter as many files, and the page no longer shifts. Real
+  phone timings wait for staging (OPS-01).
+- **The gate** (`lighthouserc.json`, erp-web #76) was set from twelve CI runs over the PR's first two
+  commits, each the median of three:
+
+  | Page | Range | Performance (blocks) | CLS (blocks) |
+  |---|---|---:|---:|
+  | `/login` | 92–99 | ≥ 90 (unchanged) | ≤ 0.1 |
+  | `/df/attendance` (Absensi) | 84–96 | ≥ 80 (unchanged) | ≤ 0.1 |
+  | `/df` (Home) | 82–93, and 76 and 77 | ≥ 71 (was 55) | ≤ 0.1 |
+  | `/df/leave` (Cuti) | 85–93 | ≥ 80 (was 55) | ≤ 0.1 (was 0.25) |
+  | `/df/approvals` (Persetujuan) | 84–96 | ≥ 79 (was 55) | ≤ 0.1 (was 0.25) |
+
+  - **Home's two low runs** came from slow runners. When the load takes over 400 ms, BILO's loading
+    screen (BRD-01) paints first and the content becomes the largest element later. That is the
+    intended behavior, so the floor follows the data rather than hiding it.
+  - CLS was at most 0.07 in every run.
+  - LCP and TBT keep warning, and 90 stays the goal.
+- **e2e:** `company-settings.spec.ts` counted the "Pengaturan" links on Lainnya before the page had
+  rendered. It passed only for that reason, and the faster load exposed it. It now waits for the page
+  and leaves "Pengaturan notifikasi" out.
+
+### Open questions
+- None that block the work. Measuring over HTTP/2, as Caddy will serve it (OPS-01), would cut the
+  cost of many small files further; it waits for staging, so the gate keeps today's HTTP/1.1 preview
+  as its yardstick.

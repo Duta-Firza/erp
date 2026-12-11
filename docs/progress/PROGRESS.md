@@ -5,8 +5,8 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 4 (rollout and hardening) is done: OPS-04 to OPS-07 are done, with the Lighthouse gate decided on 2026-12-09. OPS-08 (page data preloading) is the approved performance follow-up. Phases 2 and 3 and the brand and experience work (BRD-01, BRD-02, PLT-05) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 and Phase 4's deferred live checks wait for a server.
-**Last updated:** 2026-12-10
+**Current phase:** Phase 4 (rollout and hardening) is done: OPS-04 to OPS-08 are done, and the Lighthouse gate rose with OPS-08 on 2026-12-11. Phases 2 and 3 and the brand and experience work (BRD-01, BRD-02, PLT-05) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 and Phase 4's deferred live checks wait for a server.
+**Last updated:** 2026-12-11
 
 ## Summary
 
@@ -16,7 +16,7 @@ submodule, or `—` when the submodule is not involved.
 | 1 — Platform core | 21 | 20 | done except OPS-01 (deferred) |
 | 2 — Attendance | 13 | 11 | done except OPS-02 and OPS-03 (deferred) |
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
-| 4 — Rollout & hardening | 5 | 4 | done except OPS-08 (todo: the performance follow-up) |
+| 4 — Rollout & hardening | 5 | 5 | done |
 | Cross-cutting — Brand & experience | 3 | 3 | done |
 
 ## Phase 0 — Workspace and engineering foundation
@@ -103,7 +103,7 @@ submodule, or `—` when the submodule is not involved.
 | OPS-05 | Security hardening | done | done | done | [spec](../02-product/modules/operations.md#ops-05--security-hardening) | erp-api#58, #59, #61, #62; erp-web#55, #58, #60, #61. TOTP 2FA, required for admins ([ADR 0016](../adr/0016-totp-2fa-and-qr-library.md)); API headers and the Caddy CSP; permission matrix and [review](../04-engineering/permission-review.md) (F-1, F-2 and F-4 accepted by the owner on 2026-12-09); `/privacy` and `privacy:export`. Deferred (OPS-01): encryption key, NTP, staging CSP report-only, a real authenticator app |
 | OPS-06 | User guides and feedback | done | done | done | [spec](../02-product/modules/operations.md#ops-06--user-guides-and-feedback) | erp-api#58 (reserved codes), #66; erp-web#62, #64. "Bantuan" (33 articles, search, page help, offline); "Kirim masukan", "Masukan saya" and `/group/feedback`. HR reviews the articles before rollout |
 | OPS-07 | Performance | done | done | done | [spec](../02-product/modules/operations.md#ops-07--performance) | erp-api#67 (slow logs, query-plan test); erp-web#56, #57 (bundle budget 291 KiB, Lighthouse CI, improvements), #66 (per-page gate, owner decision 2026-12-09: performance `/login` ≥ 90, Absensi ≥ 80, Home, Cuti and Persetujuan ≥ 55; CLS ≤ 0.1, or ≤ 0.25 on Cuti and Persetujuan). 90 stays the goal (OPS-08) |
-| OPS-08 | Page data preloading | todo | — | todo | — | Follow-up to OPS-07: start page data with the code, remove the late shifts on Cuti and Persetujuan, then raise the gate |
+| OPS-08 | Page data preloading | done | — | done | [spec](../02-product/modules/operations.md#ops-08--page-data-preloading) | erp-web#76 (2026-12-11): code with the session, data with the code, no layout shifts, a quarter of the files; gate raised to Home ≥ 71, Cuti ≥ 80, Persetujuan ≥ 79, CLS ≤ 0.1 everywhere |
 
 ## Cross-cutting — Brand and experience
 
