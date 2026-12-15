@@ -23,5 +23,7 @@ update the old one's status line.
 | [0015](0015-sentry-error-tracking.md) | Sentry for error tracking | Accepted |
 | [0016](0016-totp-2fa-and-qr-library.md) | TOTP 2FA and the QR library | Accepted |
 | [0017](0017-lighthouse-ci-and-bundle-budget.md) | Lighthouse CI and the bundle budget | Accepted |
+| [0018](0018-money-as-integer-rupiah.md) | Money as integer rupiah | Proposed |
+| [0019](0019-field-encryption-for-identity-numbers.md) | Field encryption for identity numbers | Proposed |
 
 New ADRs copy [0000-template.md](0000-template.md) and take the next number.

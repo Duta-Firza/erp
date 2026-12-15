@@ -16,6 +16,7 @@ features at the end of their prefix, and mark retired ones `deferred` in `PROGRE
 | LEV | Leave | `modules/leave.md` |
 | OPS | Operations, deployment, hardening | `modules/operations.md` (OPS-04 to OPS-08); OPS-01 to OPS-03: engineering docs |
 | BRD | Brand and experience (BILO, voice and tone) | — (design docs: `docs/03-design/bilo.md`, `voice-and-tone.md`) |
+| HRX | HR extended | `modules/hr-extended.md` |
 
 Module spec files are created from [modules/_template.md](modules/_template.md) when the first feature
 of that module is specified.
@@ -114,13 +115,30 @@ of that module is specified.
 | BRD-01 | BILO visual identity | The BILO mascot as an SVG illustration system with a pose registry, the Balanced palette tokens (Navy accent), the brand mark and app icon, the product name "BILO by Duta Firza" in one place, BILO on the auth pages, Home and the empty, error, loading, success and notification states, and the brand guideline page. |
 | BRD-02 | Friendly professional voice | The Indonesian copy moves from formal "Anda" to a friendly professional "kamu", in erp-web and in the notifications and emails from erp-api, with English refreshed to match. |
 
+## Phase 5 — HR extended
+
+Broken down from the HRX epic on 2026-12-15, at the owner's request ("lanjut HRX"). The specs were
+written together and are built in four batches: HRX-01 and HRX-02, HRX-03 and HRX-04, HRX-05 and
+HRX-06, then HRX-07 and HRX-08.
+
+| ID | Feature | Description |
+|---|---|---|
+| HRX-01 | Overtime requests | Planned or after-the-fact overtime through the approval engine, with PP 35/2021 limits as company settings, a comparison with attendance, HR adjustments and a payroll-ready report with weighted hours. |
+| HRX-02 | Reimbursements | Claim types with limits and receipt rules per company; claims of one or more items through the approval engine; Finance marks them paid; the new Finance Admin role; reports and export. |
+| HRX-03 | Employee documents | The personnel file per employment: document types, uploads by HR or the employee with verification, expiry reminders, missing-document views and encrypted identity numbers. |
+| HRX-04 | Contracts and expiry reminders | Contract history per employment (PKWT, extensions, PKWTT, probation), the current contract driving the employee record, reminders before contract and probation ends, and the PKWT cap warning. |
+| HRX-05 | Announcements | Company announcements for everyone or chosen departments and locations, with scheduling, pinning, attachments, an optional read confirmation and a Home card. |
+| HRX-06 | Org chart | The reporting tree and the department tree, drilled down on phones and as a collapsible tree from tablet up, with search. |
+| HRX-07 | Onboarding and offboarding checklists | Checklist templates that start when an employment starts or ends, with tasks for HR, the manager, the employee or others, due dates, reminders and progress views. |
+| HRX-08 | Business trips | Trip requests with per diem and an optional advance through the approval engine, trip days shown in attendance, and settlement through reimbursements. |
+
 ## Phase 5+ — Epics (to be refined through discovery)
 
 These are epics, not features yet. Feature IDs are assigned when an epic is broken down.
 
 | Epic | Area | Summary |
 |---|---|---|
-| HRX | HR extended | Employee documents and contracts (PKWT expiry reminders), onboarding and offboarding checklists, org chart, overtime requests, business trips, reimbursements and expense claims, announcements. |
+| HRX | HR extended | Broken down into HRX-01 to HRX-08 (2026-12-15), see [Phase 5 — HR extended](#phase-5--hr-extended). |
 | ATX | Attendance+ and native app | Capacitor Android/iOS app, mock-location detection, selfie and face match, enforced geofence, shift rostering, fingerprint machine import. |
 | PAY | Payroll (Indonesia) | Salary components, BPJS, PPh 21 (TER), THR and payslips. Consumes attendance, leave and overtime. |
 | FIN | Finance and accounting | Chart of accounts per company, journals, AR/AP, invoicing, cash and bank, PPN/e-Faktur, intercompany transactions and group consolidation. |

@@ -85,12 +85,32 @@ Features: BRD-01, BRD-02, PLT-05 (global search, done 2026-12-10)
   brand guideline page exists.
 - No formal "Anda" is left in the Indonesian UI, notifications or emails.
 
+## Phase 5 — HR extended (specified 2026-12-15)
+
+**Goal:** the HR work around attendance and leave runs in BILO too: overtime, reimbursements and
+business trips go through the approval engine, HR keeps the personnel file and contracts, and the
+company talks to its people through announcements, the org chart and onboarding checklists.
+
+Features ([hr-extended.md](../02-product/modules/hr-extended.md)), built in four batches:
+1. HRX-01 (overtime) and HRX-02 (reimbursements);
+2. HRX-03 (employee documents) and HRX-04 (contracts);
+3. HRX-05 (announcements) and HRX-06 (org chart);
+4. HRX-07 (checklists) and HRX-08 (business trips).
+
+**Exit criteria**
+- An employee can request overtime, a reimbursement and a business trip from a phone, and each is
+  decided in the approvals inbox.
+- Finance can pay approved reimbursements and trip advances, and HR can export overtime and claims for
+  payroll.
+- HR is reminded before contracts, probations and documents expire.
+- HR reviews the statutory defaults (PP 35/2021) before rollout.
+
 ## Phase 5+ — Core business modules
 
-These epics are refined through discovery with each business line before they get feature IDs: HRX
-(HR extended), ATX (Attendance+ and native app), PAY (Payroll), FIN (Finance and accounting), PRC
-(Procurement and assets), BIZ (Business-line operations), GRP (Group intelligence), INT (Integrations).
+These epics are refined through discovery with each business line before they get feature IDs: ATX
+(Attendance+ and native app), PAY (Payroll), FIN (Finance and accounting), PRC (Procurement and
+assets), BIZ (Business-line operations), GRP (Group intelligence), INT (Integrations).
 See the [feature catalog](../02-product/feature-catalog.md#phase-5--epics-to-be-refined-through-discovery).
 
-Recommended next after the MVP: **HRX** (overtime, reimbursements and documents reuse the approval
-engine), then **ATX**, then **PAY**.
+HRX was broken down first (Phase 5 above). Recommended next: **ATX**, then **PAY**, which consumes
+HRX's overtime and reimbursements.

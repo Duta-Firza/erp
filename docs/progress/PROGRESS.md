@@ -5,8 +5,8 @@ Live status of every feature. Update it at the end of every session. Statuses:
 (see [workflow](../04-engineering/workflow.md)). The **API** and **Web** columns show the status per
 submodule, or `—` when the submodule is not involved.
 
-**Current phase:** Phase 4 (rollout and hardening) is done: OPS-04 to OPS-08 are done, and the Lighthouse gate rose with OPS-08 on 2026-12-11. Phases 2 and 3 and the brand and experience work (BRD-01, BRD-02, PLT-05) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 and Phase 4's deferred live checks wait for a server.
-**Last updated:** 2026-12-11
+**Current phase:** Phase 5 (HR extended) started on 2026-12-15: HRX-01 to HRX-08 are specified and wait for the owner's approval. Phase 4 (rollout and hardening) is done: OPS-04 to OPS-08 are done, and the Lighthouse gate rose with OPS-08 on 2026-12-11. Phases 2 and 3 and the brand and experience work (BRD-01, BRD-02, PLT-05) are done. OPS-01 to OPS-03 are deferred while the project is in local development, so the exit criteria of Phases 2 and 3 and Phase 4's deferred live checks wait for a server.
+**Last updated:** 2026-12-15
 
 ## Summary
 
@@ -18,6 +18,7 @@ submodule, or `—` when the submodule is not involved.
 | 3 — Leave & approvals | 13 | 13 | done (exit criteria wait for OPS-01 to OPS-03) |
 | 4 — Rollout & hardening | 5 | 5 | done |
 | Cross-cutting — Brand & experience | 3 | 3 | done |
+| 5 — HR extended | 8 | 0 | spec |
 
 ## Phase 0 — Workspace and engineering foundation
 
@@ -113,11 +114,24 @@ submodule, or `—` when the submodule is not involved.
 | BRD-02 | Friendly professional voice | done | done | done | [spec](../03-design/voice-and-tone.md) | erp-api#57 (notifications, emails); erp-web#51, #52 (every namespace); "kamu" replaces "Anda" |
 | PLT-05 | Global search | done | — | done | [spec](../02-product/modules/platform-services.md#plt-05--global-search) | Owner request 2026-12-09: the search field in the content header. Approved 2026-12-10 with every recommendation; erp-web#75 (menus, colleagues and Bantuan; ⌘K / Ctrl+K) |
 
+## Phase 5 — HR extended
+
+| ID | Feature | Status | API | Web | Spec | Notes |
+|---|---|---|---|---|---|---|
+| HRX-01 | Overtime requests | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-01--overtime-requests) | Owner asked for all eight specs on 2026-12-15; build batches: 01–02, 03–04, 05–06, 07–08 |
+| HRX-02 | Reimbursements | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-02--reimbursements) |  |
+| HRX-03 | Employee documents | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-03--employee-documents) |  |
+| HRX-04 | Contracts and expiry reminders | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-04--contracts-and-expiry-reminders) |  |
+| HRX-05 | Announcements | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-05--announcements) |  |
+| HRX-06 | Org chart | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-06--org-chart) |  |
+| HRX-07 | Onboarding and offboarding checklists | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-07--onboarding-and-offboarding-checklists) |  |
+| HRX-08 | Business trips | spec | todo | todo | [spec](../02-product/modules/hr-extended.md#hrx-08--business-trips) |  |
+
 ## Backlog — Phase 5+ epics
 
 | Epic | Area | State |
 |---|---|---|
-| HRX | HR extended | discovery pending |
+| HRX | HR extended | broken down into HRX-01 to HRX-08 (2026-12-15) |
 | ATX | Attendance+ and native app | discovery pending |
 | PAY | Payroll (Indonesia) | discovery pending |
 | FIN | Finance and accounting | discovery pending |
